@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vade Mecum + Caderno de Bolso</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #f8f9fa;
+      --border: #e5e7eb;
+      --text: #1f2937;
+      --text-muted: #6b7280;
+      --primary: #8c1d24;
+      --primary-hover: #70151b;
+      --accent: #b91c1c;
+      --accent-soft: #fdf2f2;
+      --hl-yellow: #fef08a;
+      --hl-red: #fecaca;
+      --hl-green: #bbf7d0;
+      --hl-blue: #bfdbfe;
+      --font-size-article: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.65; }
+    .app { display: flex; min-height: 100vh; }
+
+    /* Sidebar Principal */
+    .sidebar {
+      width: 245px; background: var(--bg-subtle); border-right: 1px solid var(--border);
+      padding: 18px 14px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem;
+      color: var(--text); padding: 4px 8px 10px;
+    }
+    .brand-dot {
+      width: 24px; height: 24px; border-radius: 7px; background: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 0.85rem;
+    }
+    .sync-status {
+      font-size: 0.72rem; color: var(--text-muted); padding: 4px 8px 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; }
+    .sync-dot.online { background: #10b981; }
+    .sync-dot.local { background: #f59e0b; }
+
+    .nav-label {
+      font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 10px 4px;
+    }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text);
+      font-size: 0.9rem; font-weight: 500; border: none; background: transparent;
+      text-align: left; width: 100%;
+    }
+    .nav-item:hover { background: #eceef1; }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .nav-badge { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+
+    /* Main */
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .view { display: none; flex: 1; }
+    .view.active { display: flex; flex-direction: column; }
+
+    /* Home */
+    .home-container { max-width: 1060px; width: 100%; margin: 0 auto; padding: 28px 32px 60px; }
+    .hero-banner {
+      background: var(--primary); color: #fff; border-radius: 16px;
+      padding: 26px 30px; margin-bottom: 30px;
+      box-shadow: 0 4px 14px rgba(140, 29, 36, 0.16);
+    }
+    .hero-steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; font-size: 0.94rem; }
+    .hero-step { display: flex; align-items: center; gap: 10px; }
+    .step-num {
+      width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,0.2);
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.78rem;
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero-btn {
+      background: #fff; color: var(--primary); border: none; padding: 10px 20px;
+      border-radius: 999px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    }
+    .hero-btn.secondary { background: rgba(255,255,255,0.18); color: #fff; }
+
+    .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
+    .section-heading h2 { font-size: 1.25rem; font-weight: 700; }
+
+    .areas-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 36px; }
+    .area-group { border-bottom: 1px solid var(--border); }
+    .area-header {
+      width: 100%; background: none; border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 4px; font-size: 0.95rem; font-weight: 600; color: var(--text);
+    }
+    .area-group.open .area-chevron { transform: rotate(90deg); }
+    .area-chevron { font-size: 0.8rem; color: var(--text-muted); transition: transform 0.2s; display: inline-block; }
+    .area-laws { display: none; padding: 0 0 12px 22px; flex-direction: column; gap: 6px; }
+    .area-group.open .area-laws { display: flex; }
+    .law-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .law-row:hover { background: var(--bg-subtle); }
+    .law-row-title { font-size: 0.9rem; font-weight: 600; }
+    .law-row-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .star-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; color: #d1d5db; padding: 4px; }
+    .star-btn.fav { color: #f59e0b; }
+
+    /* Reader */
+    .reader-layout { display: flex; flex: 1; min-height: 100vh; }
+    .reader-sidebar {
+      width: 240px; border-right: 1px solid var(--border); background: #fff;
+      padding: 16px 14px; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0;
+    }
+    .reader-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-subtle); border-radius: 8px; padding: 3px; }
+    .reader-tab {
+      background: none; border: none; padding: 6px; border-radius: 6px;
+      font-size: 0.82rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
+    }
+    .reader-tab.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .panel-title { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
+    .toc-item {
+      display: block; width: 100%; text-align: left; background: none; border: none;
+      padding: 7px 10px; border-radius: 7px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer;
+    }
+    .toc-item:hover { background: var(--bg-subtle); color: var(--text); }
+    .toc-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .reader-content { flex: 1; padding: 24px 36px 80px; max-width: 900px; }
+    .breadcrumb { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
+    .breadcrumb span { cursor: pointer; }
+    .law-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+    .law-header h1 { font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
+    .law-progress { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+    .law-tools { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 10px; font-size: 0.82rem; font-weight: 600; color: var(--text); cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+
+    .filter-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .input-art { width: 85px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
+    .input-search { flex: 1; min-width: 180px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
+    select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: #fff; }
+
+    .hl-bar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-bottom: 20px; font-size: 0.8rem; color: var(--text-muted);
+      background: var(--bg-subtle); padding: 8px 12px; border-radius: 8px;
+    }
+    .hl-pill { border: 1px solid rgba(0,0,0,0.08); border-radius: 6px; padding: 3px 9px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+
+    .article-section-title { color: var(--accent); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; margin: 22px 0 8px; }
+    .article-block { padding: 14px 0; border-bottom: 1px solid #f1f3f5; }
+    .article-text { font-size: var(--font-size-article); white-space: pre-wrap; }
+    .article-text mark.hl-yellow { background: var(--hl-yellow); padding: 0 2px; border-radius: 3px; }
+    .article-text mark.hl-red { background: var(--hl-red); padding: 0 2px; border-radius: 3px; }
+    .article-text mark.hl-green { background: var(--hl-green); padding: 0 2px; border-radius: 3px; }
+    .article-text mark.hl-blue { background: var(--hl-blue); padding: 0 2px; border-radius: 3px; }
+
+    .article-meta-bar { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .mini-btn {
+      background: none; border: 1px solid var(--border); border-radius: 6px;
+      padding: 4px 10px; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
+    }
+    .mini-btn.done { background: #ecfdf5; border-color: #10b981; color: #047857; }
+    .note-box { display: none; margin-top: 10px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .note-box.open { display: block; }
+    .note-box textarea { width: 100%; min-height: 70px; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.85rem; background: #fff; }
+
+    /* ==================== CADERNO DE BOLSO (REVISÃO RÁPIDA) ==================== */
+    .pocket-container { max-width: 760px; width: 100%; margin: 0 auto; padding: 24px 20px 80px; }
+    .pocket-card {
+      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--accent);
+      border-radius: 12px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .pocket-tag { font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+    .pocket-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .pocket-note { font-size: 0.92rem; color: var(--text); white-space: pre-wrap; background: var(--bg-subtle); padding: 10px 12px; border-radius: 8px; }
+    .pocket-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; width: 100%; max-width: 520px;
+      padding: 20px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal input, .modal select, .modal textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;
+    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    /* Mobile */
+    @media (max-width: 860px) {
+      .app { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; align-items: center; padding: 10px; }
+      .brand { padding: 0 10px 0 0; }
+      .nav-label, .sync-status { display: none; }
+      .nav-item { white-space: nowrap; }
+      .areas-grid { grid-template-columns: 1fr; }
+      .reader-layout { flex-direction: column; }
+      .reader-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      .reader-content { padding: 18px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-dot">⚖</span><span>VADE MECUM</span></div>
+    <div class="sync-status"><span class="sync-dot local" id="syncDot"></span><span id="syncText">Modo local</span></div>
+
+    <div class="nav-label">Estudar</div>
+    <button class="nav-item active" id="navHome" onclick="showHome()"><span>📖 Vade Mecum</span></button>
+    <button class="nav-item" id="navPocket" onclick="showPocket()"><span>📱 Caderno de Bolso</span><span class="nav-badge" id="pocketCount">0</span></button>
+    <button class="nav-item" id="navFavs" onclick="showFavs()"><span>⭐ Favoritas</span><span class="nav-badge" id="favCount">0</span></button>
+
+    <div class="nav-label">Gerenciar</div>
+    <button class="nav-item" onclick="openAddArticleModal()"><span>+ Adicionar Artigo</span></button>
+    <button class="nav-item" onclick="openAddLawModal()"><span>+ Nova Lei</span></button>
+    <button class="nav-item" onclick="openAddPocketModal()"><span>+ Nota Rápida</span></button>
+    <button class="nav-item" onclick="exportBackup()"><span>⬇ Exportar JSON</span></button>
+    <button class="nav-item" onclick="document.getElementById('importFile').click()"><span>⬆ Importar JSON</span></button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+  </aside>
+
+  <div class="main-area">
+    <!-- TELA 1: ÁREAS DO DIREITO -->
+    <section class="view active" id="homeView">
+      <div class="home-container">
+        <div class="hero-banner">
+          <div class="hero-steps">
+            <div class="hero-step"><span class="step-num">1</span> Escolha a disciplina e abra a lei que vai estudar.</div>
+            <div class="hero-step"><span class="step-num">2</span> Grife ou anote no artigo; tudo sincroniza na nuvem.</div>
+            <div class="hero-step"><span class="step-num">3</span> Abra o Caderno de Bolso para revisão rápida no celular.</div>
+          </div>
+          <div class="hero-actions">
+            <button class="hero-btn" onclick="openLaw('cf88')">Abrir Constituição Federal</button>
+            <button class="hero-btn secondary" onclick="showPocket()">Abrir Caderno de Bolso</button>
+          </div>
+        </div>
+        <div class="section-heading">
+          <h2 id="homeTitle">Áreas do direito</h2>
+          <button class="btn-primary" onclick="openAddLawModal()">+ Adicionar Lei</button>
+        </div>
+        <div class="areas-grid" id="areasGrid"></div>
+      </div>
+    </section>
+
+    <!-- TELA 2: LEITURA DA LEI -->
+    <section class="view" id="readerView">
+      <div class="reader-layout">
+        <aside class="reader-sidebar">
+          <div class="reader-tabs">
+            <button class="reader-tab active" onclick="switchReaderTab('info', this)">Sumário</button>
+            <button class="reader-tab" onclick="switchReaderTab('laws', this)">Leis</button>
+          </div>
+          <div id="tabInfo"><div class="panel-title">Seções desta lei</div><div id="tocList"></div></div>
+          <div id="tabLaws" style="display:none;"><div class="panel-title">Todas as leis</div><div id="quickLawsList"></div></div>
+        </aside>
+        <main class="reader-content">
+          <div class="breadcrumb"><span onclick="showHome()">Vade Mecum</span> &gt; <span id="crumbArea"></span></div>
+          <div class="law-header">
+            <div>
+              <h1 id="lawTitle">Constituição Federal</h1>
+              <div class="law-progress" id="lawProgress">0 de 0 artigos lidos</div>
+            </div>
+            <div class="law-tools">
+              <button class="icon-btn" onclick="changeFont(-1)">A-</button>
+              <button class="icon-btn" onclick="changeFont(1)">A+</button>
+              <button class="btn-primary" onclick="openAddArticleModal()">+ Artigo</button>
+            </div>
+          </div>
+          <div class="filter-bar">
+            <input type="text" class="input-art" id="jumpArt" placeholder="Art." onkeydown="if(event.key==='Enter') renderCurrentLaw()">
+            <input type="text" class="input-search" id="searchLaw" placeholder="Buscar nesta lei..." oninput="renderCurrentLaw()">
+            <select id="filterRead" onchange="renderCurrentLaw()">
+              <option value="all">Todos os artigos</option>
+              <option value="read">Lidos</option>
+              <option value="unread">Não lidos</option>
+              <option value="noted">Com anotação</option>
+            </select>
+          </div>
+          <div class="hl-bar">
+            <strong>Grifar:</strong>
+            <button class="hl-pill" style="background:var(--hl-yellow)" onclick="highlightText('hl-yellow')">Regra / Prazo</button>
+            <button class="hl-pill" style="background:var(--hl-red)" onclick="highlightText('hl-red')">Exceção / Pegadinha</button>
+            <button class="hl-pill" style="background:var(--hl-green)" onclick="highlightText('hl-green')">Conceito</button>
+            <button class="hl-pill" style="background:var(--hl-blue)" onclick="highlightText('hl-blue')">Dúvida</button>
+          </div>
+          <div id="articlesList"></div>
+        </main>
+      </div>
+    </section>
+
+    <!-- TELA 3: CADERNO DE BOLSO -->
+    <section class="view" id="pocketView">
+      <div class="pocket-container">
+        <div class="section-heading">
+          <div>
+            <h2>📱 Caderno de Bolso</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted);">Anotações rápidas e bizus dos artigos para revisão de última hora.</p>
+          </div>
+          <button class="btn-primary" onclick="openAddPocketModal()">+ Nota Rápida</button>
+        </div>
+        <div class="filter-bar">
+          <input type="text" class="input-search" id="searchPocket" placeholder="Filtrar bizus, leis ou palavras-chave..." oninput="renderPocket()">
+        </div>
+        <div id="pocketList"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Modais -->
+<div class="modal-backdrop" id="lawModal">
+  <div class="modal">
+    <h3>Nova Lei</h3>
+    <input type="text" id="newLawArea" placeholder="Área (ex: Direito Penal)">
+    <input type="text" id="newLawName" placeholder="Nome da Lei">
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
+      <button class="btn-primary" onclick="saveNewLaw()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="articleModal">
+  <div class="modal">
+    <h3>Adicionar Artigo</h3>
+    <select id="artLawSelect"></select>
+    <input type="text" id="artSection" placeholder="Título / Capítulo">
+    <input type="text" id="artNumber" placeholder="Ex: Art. 5º">
+    <textarea id="artBody" rows="5" placeholder="Texto literal do artigo..."></textarea>
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
+      <button class="btn-primary" onclick="saveNewArticle()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="pocketModal">
+  <div class="modal">
+    <h3>Nova Nota Rápida (Caderno de Bolso)</h3>
+    <input type="text" id="pkCategory" placeholder="Matéria / Tag (ex: GCM - Trânsito, CF/88)">
+    <input type="text" id="pkTitle" placeholder="Título curto (ex: Prazos de prisão em flagrante)">
+    <textarea id="pkContent" rows="5" placeholder="Escreva o bizu direto ao ponto para leitura rápida..."></textarea>
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
+      <button class="btn-primary" onclick="savePocketNote()">Salvar no Caderno</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK (Compat para funcionar direto em HTML único) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCB3I0srmiNYOTVpPi1V2SpP0OhA6o3J4M",
+    authDomain: "vade-mecun.firebaseapp.com",
+    projectId: "vade-mecun",
+    storageBucket: "vade-mecun.firebasestorage.app",
+    messagingSenderId: "350700788815",
+    appId: "1:350700788815:web:41b87100f4727da0ef9e3a"
+  };
+
+  const KEY = 'vade_mecum_pocket_v1';
+  const seed = {
+    laws: [
+      { id: 'cf88', area: 'Direito constitucional', name: 'Constituição Federal', fav: true },
+      { id: 'abuso', area: 'Direito administrativo', name: 'Lei 13.869/2019 - Abuso de Autoridade', fav: true }
+    ],
+    articles: [
+      {
+        id: 'cf_5', lawId: 'cf88', section: 'TÍTULO II - Direitos e Garantias Fundamentais', number: 'Art. 5º, XI',
+        html: 'XI - a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, <mark class="hl-red">salvo em caso de flagrante delito ou desastre, ou para prestar socorro</mark>, ou, <mark class="hl-yellow">durante o dia, por determinação judicial</mark>;',
+        read: false, note: 'Flagrante, desastre ou socorro = QUALQUER HORA. Ordem judicial = APENAS DE DIA.'
+      }
+    ],
+    pocketNotes: [
+      {
+        id: 'pk_1', category: 'CF/88', title: 'Fundamentos vs Objetivos',
+        content: 'Fundamentos (Art. 1º): SO-CI-DI-VA-PLU (Soberania, Cidadania, Dignidade, Valores sociais, Pluralismo).\nObjetivos (Art. 3º): verbos no infinitivo (Construir, Garantir, Erradicar, Promover).'
+      }
+    ]
+  };
+
+  let db = JSON.parse(localStorage.getItem(KEY)) || seed;
+  if (!db.pocketNotes) db.pocketNotes = [];
+  let currentLawId = 'cf88';
+  let fontSize = 16;
+  let firestore = null;
+
+  if (firebaseConfig.apiKey && firebaseConfig.projectId) {
+    try {
+      firebase.initializeApp(firebaseConfig);
+      firestore = firebase.firestore();
+      document.getElementById('syncDot').className = 'sync-dot online';
+      document.getElementById('syncText').textContent = 'Nuvem conectada';
+
+      firestore.collection('vademecum').doc('dados_usuario').onSnapshot(doc => {
+        if (doc.exists) {
+          db = doc.data();
+          if (!db.pocketNotes) db.pocketNotes = [];
+          localStorage.setItem(KEY, JSON.stringify(db));
+          updateCounters();
+          refreshActiveView();
+        }
+      });
+    } catch (e) {
+      document.getElementById('syncText').textContent = 'Erro Firebase (local)';
+    }
+  }
+
+  function persist() {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    updateCounters();
+    if (firestore) {
+      firestore.collection('vademecum').doc('dados_usuario').set(db)
+        .then(() => { document.getElementById('syncText').textContent = 'Salvo na nuvem'; })
+        .catch(() => { document.getElementById('syncText').textContent = 'Offline (salvo local)'; });
+    }
+  }
+
+  function updateCounters() {
+    document.getElementById('favCount').textContent = db.laws.filter(l => l.fav).length;
+    const artNoted = db.articles.filter(a => a.note && a.note.trim()).length;
+    document.getElementById('pocketCount').textContent = artNoted + db.pocketNotes.length;
+  }
+
+  function refreshActiveView() {
+    if (document.getElementById('homeView').classList.contains('active')) {
+      renderAreas(document.getElementById('navFavs').classList.contains('active'));
+    } else if (document.getElementById('readerView').classList.contains('active')) {
+      renderCurrentLaw();
+    } else if (document.getElementById('pocketView').classList.contains('active')) {
+      renderPocket();
+    }
+  }
+
+  function setActiveNav(id) {
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.getElementById(id)?.classList.add('active');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  }
+
+  function showHome() { setActiveNav('navHome'); document.getElementById('homeTitle').textContent = 'Áreas do direito'; document.getElementById('homeView').classList.add('active'); renderAreas(false); }
+  function showFavs() { setActiveNav('navFavs'); document.getElementById('homeTitle').textContent = 'Leis favoritas'; document.getElementById('homeView').classList.add('active'); renderAreas(true); }
+  function showPocket() { setActiveNav('navPocket'); document.getElementById('pocketView').classList.add('active'); renderPocket(); }
+
+  function renderAreas(onlyFavs) {
+    const grid = document.getElementById('areasGrid');
+    grid.innerHTML = '';
+    const laws = onlyFavs ? db.laws.filter(l => l.fav) : db.laws;
+    const grouped = {};
+    laws.forEach(l => { (grouped[l.area] ||= []).push(l); });
+
+    Object.keys(grouped).forEach((area, i) => {
+      const group = document.createElement('div');
+      group.className = 'area-group' + (onlyFavs || i === 0 ? ' open' : '');
+      group.innerHTML = `
+        <button class="area-header" onclick="this.parentElement.classList.toggle('open')">
+          <span><span class="area-chevron">›</span> ${area}</span>
+          <span style="color:var(--text-muted); font-size:0.85rem;">${grouped[area].length}</span>
+        </button>
+        <div class="area-laws">
+          ${grouped[area].map(l => `
+            <div class="law-row" onclick="openLaw('${l.id}')">
+              <div>
+                <div class="law-row-title">${l.name}</div>
+                <div class="law-row-sub">${db.articles.filter(a => a.lawId === l.id).length} artigo(s)</div>
+              </div>
+              <button class="star-btn ${l.fav ? 'fav' : ''}" onclick="event.stopPropagation(); toggleFav('${l.id}')">${l.fav ? '★' : '☆'}</button>
+            </div>
+          `).join('')}
+        </div>`;
+      grid.appendChild(group);
+    });
+  }
+
+  function toggleFav(id) {
+    const l = db.laws.find(x => x.id === id);
+    if (l) { l.fav = !l.fav; persist(); renderAreas(document.getElementById('navFavs').classList.contains('active')); }
+  }
+
+  function openLaw(id) {
+    currentLawId = id;
+    setActiveNav('navHome');
+    document.getElementById('readerView').classList.add('active');
+    renderCurrentLaw();
+  }
+
+  function renderCurrentLaw() {
+    const law = db.laws.find(l => l.id === currentLawId);
+    if (!law) return;
+    document.getElementById('crumbArea').textContent = law.area;
+    document.getElementById('lawTitle').textContent = law.name;
+    const allInLaw = db.articles.filter(a => a.lawId === currentLawId);
+    document.getElementById('lawProgress').textContent = `${allInLaw.filter(a => a.read).length} de ${allInLaw.length} artigos lidos`;
+
+    const sections = [...new Set(allInLaw.map(a => a.section))];
+    document.getElementById('tocList').innerHTML = sections.map((s, i) => `<button class="toc-item ${i===0?'active':''}" onclick="document.getElementById('sec-${i}')?.scrollIntoView({behavior:'smooth'})">${s}</button>`).join('');
+    document.getElementById('quickLawsList').innerHTML = db.laws.map(l => `<button class="toc-item ${l.id===currentLawId?'active':''}" onclick="openLaw('${l.id}')">${l.name}</button>`).join('');
+
+    const jump = document.getElementById('jumpArt').value.toLowerCase();
+    const search = document.getElementById('searchLaw').value.toLowerCase();
+    const rf = document.getElementById('filterRead').value;
+    const filtered = allInLaw.filter(a => {
+      if (jump && !a.number.toLowerCase().includes(jump)) return false;
+      if (search && !`${a.number} ${a.html} ${a.note}`.toLowerCase().includes(search)) return false;
+      if (rf === 'read' && !a.read) return false;
+      if (rf === 'unread' && a.read) return false;
+      if (rf === 'noted' && !(a.note && a.note.trim())) return false;
+      return true;
+    });
+
+    const container = document.getElementById('articlesList');
+    let lastSec = null, secIdx = 0;
+    container.innerHTML = filtered.length ? filtered.map(a => {
+      let hdr = '';
+      if (a.section !== lastSec) { hdr = `<div class="article-section-title" id="sec-${secIdx++}">${a.section}</div>`; lastSec = a.section; }
+      return `${hdr}
+        <div class="article-block">
+          <div class="article-text" data-id="${a.id}">${a.html}</div>
+          <div class="article-meta-bar">
+            <button class="mini-btn ${a.read ? 'done' : ''}" onclick="toggleRead('${a.id}')">${a.read ? '✓ Lido' : 'Marcar como lido'}</button>
+            <button class="mini-btn" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">📝 Anotação ${a.note?.trim() ? '•' : ''}</button>
+          </div>
+          <div class="note-box">
+            <textarea placeholder="Bizu ou pegadinha (aparece no Caderno de Bolso)..." oninput="saveNote('${a.id}', this.value)">${a.note || ''}</textarea>
+          </div>
+        </div>`;
+    }).join('') : `<p style="color:var(--text-muted); padding:20px 0;">Nenhum artigo encontrado.</p>`;
+  }
+
+  function renderPocket() {
+    const q = document.getElementById('searchPocket').value.toLowerCase();
+    const list = document.getElementById('pocketList');
+
+    const artCards = db.articles.filter(a => a.note && a.note.trim()).map(a => {
+      const law = db.laws.find(l => l.id === a.lawId);
+      return { type: 'art', id: a.id, tag: law ? law.name : 'Artigo', title: a.number, content: a.note };
+    });
+    const freeCards = db.pocketNotes.map(p => ({ type: 'free', id: p.id, tag: p.category, title: p.title, content: p.content }));
+    const all = [...freeCards, ...artCards].filter(c => `${c.tag} ${c.title} ${c.content}`.toLowerCase().includes(q));
+
+    list.innerHTML = all.length ? all.map(c => `
+      <div class="pocket-card">
+        <div class="pocket-tag">${c.tag}</div>
+        <div class="pocket-title">${c.title}</div>
+        <div class="pocket-note">${c.content}</div>
+        <div class="pocket-footer">
+          <span>${c.type === 'art' ? 'Vinculado ao artigo' : 'Nota rápida avulsa'}</span>
+          ${c.type === 'free' ? `<button class="mini-btn" onclick="deletePocket('${c.id}')">Excluir</button>` : ''}
+        </div>
+      </div>`).join('') : `<p style="color:var(--text-muted); padding:20px 0;">Nenhuma anotação no caderno ainda.</p>`;
+  }
+
+  function toggleRead(id) { const a = db.articles.find(x => x.id === id); if (a) { a.read = !a.read; persist(); renderCurrentLaw(); } }
+  function saveNote(id, val) { const a = db.articles.find(x => x.id === id); if (a) { a.note = val; persist(); } }
+  function deletePocket(id) { db.pocketNotes = db.pocketNotes.filter(x => x.id !== id); persist(); renderPocket(); }
+
+  function highlightText(cls) {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return alert('Selecione um trecho primeiro.');
+    const range = sel.getRangeAt(0);
+    const parent = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer.closest('.article-text') : range.commonAncestorContainer.parentElement.closest('.article-text');
+    if (!parent) return;
+    const mark = document.createElement('mark'); mark.className = cls;
+    try { range.surroundContents(mark); const a = db.articles.find(x => x.id === parent.dataset.id); if (a) { a.html = parent.innerHTML; persist(); } sel.removeAllRanges(); }
+    catch { alert('Selecione um trecho que não cruze outro grifo.'); }
+  }
+
+  function switchReaderTab(tab, btn) {
+    document.querySelectorAll('.reader-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+    document.getElementById('tabInfo').style.display = tab === 'info' ? 'block' : 'none';
+    document.getElementById('tabLaws').style.display = tab === 'laws' ? 'block' : 'none';
+  }
+  function changeFont(d) { fontSize = Math.min(22, Math.max(13, fontSize + d)); document.documentElement.style.setProperty('--font-size-article', fontSize + 'px'); }
+  function openAddLawModal() { document.getElementById('lawModal').classList.add('open'); }
+  function openAddPocketModal() { document.getElementById('pocketModal').classList.add('open'); }
+  function openAddArticleModal() {
+    document.getElementById('artLawSelect').innerHTML = db.laws.map(l => `<option value="${l.id}" ${l.id===currentLawId?'selected':''}>${l.name}</option>`).join('');
+    document.getElementById('articleModal').classList.add('open');
+  }
+  function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
+
+  function saveNewLaw() {
+    const area = document.getElementById('newLawArea').value.trim();
+    const name = document.getElementById('newLawName').value.trim();
+    if (!area || !name) return;
+    db.laws.push({ id: 'law_' + Date.now(), area, name, fav: false });
+    document.getElementById('newLawArea').value = ''; document.getElementById('newLawName').value = '';
+    persist(); closeModals(); renderAreas(false);
+  }
+  function saveNewArticle() {
+    const lawId = document.getElementById('artLawSelect').value;
+    const section = document.getElementById('artSection').value.trim() || 'DISPOSIÇÕES GERAIS';
+    const number = document.getElementById('artNumber').value.trim();
+    const body = document.getElementById('artBody').value.trim();
+    if (!number || !body) return;
+    db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, html: body, read: false, note: '' });
+    document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = '';
+    persist(); closeModals(); openLaw(lawId);
+  }
+  function savePocketNote() {
+    const category = document.getElementById('pkCategory').value.trim() || 'Geral';
+    const title = document.getElementById('pkTitle').value.trim();
+    const content = document.getElementById('pkContent').value.trim();
+    if (!title || !content) return;
+    db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content });
+    document.getElementById('pkCategory').value = ''; document.getElementById('pkTitle').value = ''; document.getElementById('pkContent').value = '';
+    persist(); closeModals(); showPocket();
+  }
+  function exportBackup() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+    a.download = 'vade-mecum-backup.json'; a.click();
+  }
+  function importBackup(e) {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => { try { const d = JSON.parse(ev.target.result); if (d.laws && d.articles) { db = d; db.pocketNotes ||= []; persist(); showHome(); } } catch { alert('Arquivo inválido.'); } };
+    r.readAsText(f);
+  }
+
+  updateCounters();
+  renderAreas(false);
+</script>
+</body>
+</html>

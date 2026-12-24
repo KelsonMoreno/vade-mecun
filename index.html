@@ -236,6 +236,7 @@
 
     <div class="nav-label">Gerenciar</div>
     <button class="nav-item" onclick="openAddArticleModal()"><span>+ Adicionar Artigo</span></button>
+    <button class="nav-item" onclick="openBulkModal()"><span>📄 Colar Lei Inteira</span></button>
     <button class="nav-item" onclick="openAddLawModal()"><span>+ Nova Lei</span></button>
     <button class="nav-item" onclick="openAddPocketModal()"><span>+ Nota Rápida</span></button>
     <button class="nav-item" onclick="exportBackup()"><span>⬇ Exportar JSON</span></button>
@@ -366,6 +367,20 @@
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
       <button class="btn-primary" onclick="savePocketNote()">Salvar no Caderno</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="bulkModal">
+  <div class="modal" style="max-width:640px;">
+    <h3>📄 Importar Lei Inteira (em lote)</h3>
+    <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado do Planalto abaixo. O app vai separar automaticamente cada artigo (Art. 1º, Art. 2º, etc.).</p>
+    <select id="bulkLawSelect"></select>
+    <input type="text" id="bulkSection" placeholder="Seção / Título (ex: DISPOSIÇÕES GERAIS)">
+    <textarea id="bulkText" rows="10" placeholder="Art. 1º ...&#10;Art. 2º ...&#10;Art. 3º ..."></textarea>
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
+      <button class="btn-primary" onclick="processBulkImport()">Importar Artigos</button>
     </div>
   </div>
 </div>
@@ -596,6 +611,13 @@
     document.getElementById('artLawSelect').innerHTML = db.laws.map(l => `<option value="${l.id}" ${l.id===currentLawId?'selected':''}>${l.name}</option>`).join('');
     document.getElementById('articleModal').classList.add('open');
   }
+  function openBulkModal() {
+    document.getElementById('bulkLawSelect').innerHTML = db.laws
+      .map(l => `<option value="${l.id}" ${l.id === currentLawId ? 'selected' : ''}>${l.name}</option>`)
+      .join('');
+    document.getElementById('bulkText').value = '';
+    document.getElementById('bulkModal').classList.add('open');
+  }
   function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
 
   function saveNewLaw() {
@@ -615,6 +637,36 @@
     db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, html: body, read: false, note: '' });
     document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = '';
     persist(); closeModals(); openLaw(lawId);
+  }
+  function processBulkImport() {
+    const lawId = document.getElementById('bulkLawSelect').value;
+    const section = document.getElementById('bulkSection').value.trim() || 'DISPOSIÇÕES GERAIS';
+    const raw = document.getElementById('bulkText').value.trim();
+    if (!raw) return alert('Cole o texto da lei primeiro.');
+
+    const chunks = raw.split(/\n(?=\s*Art\.\s*\d+)/i).map(c => c.trim()).filter(Boolean);
+    if (!chunks.length) return alert('Não foi possível identificar artigos no texto.');
+
+    let added = 0;
+    chunks.forEach(chunk => {
+      const match = chunk.match(/^(Art\.\s*\d+[º°o]?[-A-Z]*)/i);
+      const number = match ? match[1].trim() : 'Art.';
+      db.articles.push({
+        id: 'art_' + Date.now() + '_' + added,
+        lawId,
+        section,
+        number,
+        html: chunk,
+        read: false,
+        note: ''
+      });
+      added++;
+    });
+
+    persist();
+    closeModals();
+    openLaw(lawId);
+    alert(`${added} artigo(s) importado(s) e salvo(s) na nuvem!`);
   }
   function savePocketNote() {
     const category = document.getElementById('pkCategory').value.trim() || 'Geral';

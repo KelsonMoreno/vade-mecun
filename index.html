@@ -24,38 +24,42 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.65; }
-    .app { display: flex; min-height: 100vh; }
+
+    /* Tela de Login */
+    #loginScreen {
+      position: fixed; inset: 0; background: var(--bg-subtle);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .login-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 380px; padding: 28px 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 12px;
+    }
+    .login-card h2 { font-size: 1.25rem; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .login-card input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.92rem; }
+    .login-error { color: var(--accent); font-size: 0.82rem; min-height: 18px; }
+
+    .app { display: none; min-height: 100vh; }
 
     /* Sidebar Principal */
     .sidebar {
       width: 245px; background: var(--bg-subtle); border-right: 1px solid var(--border);
       padding: 18px 14px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
     }
-    .brand {
-      display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem;
-      color: var(--text); padding: 4px 8px 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem; color: var(--text); padding: 4px 8px 10px; }
     .brand-dot {
       width: 24px; height: 24px; border-radius: 7px; background: var(--accent);
       display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 0.85rem;
     }
-    .sync-status {
-      font-size: 0.72rem; color: var(--text-muted); padding: 4px 8px 10px;
-      display: flex; align-items: center; gap: 6px;
-    }
+    .sync-status { font-size: 0.72rem; color: var(--text-muted); padding: 4px 8px 10px; display: flex; align-items: center; gap: 6px; }
     .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; }
     .sync-dot.online { background: #10b981; }
-    .sync-dot.local { background: #f59e0b; }
 
-    .nav-label {
-      font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 10px 4px;
-    }
+    .nav-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 10px 4px; }
     .nav-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text);
-      font-size: 0.9rem; font-weight: 500; border: none; background: transparent;
-      text-align: left; width: 100%;
+      font-size: 0.9rem; font-weight: 500; border: none; background: transparent; text-align: left; width: 100%;
     }
     .nav-item:hover { background: #eceef1; }
     .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
@@ -66,12 +70,10 @@
     .view { display: none; flex: 1; }
     .view.active { display: flex; flex-direction: column; }
 
-    /* Home */
     .home-container { max-width: 1060px; width: 100%; margin: 0 auto; padding: 28px 32px 60px; }
     .hero-banner {
       background: var(--primary); color: #fff; border-radius: 16px;
-      padding: 26px 30px; margin-bottom: 30px;
-      box-shadow: 0 4px 14px rgba(140, 29, 36, 0.16);
+      padding: 26px 30px; margin-bottom: 30px; box-shadow: 0 4px 14px rgba(140, 29, 36, 0.16);
     }
     .hero-steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; font-size: 0.94rem; }
     .hero-step { display: flex; align-items: center; gap: 10px; }
@@ -80,10 +82,7 @@
       display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.78rem;
     }
     .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .hero-btn {
-      background: #fff; color: var(--primary); border: none; padding: 10px 20px;
-      border-radius: 999px; font-weight: 700; font-size: 0.9rem; cursor: pointer;
-    }
+    .hero-btn { background: #fff; color: var(--primary); border: none; padding: 10px 20px; border-radius: 999px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
     .hero-btn.secondary { background: rgba(255,255,255,0.18); color: #fff; }
 
     .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
@@ -100,33 +99,23 @@
     .area-chevron { font-size: 0.8rem; color: var(--text-muted); transition: transform 0.2s; display: inline-block; }
     .area-laws { display: none; padding: 0 0 12px 22px; flex-direction: column; gap: 6px; }
     .area-group.open .area-laws { display: flex; }
-    .law-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 8px 10px; border-radius: 8px; cursor: pointer;
-    }
+    .law-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
     .law-row:hover { background: var(--bg-subtle); }
     .law-row-title { font-size: 0.9rem; font-weight: 600; }
     .law-row-sub { font-size: 0.78rem; color: var(--text-muted); }
     .star-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; color: #d1d5db; padding: 4px; }
     .star-btn.fav { color: #f59e0b; }
 
-    /* Reader */
     .reader-layout { display: flex; flex: 1; min-height: 100vh; }
     .reader-sidebar {
       width: 240px; border-right: 1px solid var(--border); background: #fff;
       padding: 16px 14px; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0;
     }
     .reader-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-subtle); border-radius: 8px; padding: 3px; }
-    .reader-tab {
-      background: none; border: none; padding: 6px; border-radius: 6px;
-      font-size: 0.82rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
-    }
+    .reader-tab { background: none; border: none; padding: 6px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
     .reader-tab.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .panel-title { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
-    .toc-item {
-      display: block; width: 100%; text-align: left; background: none; border: none;
-      padding: 7px 10px; border-radius: 7px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer;
-    }
+    .toc-item { display: block; width: 100%; text-align: left; background: none; border: none; padding: 7px 10px; border-radius: 7px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer; }
     .toc-item:hover { background: var(--bg-subtle); color: var(--text); }
     .toc-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
@@ -137,28 +126,16 @@
     .law-header h1 { font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
     .law-progress { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
     .law-tools { display: flex; align-items: center; gap: 6px; }
-    .icon-btn {
-      background: #fff; border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 10px; font-size: 0.82rem; font-weight: 600; color: var(--text); cursor: pointer;
-    }
-    .btn-primary {
-      background: var(--primary); color: #fff; border: none; border-radius: 8px;
-      padding: 8px 14px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    }
+    .icon-btn { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; font-weight: 600; color: var(--text); cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background: var(--primary-hover); }
 
-    .filter-bar {
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-      margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
-    }
+    .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .input-art { width: 85px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
     .input-search { flex: 1; min-width: 180px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
     select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: #fff; }
 
-    .hl-bar {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      margin-bottom: 20px; font-size: 0.8rem; color: var(--text-muted);
-      background: var(--bg-subtle); padding: 8px 12px; border-radius: 8px;
-    }
+    .hl-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; font-size: 0.8rem; color: var(--text-muted); background: var(--bg-subtle); padding: 8px 12px; border-radius: 8px; }
     .hl-pill { border: 1px solid rgba(0,0,0,0.08); border-radius: 6px; padding: 3px 9px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
 
     .article-section-title { color: var(--accent); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; margin: 22px 0 8px; }
@@ -170,43 +147,25 @@
     .article-text mark.hl-blue { background: var(--hl-blue); padding: 0 2px; border-radius: 3px; }
 
     .article-meta-bar { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .mini-btn {
-      background: none; border: 1px solid var(--border); border-radius: 6px;
-      padding: 4px 10px; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
-    }
+    .mini-btn { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
     .mini-btn.done { background: #ecfdf5; border-color: #10b981; color: #047857; }
     .note-box { display: none; margin-top: 10px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
     .note-box.open { display: block; }
     .note-box textarea { width: 100%; min-height: 70px; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.85rem; background: #fff; }
 
-    /* ==================== CADERNO DE BOLSO (REVISÃO RÁPIDA) ==================== */
     .pocket-container { max-width: 760px; width: 100%; margin: 0 auto; padding: 24px 20px 80px; }
-    .pocket-card {
-      background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--accent);
-      border-radius: 12px; padding: 16px; margin-bottom: 14px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-    }
+    .pocket-card { background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
     .pocket-tag { font-size: 0.75rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
     .pocket-title { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
     .pocket-note { font-size: 0.92rem; color: var(--text); white-space: pre-wrap; background: var(--bg-subtle); padding: 10px 12px; border-radius: 8px; }
     .pocket-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); }
 
-    /* Modais */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff; border-radius: 12px; width: 100%; max-width: 520px;
-      padding: 20px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .modal input, .modal select, .modal textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem;
-    }
+    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 520px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .modal input, .modal select, .modal textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
-    /* Mobile */
     @media (max-width: 860px) {
       .app { flex-direction: column; }
       .sidebar { width: 100%; flex-direction: row; overflow-x: auto; align-items: center; padding: 10px; }
@@ -222,10 +181,22 @@
 </head>
 <body>
 
-<div class="app">
+<!-- TELA DE LOGIN PRIVADA -->
+<div id="loginScreen">
+  <div class="login-card">
+    <h2>🔒 Vade Mecum Privado</h2>
+    <p style="font-size:0.85rem; color:var(--text-muted);">Acesso restrito aos seus estudos e anotações.</p>
+    <input type="email" id="loginEmail" placeholder="Seu e-mail" autocomplete="email">
+    <input type="password" id="loginPass" placeholder="Sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()">
+    <div class="login-error" id="loginError"></div>
+    <button class="btn-primary" onclick="doLogin()">Entrar</button>
+  </div>
+</div>
+
+<div class="app" id="appRoot">
   <aside class="sidebar">
     <div class="brand"><span class="brand-dot">⚖</span><span>VADE MECUM</span></div>
-    <div class="sync-status"><span class="sync-dot local" id="syncDot"></span><span id="syncText">Modo local</span></div>
+    <div class="sync-status"><span class="sync-dot online" id="syncDot"></span><span id="syncText">Nuvem privada</span></div>
 
     <div class="nav-label">Estudar</div>
     <button class="nav-item active" id="navHome" onclick="showHome()"><span>📖 Vade Mecum</span></button>
@@ -239,10 +210,10 @@
     <button class="nav-item" onclick="exportBackup()"><span>⬇ Exportar JSON</span></button>
     <button class="nav-item" onclick="document.getElementById('importFile').click()"><span>⬆ Importar JSON</span></button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    <button class="nav-item" onclick="doLogout()" style="color:var(--accent); margin-top:8px;"><span>🚪 Sair</span></button>
   </aside>
 
   <div class="main-area">
-    <!-- TELA 1: ÁREAS DO DIREITO -->
     <section class="view active" id="homeView">
       <div class="home-container">
         <div class="hero-banner">
@@ -264,7 +235,6 @@
       </div>
     </section>
 
-    <!-- TELA 2: LEITURA DA LEI -->
     <section class="view" id="readerView">
       <div class="reader-layout">
         <aside class="reader-sidebar">
@@ -310,7 +280,6 @@
       </div>
     </section>
 
-    <!-- TELA 3: CADERNO DE BOLSO -->
     <section class="view" id="pocketView">
       <div class="pocket-container">
         <div class="section-heading">
@@ -369,8 +338,8 @@
   </div>
 </div>
 
-<!-- Firebase SDK (Compat para funcionar direto em HTML único) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
@@ -382,6 +351,10 @@
     messagingSenderId: "350700788815",
     appId: "1:350700788815:web:41b87100f4727da0ef9e3a"
   };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const firestore = firebase.firestore();
 
   const KEY = 'vade_mecum_pocket_v1';
   const seed = {
@@ -399,7 +372,7 @@
     pocketNotes: [
       {
         id: 'pk_1', category: 'CF/88', title: 'Fundamentos vs Objetivos',
-        content: 'Fundamentos (Art. 1º): SO-CI-DI-VA-PLU (Soberania, Cidadania, Dignidade, Valores sociais, Pluralismo).\nObjetivos (Art. 3º): verbos no infinitivo (Construir, Garantir, Erradicar, Promover).'
+        content: 'Fundamentos (Art. 1º): SO-CI-DI-VA-PLU.\nObjetivos (Art. 3º): verbos no infinitivo (Construir, Garantir, Erradicar, Promover).'
       }
     ]
   };
@@ -408,53 +381,60 @@
   if (!db.pocketNotes) db.pocketNotes = [];
   let currentLawId = 'cf88';
   let fontSize = 16;
-  let firestore = null;
+  let unsubscribe = null;
 
-  if (firebaseConfig.apiKey && firebaseConfig.projectId) {
-    try {
-      firebase.initializeApp(firebaseConfig);
-      firestore = firebase.firestore();
-      document.getElementById('syncDot').className = 'sync-dot online';
-      document.getElementById('syncText').textContent = 'Nuvem conectada';
-
-      firestore.collection('vademecum').doc('dados_usuario').onSnapshot(doc => {
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appRoot').style.display = 'flex';
+      if (unsubscribe) unsubscribe();
+      unsubscribe = firestore.collection('vademecum').doc('dados_usuario').onSnapshot(doc => {
         if (doc.exists) {
           db = doc.data();
           if (!db.pocketNotes) db.pocketNotes = [];
           localStorage.setItem(KEY, JSON.stringify(db));
-          updateCounters();
-          refreshActiveView();
         }
+        updateCounters();
+        refreshActiveView();
       });
-    } catch (e) {
-      document.getElementById('syncText').textContent = 'Erro Firebase (local)';
+    } else {
+      if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+      document.getElementById('appRoot').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
     }
+  });
+
+  function doLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const errEl = document.getElementById('loginError');
+    errEl.textContent = '';
+    auth.signInWithEmailAndPassword(email, pass).catch(() => {
+      errEl.textContent = 'E-mail ou senha inválidos.';
+    });
   }
+
+  function doLogout() { auth.signOut(); }
 
   function persist() {
     localStorage.setItem(KEY, JSON.stringify(db));
     updateCounters();
-    if (firestore) {
+    if (auth.currentUser) {
       firestore.collection('vademecum').doc('dados_usuario').set(db)
         .then(() => { document.getElementById('syncText').textContent = 'Salvo na nuvem'; })
-        .catch(() => { document.getElementById('syncText').textContent = 'Offline (salvo local)'; });
+        .catch(() => { document.getElementById('syncText').textContent = 'Erro ao sincronizar'; });
     }
   }
 
   function updateCounters() {
     document.getElementById('favCount').textContent = db.laws.filter(l => l.fav).length;
-    const artNoted = db.articles.filter(a => a.note && a.note.trim()).length;
-    document.getElementById('pocketCount').textContent = artNoted + db.pocketNotes.length;
+    document.getElementById('pocketCount').textContent = db.articles.filter(a => a.note && a.note.trim()).length + db.pocketNotes.length;
   }
 
   function refreshActiveView() {
-    if (document.getElementById('homeView').classList.contains('active')) {
-      renderAreas(document.getElementById('navFavs').classList.contains('active'));
-    } else if (document.getElementById('readerView').classList.contains('active')) {
-      renderCurrentLaw();
-    } else if (document.getElementById('pocketView').classList.contains('active')) {
-      renderPocket();
-    }
+    if (document.getElementById('homeView').classList.contains('active')) renderAreas(document.getElementById('navFavs').classList.contains('active'));
+    else if (document.getElementById('readerView').classList.contains('active')) renderCurrentLaw();
+    else if (document.getElementById('pocketView').classList.contains('active')) renderPocket();
   }
 
   function setActiveNav(id) {
@@ -468,12 +448,9 @@
   function showPocket() { setActiveNav('navPocket'); document.getElementById('pocketView').classList.add('active'); renderPocket(); }
 
   function renderAreas(onlyFavs) {
-    const grid = document.getElementById('areasGrid');
-    grid.innerHTML = '';
+    const grid = document.getElementById('areasGrid'); grid.innerHTML = '';
     const laws = onlyFavs ? db.laws.filter(l => l.fav) : db.laws;
-    const grouped = {};
-    laws.forEach(l => { (grouped[l.area] ||= []).push(l); });
-
+    const grouped = {}; laws.forEach(l => { (grouped[l.area] ||= []).push(l); });
     Object.keys(grouped).forEach((area, i) => {
       const group = document.createElement('div');
       group.className = 'area-group' + (onlyFavs || i === 0 ? ' open' : '');
@@ -490,33 +467,21 @@
                 <div class="law-row-sub">${db.articles.filter(a => a.lawId === l.id).length} artigo(s)</div>
               </div>
               <button class="star-btn ${l.fav ? 'fav' : ''}" onclick="event.stopPropagation(); toggleFav('${l.id}')">${l.fav ? '★' : '☆'}</button>
-            </div>
-          `).join('')}
+            </div>`).join('')}
         </div>`;
       grid.appendChild(group);
     });
   }
 
-  function toggleFav(id) {
-    const l = db.laws.find(x => x.id === id);
-    if (l) { l.fav = !l.fav; persist(); renderAreas(document.getElementById('navFavs').classList.contains('active')); }
-  }
-
-  function openLaw(id) {
-    currentLawId = id;
-    setActiveNav('navHome');
-    document.getElementById('readerView').classList.add('active');
-    renderCurrentLaw();
-  }
+  function toggleFav(id) { const l = db.laws.find(x => x.id === id); if (l) { l.fav = !l.fav; persist(); renderAreas(document.getElementById('navFavs').classList.contains('active')); } }
+  function openLaw(id) { currentLawId = id; setActiveNav('navHome'); document.getElementById('readerView').classList.add('active'); renderCurrentLaw(); }
 
   function renderCurrentLaw() {
-    const law = db.laws.find(l => l.id === currentLawId);
-    if (!law) return;
+    const law = db.laws.find(l => l.id === currentLawId); if (!law) return;
     document.getElementById('crumbArea').textContent = law.area;
     document.getElementById('lawTitle').textContent = law.name;
     const allInLaw = db.articles.filter(a => a.lawId === currentLawId);
     document.getElementById('lawProgress').textContent = `${allInLaw.filter(a => a.read).length} de ${allInLaw.length} artigos lidos`;
-
     const sections = [...new Set(allInLaw.map(a => a.section))];
     document.getElementById('tocList').innerHTML = sections.map((s, i) => `<button class="toc-item ${i===0?'active':''}" onclick="document.getElementById('sec-${i}')?.scrollIntoView({behavior:'smooth'})">${s}</button>`).join('');
     document.getElementById('quickLawsList').innerHTML = db.laws.map(l => `<button class="toc-item ${l.id===currentLawId?'active':''}" onclick="openLaw('${l.id}')">${l.name}</button>`).join('');
@@ -546,7 +511,7 @@
             <button class="mini-btn" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">📝 Anotação ${a.note?.trim() ? '•' : ''}</button>
           </div>
           <div class="note-box">
-            <textarea placeholder="Bizu ou pegadinha (aparece no Caderno de Bolso)..." oninput="saveNote('${a.id}', this.value)">${a.note || ''}</textarea>
+            <textarea placeholder="Bizu ou pegadinha..." oninput="saveNote('${a.id}', this.value)">${a.note || ''}</textarea>
           </div>
         </div>`;
     }).join('') : `<p style="color:var(--text-muted); padding:20px 0;">Nenhum artigo encontrado.</p>`;
@@ -554,16 +519,13 @@
 
   function renderPocket() {
     const q = document.getElementById('searchPocket').value.toLowerCase();
-    const list = document.getElementById('pocketList');
-
     const artCards = db.articles.filter(a => a.note && a.note.trim()).map(a => {
       const law = db.laws.find(l => l.id === a.lawId);
       return { type: 'art', id: a.id, tag: law ? law.name : 'Artigo', title: a.number, content: a.note };
     });
     const freeCards = db.pocketNotes.map(p => ({ type: 'free', id: p.id, tag: p.category, title: p.title, content: p.content }));
     const all = [...freeCards, ...artCards].filter(c => `${c.tag} ${c.title} ${c.content}`.toLowerCase().includes(q));
-
-    list.innerHTML = all.length ? all.map(c => `
+    document.getElementById('pocketList').innerHTML = all.length ? all.map(c => `
       <div class="pocket-card">
         <div class="pocket-tag">${c.tag}</div>
         <div class="pocket-title">${c.title}</div>

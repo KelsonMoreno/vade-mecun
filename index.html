@@ -77,14 +77,19 @@
       width: 245px; background: var(--bg-subtle); border-right: 1px solid var(--border);
       padding: 18px 14px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem; color: var(--text); padding: 4px 8px 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem; color: var(--text); padding: 4px 8px 6px; }
     .brand-dot {
       width: 24px; height: 24px; border-radius: 7px; background: var(--accent);
       display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 0.85rem;
     }
-    .sync-status { font-size: 0.72rem; color: var(--text-muted); padding: 4px 8px 10px; display: flex; align-items: center; gap: 6px; }
-    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; }
+    .sync-status {
+      font-size: 0.72rem; color: var(--text-muted); padding: 4px 8px 10px;
+      display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; flex-shrink: 0; }
     .sync-dot.online { background: #10b981; }
+    .sync-dot.warn { background: #f59e0b; }
+    .sync-dot.error { background: #ef4444; }
 
     .nav-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 10px 4px; }
     .nav-item {
@@ -199,9 +204,10 @@
 
     @media (max-width: 860px) {
       .app { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; align-items: center; padding: 10px; }
-      .brand { padding: 0 10px 0 0; }
-      .nav-label, .sync-status { display: none; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; align-items: center; padding: 10px; gap: 6px; }
+      .brand { padding: 0 6px 0 0; }
+      .nav-label { display: none; }
+      .sync-status { padding: 0 6px; }
       .nav-item { white-space: nowrap; }
       .areas-grid { grid-template-columns: 1fr; }
       .reader-layout { flex-direction: column; }
@@ -227,7 +233,7 @@
 <div class="app" id="appRoot">
   <aside class="sidebar">
     <div class="brand"><span class="brand-dot">⚖</span><span>VADE MECUM</span></div>
-    <div class="sync-status"><span class="sync-dot online" id="syncDot"></span><span id="syncText">Nuvem privada</span></div>
+    <div class="sync-status"><span class="sync-dot warn" id="syncDot"></span><span id="syncText">Conectando...</span></div>
 
     <div class="nav-label">Estudar</div>
     <button class="nav-item active" id="navHome" onclick="showHome()"><span>📖 Vade Mecum</span></button>
@@ -374,7 +380,7 @@
 <div class="modal-backdrop" id="bulkModal">
   <div class="modal" style="max-width:640px;">
     <h3>📄 Importar Lei Inteira (em lote)</h3>
-    <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado do Planalto abaixo. O app vai separar automaticamente cada artigo (Art. 1º, Art. 2º, etc.).</p>
+    <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado do Planalto abaixo. O app vai corrigir caracteres especiais e separar cada artigo (Art. 1º, Art. 2º, etc.).</p>
     <select id="bulkLawSelect"></select>
     <input type="text" id="bulkSection" placeholder="Seção / Título (ex: DISPOSIÇÕES GERAIS)">
     <textarea id="bulkText" rows="10" placeholder="Art. 1º ...&#10;Art. 2º ...&#10;Art. 3º ..."></textarea>
@@ -421,28 +427,75 @@
         id: 'pk_1', category: 'CF/88', title: 'Fundamentos vs Objetivos',
         content: 'Fundamentos (Art. 1º): SO-CI-DI-VA-PLU.\nObjetivos (Art. 3º): verbos no infinitivo (Construir, Garantir, Erradicar, Promover).'
       }
-    ]
+    ],
+    settings: { theme: 'light', fontSize: 16 }
   };
 
   let db = JSON.parse(localStorage.getItem(KEY)) || seed;
   if (!db.pocketNotes) db.pocketNotes = [];
+  if (!db.settings) db.settings = { theme: localStorage.getItem('vade_mecum_theme') || 'light', fontSize: 16 };
+
   let currentLawId = 'cf88';
-  let fontSize = 16;
   let unsubscribe = null;
+  let saveTimer = null;
+
+  function setSyncStatus(state, text) {
+    const dot = document.getElementById('syncDot');
+    const txt = document.getElementById('syncText');
+    if (dot) dot.className = 'sync-dot ' + state;
+    if (txt) txt.textContent = text;
+  }
+
+  function applySettings() {
+    const isDark = db.settings && db.settings.theme === 'dark';
+    document.body.classList.toggle('dark', isDark);
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.innerHTML = isDark ? '<span>☀️ Modo claro</span>' : '<span>🌙 Modo escuro</span>';
+    const fs = (db.settings && db.settings.fontSize) ? db.settings.fontSize : 16;
+    document.documentElement.style.setProperty('--font-size-article', fs + 'px');
+  }
+
+  function normalizeLegalText(text) {
+    if (!text) return '';
+    return text
+      .replace(/Âº/g, 'º')
+      .replace(/Âª/g, 'ª')
+      .replace(/Â°/g, 'º')
+      .replace(/Â§/g, '§')
+      .replace(/Â\s?/g, '')
+      .replace(/\b(Art\.?\s*\d+)\s*[°ºo]\b/gi, '$1º')
+      .replace(/(§\s*\d+)\s*[°ºo]\b/gi, '$1º')
+      .replace(/[“”]/g, '"')
+      .replace(/[‘’]/g, "'")
+      .replace(/[–—]/g, '-')
+      .replace(/\u00A0/g, ' ')
+      .normalize('NFC');
+  }
 
   auth.onAuthStateChanged(user => {
     if (user) {
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appRoot').style.display = 'flex';
+      setSyncStatus('warn', 'Sincronizando...');
       if (unsubscribe) unsubscribe();
+
       unsubscribe = firestore.collection('vademecum').doc('dados_usuario').onSnapshot(doc => {
         if (doc.exists) {
           db = doc.data();
           if (!db.pocketNotes) db.pocketNotes = [];
+          if (!db.settings) db.settings = { theme: 'light', fontSize: 16 };
           localStorage.setItem(KEY, JSON.stringify(db));
+          applySettings();
+          updateCounters();
+          refreshActiveView();
+          setSyncStatus('online', 'Nuvem conectada');
+        } else {
+          // Primeiro acesso: cria o documento na nuvem com os dados locais
+          persist(true);
         }
-        updateCounters();
-        refreshActiveView();
+      }, err => {
+        console.error('Erro ao ler Firestore:', err);
+        setSyncStatus('error', 'Erro permissão');
       });
     } else {
       if (unsubscribe) { unsubscribe(); unsubscribe = null; }
@@ -463,13 +516,27 @@
 
   function doLogout() { auth.signOut(); }
 
-  function persist() {
+  function persist(immediate = false) {
     localStorage.setItem(KEY, JSON.stringify(db));
     updateCounters();
-    if (auth.currentUser) {
+    if (!auth.currentUser) return;
+
+    const writeToCloud = () => {
+      setSyncStatus('warn', 'Salvando...');
       firestore.collection('vademecum').doc('dados_usuario').set(db)
-        .then(() => { document.getElementById('syncText').textContent = 'Salvo na nuvem'; })
-        .catch(() => { document.getElementById('syncText').textContent = 'Erro ao sincronizar'; });
+        .then(() => setSyncStatus('online', 'Salvo na nuvem'))
+        .catch(err => {
+          console.error('Erro ao salvar no Firestore:', err);
+          setSyncStatus('error', 'Erro ao salvar');
+        });
+    };
+
+    if (immediate) {
+      if (saveTimer) clearTimeout(saveTimer);
+      writeToCloud();
+    } else {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(writeToCloud, 600);
     }
   }
 
@@ -520,7 +587,7 @@
     });
   }
 
-  function toggleFav(id) { const l = db.laws.find(x => x.id === id); if (l) { l.fav = !l.fav; persist(); renderAreas(document.getElementById('navFavs').classList.contains('active')); } }
+  function toggleFav(id) { const l = db.laws.find(x => x.id === id); if (l) { l.fav = !l.fav; persist(true); renderAreas(document.getElementById('navFavs').classList.contains('active')); } }
   function openLaw(id) { currentLawId = id; setActiveNav('navHome'); document.getElementById('readerView').classList.add('active'); renderCurrentLaw(); }
 
   function renderCurrentLaw() {
@@ -533,12 +600,12 @@
     document.getElementById('tocList').innerHTML = sections.map((s, i) => `<button class="toc-item ${i===0?'active':''}" onclick="document.getElementById('sec-${i}')?.scrollIntoView({behavior:'smooth'})">${s}</button>`).join('');
     document.getElementById('quickLawsList').innerHTML = db.laws.map(l => `<button class="toc-item ${l.id===currentLawId?'active':''}" onclick="openLaw('${l.id}')">${l.name}</button>`).join('');
 
-    const jump = document.getElementById('jumpArt').value.toLowerCase();
-    const search = document.getElementById('searchLaw').value.toLowerCase();
+    const jump = normalizeLegalText(document.getElementById('jumpArt').value).toLowerCase();
+    const search = normalizeLegalText(document.getElementById('searchLaw').value).toLowerCase();
     const rf = document.getElementById('filterRead').value;
     const filtered = allInLaw.filter(a => {
-      if (jump && !a.number.toLowerCase().includes(jump)) return false;
-      if (search && !`${a.number} ${a.html} ${a.note}`.toLowerCase().includes(search)) return false;
+      if (jump && !normalizeLegalText(a.number).toLowerCase().includes(jump)) return false;
+      if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note}`).toLowerCase().includes(search)) return false;
       if (rf === 'read' && !a.read) return false;
       if (rf === 'unread' && a.read) return false;
       if (rf === 'noted' && !(a.note && a.note.trim())) return false;
@@ -565,13 +632,13 @@
   }
 
   function renderPocket() {
-    const q = document.getElementById('searchPocket').value.toLowerCase();
+    const q = normalizeLegalText(document.getElementById('searchPocket').value).toLowerCase();
     const artCards = db.articles.filter(a => a.note && a.note.trim()).map(a => {
       const law = db.laws.find(l => l.id === a.lawId);
       return { type: 'art', id: a.id, tag: law ? law.name : 'Artigo', title: a.number, content: a.note };
     });
     const freeCards = db.pocketNotes.map(p => ({ type: 'free', id: p.id, tag: p.category, title: p.title, content: p.content }));
-    const all = [...freeCards, ...artCards].filter(c => `${c.tag} ${c.title} ${c.content}`.toLowerCase().includes(q));
+    const all = [...freeCards, ...artCards].filter(c => normalizeLegalText(`${c.tag} ${c.title} ${c.content}`).toLowerCase().includes(q));
     document.getElementById('pocketList').innerHTML = all.length ? all.map(c => `
       <div class="pocket-card">
         <div class="pocket-tag">${c.tag}</div>
@@ -584,9 +651,9 @@
       </div>`).join('') : `<p style="color:var(--text-muted); padding:20px 0;">Nenhuma anotação no caderno ainda.</p>`;
   }
 
-  function toggleRead(id) { const a = db.articles.find(x => x.id === id); if (a) { a.read = !a.read; persist(); renderCurrentLaw(); } }
-  function saveNote(id, val) { const a = db.articles.find(x => x.id === id); if (a) { a.note = val; persist(); } }
-  function deletePocket(id) { db.pocketNotes = db.pocketNotes.filter(x => x.id !== id); persist(); renderPocket(); }
+  function toggleRead(id) { const a = db.articles.find(x => x.id === id); if (a) { a.read = !a.read; persist(true); renderCurrentLaw(); } }
+  function saveNote(id, val) { const a = db.articles.find(x => x.id === id); if (a) { a.note = val; persist(false); } }
+  function deletePocket(id) { db.pocketNotes = db.pocketNotes.filter(x => x.id !== id); persist(true); renderPocket(); }
 
   function highlightText(cls) {
     const sel = window.getSelection();
@@ -595,7 +662,7 @@
     const parent = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer.closest('.article-text') : range.commonAncestorContainer.parentElement.closest('.article-text');
     if (!parent) return;
     const mark = document.createElement('mark'); mark.className = cls;
-    try { range.surroundContents(mark); const a = db.articles.find(x => x.id === parent.dataset.id); if (a) { a.html = parent.innerHTML; persist(); } sel.removeAllRanges(); }
+    try { range.surroundContents(mark); const a = db.articles.find(x => x.id === parent.dataset.id); if (a) { a.html = parent.innerHTML; persist(true); } sel.removeAllRanges(); }
     catch { alert('Selecione um trecho que não cruze outro grifo.'); }
   }
 
@@ -604,7 +671,21 @@
     document.getElementById('tabInfo').style.display = tab === 'info' ? 'block' : 'none';
     document.getElementById('tabLaws').style.display = tab === 'laws' ? 'block' : 'none';
   }
-  function changeFont(d) { fontSize = Math.min(22, Math.max(13, fontSize + d)); document.documentElement.style.setProperty('--font-size-article', fontSize + 'px'); }
+  function changeFont(d) {
+    const current = (db.settings && db.settings.fontSize) ? db.settings.fontSize : 16;
+    const next = Math.min(22, Math.max(13, current + d));
+    db.settings = { ...(db.settings || {}), fontSize: next };
+    applySettings();
+    persist(true);
+  }
+  function toggleTheme() {
+    const isDark = !document.body.classList.contains('dark');
+    db.settings = { ...(db.settings || {}), theme: isDark ? 'dark' : 'light' };
+    localStorage.setItem('vade_mecum_theme', db.settings.theme);
+    applySettings();
+    persist(true);
+  }
+
   function openAddLawModal() { document.getElementById('lawModal').classList.add('open'); }
   function openAddPocketModal() { document.getElementById('pocketModal').classList.add('open'); }
   function openAddArticleModal() {
@@ -621,27 +702,27 @@
   function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
 
   function saveNewLaw() {
-    const area = document.getElementById('newLawArea').value.trim();
-    const name = document.getElementById('newLawName').value.trim();
+    const area = normalizeLegalText(document.getElementById('newLawArea').value.trim());
+    const name = normalizeLegalText(document.getElementById('newLawName').value.trim());
     if (!area || !name) return;
     db.laws.push({ id: 'law_' + Date.now(), area, name, fav: false });
     document.getElementById('newLawArea').value = ''; document.getElementById('newLawName').value = '';
-    persist(); closeModals(); renderAreas(false);
+    persist(true); closeModals(); renderAreas(false);
   }
   function saveNewArticle() {
     const lawId = document.getElementById('artLawSelect').value;
-    const section = document.getElementById('artSection').value.trim() || 'DISPOSIÇÕES GERAIS';
-    const number = document.getElementById('artNumber').value.trim();
-    const body = document.getElementById('artBody').value.trim();
+    const section = normalizeLegalText(document.getElementById('artSection').value.trim()) || 'DISPOSIÇÕES GERAIS';
+    const number = normalizeLegalText(document.getElementById('artNumber').value.trim());
+    const body = normalizeLegalText(document.getElementById('artBody').value.trim());
     if (!number || !body) return;
     db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, html: body, read: false, note: '' });
     document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = '';
-    persist(); closeModals(); openLaw(lawId);
+    persist(true); closeModals(); openLaw(lawId);
   }
   function processBulkImport() {
     const lawId = document.getElementById('bulkLawSelect').value;
-    const section = document.getElementById('bulkSection').value.trim() || 'DISPOSIÇÕES GERAIS';
-    const raw = document.getElementById('bulkText').value.trim();
+    const section = normalizeLegalText(document.getElementById('bulkSection').value.trim()) || 'DISPOSIÇÕES GERAIS';
+    const raw = normalizeLegalText(document.getElementById('bulkText').value.trim());
     if (!raw) return alert('Cole o texto da lei primeiro.');
 
     const chunks = raw.split(/\n(?=\s*Art\.\s*\d+)/i).map(c => c.trim()).filter(Boolean);
@@ -649,8 +730,8 @@
 
     let added = 0;
     chunks.forEach(chunk => {
-      const match = chunk.match(/^(Art\.\s*\d+[º°o]?[-A-Z]*)/i);
-      const number = match ? match[1].trim() : 'Art.';
+      const match = chunk.match(/^(Art\.\s*\d+[º°a-zA-Z-]*)/i);
+      const number = match ? normalizeLegalText(match[1].trim()) : 'Art.';
       db.articles.push({
         id: 'art_' + Date.now() + '_' + added,
         lawId,
@@ -663,19 +744,19 @@
       added++;
     });
 
-    persist();
+    persist(true);
     closeModals();
     openLaw(lawId);
     alert(`${added} artigo(s) importado(s) e salvo(s) na nuvem!`);
   }
   function savePocketNote() {
-    const category = document.getElementById('pkCategory').value.trim() || 'Geral';
-    const title = document.getElementById('pkTitle').value.trim();
-    const content = document.getElementById('pkContent').value.trim();
+    const category = normalizeLegalText(document.getElementById('pkCategory').value.trim()) || 'Geral';
+    const title = normalizeLegalText(document.getElementById('pkTitle').value.trim());
+    const content = normalizeLegalText(document.getElementById('pkContent').value.trim());
     if (!title || !content) return;
     db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content });
     document.getElementById('pkCategory').value = ''; document.getElementById('pkTitle').value = ''; document.getElementById('pkContent').value = '';
-    persist(); closeModals(); showPocket();
+    persist(true); closeModals(); showPocket();
   }
   function exportBackup() {
     const a = document.createElement('a');
@@ -685,24 +766,11 @@
   function importBackup(e) {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = ev => { try { const d = JSON.parse(ev.target.result); if (d.laws && d.articles) { db = d; db.pocketNotes ||= []; persist(); showHome(); } } catch { alert('Arquivo inválido.'); } };
+    r.onload = ev => { try { const d = JSON.parse(ev.target.result); if (d.laws && d.articles) { db = d; db.pocketNotes ||= []; db.settings ||= { theme: 'light', fontSize: 16 }; applySettings(); persist(true); showHome(); } } catch { alert('Arquivo inválido.'); } };
     r.readAsText(f);
   }
 
-  function toggleTheme() {
-    document.body.classList.toggle('dark');
-    const isDark = document.body.classList.contains('dark');
-    localStorage.setItem('vade_mecum_theme', isDark ? 'dark' : 'light');
-    const btn = document.getElementById('themeBtn');
-    if (btn) btn.innerHTML = isDark ? '<span>☀️ Modo claro</span>' : '<span>🌙 Modo escuro</span>';
-  }
-
-  if (localStorage.getItem('vade_mecum_theme') === 'dark') {
-    document.body.classList.add('dark');
-    const btn = document.getElementById('themeBtn');
-    if (btn) btn.innerHTML = '<span>☀️ Modo claro</span>';
-  }
-
+  applySettings();
   updateCounters();
   renderAreas(false);
 </script>

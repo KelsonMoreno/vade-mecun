@@ -45,13 +45,15 @@
     body.dark .pocket-card,
     body.dark .modal,
     body.dark input,
-    body.dark textarea {
+    body.dark textarea,
+    body.dark .search-result-item:hover {
       background: #1e293b;
       color: var(--text);
       border-color: var(--border);
     }
     body.dark .article-block { border-bottom-color: var(--border); }
     body.dark .nav-item:hover { background: #334155; }
+    body.dark .search-result-item:hover { background: #334155; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.65; }
@@ -100,6 +102,10 @@
     .nav-item:hover { background: #eceef1; }
     .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
     .nav-badge { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+    .kbd {
+      font-size: 0.68rem; padding: 1px 5px; border: 1px solid var(--border);
+      border-radius: 4px; color: var(--text-muted); font-weight: 600;
+    }
 
     /* Main */
     .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -139,8 +145,14 @@
     .law-row:hover { background: var(--bg-subtle); }
     .law-row-title { font-size: 0.9rem; font-weight: 600; }
     .law-row-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .law-actions { display: flex; align-items: center; gap: 2px; }
     .star-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; color: #d1d5db; padding: 4px; }
     .star-btn.fav { color: #f59e0b; }
+    .del-btn {
+      background: none; border: none; font-size: 0.95rem; cursor: pointer;
+      color: #9ca3af; padding: 4px 6px; border-radius: 6px;
+    }
+    .del-btn:hover { color: #ef4444; background: rgba(239, 68, 68, 0.12); }
 
     .reader-layout { display: flex; flex: 1; min-height: 100vh; }
     .reader-sidebar {
@@ -161,10 +173,12 @@
     .law-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
     .law-header h1 { font-size: 1.7rem; font-weight: 800; line-height: 1.2; }
     .law-progress { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
-    .law-tools { display: flex; align-items: center; gap: 6px; }
+    .law-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .icon-btn { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; font-weight: 600; color: var(--text); cursor: pointer; }
     .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
     .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .btn-danger:hover { background: #b91c1c; }
 
     .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .input-art { width: 85px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
@@ -198,15 +212,25 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 520px; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 520px; padding: 20px; display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto; }
     .modal input, .modal select, .modal textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    .search-results { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; margin-top: 6px; }
+    .search-result-item {
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      cursor: pointer; text-align: left; background: transparent; color: var(--text);
+    }
+    .search-result-item:hover { background: var(--bg-subtle); }
+    .sr-tag { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .sr-title { font-size: 0.88rem; font-weight: 700; margin: 2px 0; }
+    .sr-snippet { font-size: 0.8rem; color: var(--text-muted); }
 
     @media (max-width: 860px) {
       .app { flex-direction: column; }
       .sidebar { width: 100%; flex-direction: row; overflow-x: auto; align-items: center; padding: 10px; gap: 6px; }
       .brand { padding: 0 6px 0 0; }
-      .nav-label { display: none; }
+      .nav-label, .kbd { display: none; }
       .sync-status { padding: 0 6px; }
       .nav-item { white-space: nowrap; }
       .areas-grid { grid-template-columns: 1fr; }
@@ -235,6 +259,8 @@
     <div class="brand"><span class="brand-dot">⚖</span><span>VADE MECUM</span></div>
     <div class="sync-status"><span class="sync-dot warn" id="syncDot"></span><span id="syncText">Conectando...</span></div>
 
+    <button class="nav-item" onclick="openGlobalSearch()"><span>🔍 Buscar tudo</span><span class="kbd">Ctrl+K</span></button>
+
     <div class="nav-label">Estudar</div>
     <button class="nav-item active" id="navHome" onclick="showHome()"><span>📖 Vade Mecum</span></button>
     <button class="nav-item" id="navPocket" onclick="showPocket()"><span>📱 Caderno de Bolso</span><span class="nav-badge" id="pocketCount">0</span></button>
@@ -258,8 +284,8 @@
         <div class="hero-banner">
           <div class="hero-steps">
             <div class="hero-step"><span class="step-num">1</span> Escolha a disciplina e abra a lei que vai estudar.</div>
-            <div class="hero-step"><span class="step-num">2</span> Grife ou anote no artigo; tudo sincroniza na nuvem.</div>
-            <div class="hero-step"><span class="step-num">3</span> Abra o Caderno de Bolso para revisão rápida no celular.</div>
+            <div class="hero-step"><span class="step-num">2</span> Grife ou anote no artigo; cada lei salva separada na nuvem.</div>
+            <div class="hero-step"><span class="step-num">3</span> Use "Apenas grifados" ou o Caderno de Bolso para revisão rápida.</div>
           </div>
           <div class="hero-actions">
             <button class="hero-btn" onclick="openLaw('cf88')">Abrir Constituição Federal</button>
@@ -294,6 +320,7 @@
             <div class="law-tools">
               <button class="icon-btn" onclick="changeFont(-1)">A-</button>
               <button class="icon-btn" onclick="changeFont(1)">A+</button>
+              <button class="icon-btn" title="Excluir esta lei" onclick="askDeleteLaw(currentLawId)">🗑️</button>
               <button class="btn-primary" onclick="openAddArticleModal()">+ Artigo</button>
             </div>
           </div>
@@ -302,9 +329,10 @@
             <input type="text" class="input-search" id="searchLaw" placeholder="Buscar nesta lei..." oninput="renderCurrentLaw()">
             <select id="filterRead" onchange="renderCurrentLaw()">
               <option value="all">Todos os artigos</option>
+              <option value="highlighted">Apenas grifados</option>
+              <option value="noted">Com anotação</option>
               <option value="read">Lidos</option>
               <option value="unread">Não lidos</option>
-              <option value="noted">Com anotação</option>
             </select>
           </div>
           <div class="hl-bar">
@@ -313,6 +341,7 @@
             <button class="hl-pill" style="background:var(--hl-red)" onclick="highlightText('hl-red')">Exceção / Pegadinha</button>
             <button class="hl-pill" style="background:var(--hl-green)" onclick="highlightText('hl-green')">Conceito</button>
             <button class="hl-pill" style="background:var(--hl-blue)" onclick="highlightText('hl-blue')">Dúvida</button>
+            <button class="mini-btn" onclick="clearHighlightSelection()" title="Selecione um trecho grifado e clique aqui">🧽 Limpar grifo</button>
           </div>
           <div id="articlesList"></div>
         </main>
@@ -338,6 +367,17 @@
 </div>
 
 <!-- Modais -->
+<div class="modal-backdrop" id="globalSearchModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal" style="max-width:600px;">
+    <h3>🔍 Busca Global</h3>
+    <input type="text" id="globalSearchInput" placeholder="Buscar em todas as leis, artigos e notas do Caderno de Bolso..." oninput="renderGlobalSearch()">
+    <div class="search-results" id="globalSearchResults"></div>
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="closeModals()">Fechar (Esc)</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="lawModal">
   <div class="modal">
     <h3>Nova Lei</h3>
@@ -380,13 +420,25 @@
 <div class="modal-backdrop" id="bulkModal">
   <div class="modal" style="max-width:640px;">
     <h3>📄 Importar Lei Inteira (em lote)</h3>
-    <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado do Planalto abaixo. O app vai corrigir caracteres especiais e separar cada artigo (Art. 1º, Art. 2º, etc.).</p>
+    <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado do Planalto abaixo. O app identifica Títulos/Capítulos automaticamente, corrige caracteres especiais e separa cada artigo no sumário.</p>
     <select id="bulkLawSelect"></select>
-    <input type="text" id="bulkSection" placeholder="Seção / Título (ex: DISPOSIÇÕES GERAIS)">
-    <textarea id="bulkText" rows="10" placeholder="Art. 1º ...&#10;Art. 2º ...&#10;Art. 3º ..."></textarea>
+    <input type="text" id="bulkSection" placeholder="Seção inicial (opcional se o texto já tiver TÍTULO/CAPÍTULO)">
+    <textarea id="bulkText" rows="10" placeholder="TÍTULO I&#10;DA APLICAÇÃO DA LEI PENAL&#10;Art. 1º ...&#10;Art. 2º ..."></textarea>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
       <button class="btn-primary" onclick="processBulkImport()">Importar Artigos</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="deleteLawModal">
+  <div class="modal" style="max-width:440px;">
+    <h3 style="color:#dc2626;">⚠️ Excluir lei permanentemente?</h3>
+    <p style="font-size:0.9rem;" id="deleteLawMessage"></p>
+    <p style="font-size:0.8rem; color:var(--text-muted);">Essa ação não pode ser desfeita e removerá a lei, todos os seus artigos, grifos e anotações vinculadas da nuvem.</p>
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
+      <button class="btn-danger" onclick="confirmDeleteLaw()">Excluir permanentemente</button>
     </div>
   </div>
 </div>
@@ -409,34 +461,32 @@
   const auth = firebase.auth();
   const firestore = firebase.firestore();
 
-  const KEY = 'vade_mecum_pocket_v1';
+  const metaRef = firestore.collection('vademecum').doc('meta');
+  const legacyRef = firestore.collection('vademecum').doc('dados_usuario');
+  const lawsCol = firestore.collection('vademecum').doc('laws').collection('items');
+
+  const KEY = 'vade_mecum_pocket_v2';
   const seed = {
     laws: [
-      { id: 'cf88', area: 'Direito constitucional', name: 'Constituição Federal', fav: true },
-      { id: 'abuso', area: 'Direito administrativo', name: 'Lei 13.869/2019 - Abuso de Autoridade', fav: true }
+      { id: 'cf88', area: 'Direito constitucional', name: 'Constituição Federal', fav: true }
     ],
     articles: [
       {
-        id: 'cf_5', lawId: 'cf88', section: 'TÍTULO II - Direitos e Garantias Fundamentais', number: 'Art. 5º, XI',
+        id: 'cf_5', lawId: 'cf88', section: 'TÍTULO II - DIREITOS E GARANTIAS FUNDAMENTAIS', number: 'Art. 5º, XI',
         html: 'XI - a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, <mark class="hl-red">salvo em caso de flagrante delito ou desastre, ou para prestar socorro</mark>, ou, <mark class="hl-yellow">durante o dia, por determinação judicial</mark>;',
         read: false, note: 'Flagrante, desastre ou socorro = QUALQUER HORA. Ordem judicial = APENAS DE DIA.'
       }
     ],
-    pocketNotes: [
-      {
-        id: 'pk_1', category: 'CF/88', title: 'Fundamentos vs Objetivos',
-        content: 'Fundamentos (Art. 1º): SO-CI-DI-VA-PLU.\nObjetivos (Art. 3º): verbos no infinitivo (Construir, Garantir, Erradicar, Promover).'
-      }
-    ],
+    pocketNotes: [],
     settings: { theme: 'light', fontSize: 16 }
   };
 
   let db = JSON.parse(localStorage.getItem(KEY)) || seed;
-  if (!db.pocketNotes) db.pocketNotes = [];
-  if (!db.settings) db.settings = { theme: localStorage.getItem('vade_mecum_theme') || 'light', fontSize: 16 };
+  db.pocketNotes ||= [];
+  db.settings ||= { theme: localStorage.getItem('vade_mecum_theme') || 'light', fontSize: 16 };
 
-  let currentLawId = 'cf88';
-  let unsubscribe = null;
+  let currentLawId = db.laws[0]?.id || null;
+  let pendingDeleteLawId = null;
   let saveTimer = null;
 
   function setSyncStatus(state, text) {
@@ -472,33 +522,159 @@
       .normalize('NFC');
   }
 
+  // ===== ARQUITETURA SEGURA MULTI-DOCUMENTO =====
+  async function loadAllFromCloud() {
+    setSyncStatus('warn', 'Sincronizando...');
+    try {
+      const metaSnap = await metaRef.get();
+      if (metaSnap.exists) {
+        const meta = metaSnap.data();
+        const lawsSnap = await lawsCol.get();
+        const laws = [];
+        const articles = [];
+        lawsSnap.forEach(doc => {
+          const data = doc.data();
+          laws.push({ id: doc.id, area: data.area, name: data.name, fav: !!data.fav });
+          if (Array.isArray(data.articles)) {
+            articles.push(...data.articles);
+          }
+        });
+        db = {
+          laws,
+          articles,
+          pocketNotes: meta.pocketNotes || [],
+          settings: meta.settings || { theme: 'light', fontSize: 16 }
+        };
+      } else {
+        // Migração automática do formato antigo (dados_usuario) se existir
+        const legSnap = await legacyRef.get();
+        if (legSnap.exists) {
+          const leg = legSnap.data();
+          db = {
+            laws: leg.laws || [],
+            articles: leg.articles || [],
+            pocketNotes: leg.pocketNotes || [],
+            settings: leg.settings || { theme: 'light', fontSize: 16 }
+          };
+          setSyncStatus('warn', 'Migrando dados...');
+          await saveAllToCloud();
+        } else {
+          await saveAllToCloud();
+        }
+      }
+
+      if (!db.laws.some(l => l.id === currentLawId)) {
+        currentLawId = db.laws[0]?.id || null;
+      }
+      localStorage.setItem(KEY, JSON.stringify(db));
+      applySettings();
+      updateCounters();
+      refreshActiveView();
+      setSyncStatus('online', 'Nuvem segura');
+    } catch (err) {
+      console.error('Erro ao carregar Firestore:', err);
+      setSyncStatus('error', 'Erro permissão');
+    }
+  }
+
+  async function saveMetaToCloud() {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    updateCounters();
+    if (!auth.currentUser) return;
+    setSyncStatus('warn', 'Salvando...');
+    try {
+      await metaRef.set({
+        pocketNotes: db.pocketNotes || [],
+        settings: db.settings || { theme: 'light', fontSize: 16 },
+        updatedAt: Date.now()
+      });
+      setSyncStatus('online', 'Salvo na nuvem');
+    } catch (err) {
+      console.error('Erro ao salvar meta:', err);
+      setSyncStatus('error', 'Erro ao salvar');
+    }
+  }
+
+  async function saveLawToCloud(lawId, immediate = true) {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    updateCounters();
+    if (!auth.currentUser) return;
+    const law = db.laws.find(l => l.id === lawId);
+    if (!law) return;
+
+    const doWrite = async () => {
+      setSyncStatus('warn', 'Salvando...');
+      try {
+        await lawsCol.doc(lawId).set({
+          area: law.area,
+          name: law.name,
+          fav: !!law.fav,
+          articles: db.articles.filter(a => a.lawId === lawId),
+          updatedAt: Date.now()
+        });
+        setSyncStatus('online', 'Salvo na nuvem');
+      } catch (err) {
+        console.error('Erro ao salvar lei:', err);
+        setSyncStatus('error', 'Erro ao salvar');
+      }
+    };
+
+    if (immediate) {
+      if (saveTimer) clearTimeout(saveTimer);
+      await doWrite();
+    } else {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(doWrite, 600);
+    }
+  }
+
+  async function deleteLawFromCloud(lawId) {
+    if (!auth.currentUser) return;
+    setSyncStatus('warn', 'Excluindo...');
+    try {
+      await lawsCol.doc(lawId).delete();
+      setSyncStatus('online', 'Excluído da nuvem');
+    } catch (err) {
+      console.error('Erro ao excluir lei:', err);
+      setSyncStatus('error', 'Erro ao excluir');
+    }
+  }
+
+  async function saveAllToCloud() {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    updateCounters();
+    if (!auth.currentUser) return;
+    setSyncStatus('warn', 'Salvando tudo...');
+    try {
+      const batch = firestore.batch();
+      batch.set(metaRef, {
+        pocketNotes: db.pocketNotes || [],
+        settings: db.settings || { theme: 'light', fontSize: 16 },
+        updatedAt: Date.now()
+      });
+      db.laws.forEach(law => {
+        batch.set(lawsCol.doc(law.id), {
+          area: law.area,
+          name: law.name,
+          fav: !!law.fav,
+          articles: db.articles.filter(a => a.lawId === law.id),
+          updatedAt: Date.now()
+        });
+      });
+      await batch.commit();
+      setSyncStatus('online', 'Salvo na nuvem');
+    } catch (err) {
+      console.error('Erro no batch:', err);
+      setSyncStatus('error', 'Erro ao salvar');
+    }
+  }
+
   auth.onAuthStateChanged(user => {
     if (user) {
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appRoot').style.display = 'flex';
-      setSyncStatus('warn', 'Sincronizando...');
-      if (unsubscribe) unsubscribe();
-
-      unsubscribe = firestore.collection('vademecum').doc('dados_usuario').onSnapshot(doc => {
-        if (doc.exists) {
-          db = doc.data();
-          if (!db.pocketNotes) db.pocketNotes = [];
-          if (!db.settings) db.settings = { theme: 'light', fontSize: 16 };
-          localStorage.setItem(KEY, JSON.stringify(db));
-          applySettings();
-          updateCounters();
-          refreshActiveView();
-          setSyncStatus('online', 'Nuvem conectada');
-        } else {
-          // Primeiro acesso: cria o documento na nuvem com os dados locais
-          persist(true);
-        }
-      }, err => {
-        console.error('Erro ao ler Firestore:', err);
-        setSyncStatus('error', 'Erro permissão');
-      });
+      loadAllFromCloud();
     } else {
-      if (unsubscribe) { unsubscribe(); unsubscribe = null; }
       document.getElementById('appRoot').style.display = 'none';
       document.getElementById('loginScreen').style.display = 'flex';
     }
@@ -515,30 +691,6 @@
   }
 
   function doLogout() { auth.signOut(); }
-
-  function persist(immediate = false) {
-    localStorage.setItem(KEY, JSON.stringify(db));
-    updateCounters();
-    if (!auth.currentUser) return;
-
-    const writeToCloud = () => {
-      setSyncStatus('warn', 'Salvando...');
-      firestore.collection('vademecum').doc('dados_usuario').set(db)
-        .then(() => setSyncStatus('online', 'Salvo na nuvem'))
-        .catch(err => {
-          console.error('Erro ao salvar no Firestore:', err);
-          setSyncStatus('error', 'Erro ao salvar');
-        });
-    };
-
-    if (immediate) {
-      if (saveTimer) clearTimeout(saveTimer);
-      writeToCloud();
-    } else {
-      if (saveTimer) clearTimeout(saveTimer);
-      saveTimer = setTimeout(writeToCloud, 600);
-    }
-  }
 
   function updateCounters() {
     document.getElementById('favCount').textContent = db.laws.filter(l => l.fav).length;
@@ -565,7 +717,12 @@
     const grid = document.getElementById('areasGrid'); grid.innerHTML = '';
     const laws = onlyFavs ? db.laws.filter(l => l.fav) : db.laws;
     const grouped = {}; laws.forEach(l => { (grouped[l.area] ||= []).push(l); });
-    Object.keys(grouped).forEach((area, i) => {
+    const keys = Object.keys(grouped);
+    if (!keys.length) {
+      grid.innerHTML = `<p style="color:var(--text-muted);">Nenhuma lei cadastrada ainda. Clique em "+ Adicionar Lei".</p>`;
+      return;
+    }
+    keys.forEach((area, i) => {
       const group = document.createElement('div');
       group.className = 'area-group' + (onlyFavs || i === 0 ? ' open' : '');
       group.innerHTML = `
@@ -580,18 +737,35 @@
                 <div class="law-row-title">${l.name}</div>
                 <div class="law-row-sub">${db.articles.filter(a => a.lawId === l.id).length} artigo(s)</div>
               </div>
-              <button class="star-btn ${l.fav ? 'fav' : ''}" onclick="event.stopPropagation(); toggleFav('${l.id}')">${l.fav ? '★' : '☆'}</button>
+              <div class="law-actions">
+                <button class="star-btn ${l.fav ? 'fav' : ''}" title="Favoritar" onclick="event.stopPropagation(); toggleFav('${l.id}')">${l.fav ? '★' : '☆'}</button>
+                <button class="del-btn" title="Excluir lei" onclick="event.stopPropagation(); askDeleteLaw('${l.id}')">🗑️</button>
+              </div>
             </div>`).join('')}
         </div>`;
       grid.appendChild(group);
     });
   }
 
-  function toggleFav(id) { const l = db.laws.find(x => x.id === id); if (l) { l.fav = !l.fav; persist(true); renderAreas(document.getElementById('navFavs').classList.contains('active')); } }
-  function openLaw(id) { currentLawId = id; setActiveNav('navHome'); document.getElementById('readerView').classList.add('active'); renderCurrentLaw(); }
+  function toggleFav(id) {
+    const l = db.laws.find(x => x.id === id);
+    if (!l) return;
+    l.fav = !l.fav;
+    saveLawToCloud(id, true);
+    renderAreas(document.getElementById('navFavs').classList.contains('active'));
+  }
+
+  function openLaw(id) {
+    if (!db.laws.some(l => l.id === id)) return showHome();
+    currentLawId = id;
+    setActiveNav('navHome');
+    document.getElementById('readerView').classList.add('active');
+    renderCurrentLaw();
+  }
 
   function renderCurrentLaw() {
-    const law = db.laws.find(l => l.id === currentLawId); if (!law) return;
+    const law = db.laws.find(l => l.id === currentLawId);
+    if (!law) return showHome();
     document.getElementById('crumbArea').textContent = law.area;
     document.getElementById('lawTitle').textContent = law.name;
     const allInLaw = db.articles.filter(a => a.lawId === currentLawId);
@@ -606,6 +780,7 @@
     const filtered = allInLaw.filter(a => {
       if (jump && !normalizeLegalText(a.number).toLowerCase().includes(jump)) return false;
       if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note}`).toLowerCase().includes(search)) return false;
+      if (rf === 'highlighted' && !a.html.includes('<mark')) return false;
       if (rf === 'read' && !a.read) return false;
       if (rf === 'unread' && a.read) return false;
       if (rf === 'noted' && !(a.note && a.note.trim())) return false;
@@ -618,11 +793,12 @@
       let hdr = '';
       if (a.section !== lastSec) { hdr = `<div class="article-section-title" id="sec-${secIdx++}">${a.section}</div>`; lastSec = a.section; }
       return `${hdr}
-        <div class="article-block">
+        <div class="article-block" id="art-dom-${a.id}">
           <div class="article-text" data-id="${a.id}">${a.html}</div>
           <div class="article-meta-bar">
             <button class="mini-btn ${a.read ? 'done' : ''}" onclick="toggleRead('${a.id}')">${a.read ? '✓ Lido' : 'Marcar como lido'}</button>
             <button class="mini-btn" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">📝 Anotação ${a.note?.trim() ? '•' : ''}</button>
+            <button class="mini-btn" onclick="deleteArticle('${a.id}')" title="Excluir artigo">🗑️</button>
           </div>
           <div class="note-box">
             <textarea placeholder="Bizu ou pegadinha..." oninput="saveNote('${a.id}', this.value)">${a.note || ''}</textarea>
@@ -635,7 +811,7 @@
     const q = normalizeLegalText(document.getElementById('searchPocket').value).toLowerCase();
     const artCards = db.articles.filter(a => a.note && a.note.trim()).map(a => {
       const law = db.laws.find(l => l.id === a.lawId);
-      return { type: 'art', id: a.id, tag: law ? law.name : 'Artigo', title: a.number, content: a.note };
+      return { type: 'art', id: a.id, lawId: a.lawId, tag: law ? law.name : 'Artigo', title: a.number, content: a.note };
     });
     const freeCards = db.pocketNotes.map(p => ({ type: 'free', id: p.id, tag: p.category, title: p.title, content: p.content }));
     const all = [...freeCards, ...artCards].filter(c => normalizeLegalText(`${c.tag} ${c.title} ${c.content}`).toLowerCase().includes(q));
@@ -646,25 +822,136 @@
         <div class="pocket-note">${c.content}</div>
         <div class="pocket-footer">
           <span>${c.type === 'art' ? 'Vinculado ao artigo' : 'Nota rápida avulsa'}</span>
-          ${c.type === 'free' ? `<button class="mini-btn" onclick="deletePocket('${c.id}')">Excluir</button>` : ''}
+          ${c.type === 'free' ? `<button class="mini-btn" onclick="deletePocket('${c.id}')">Excluir</button>` : `<button class="mini-btn" onclick="openLaw('${c.lawId}')">Abrir lei</button>`}
         </div>
       </div>`).join('') : `<p style="color:var(--text-muted); padding:20px 0;">Nenhuma anotação no caderno ainda.</p>`;
   }
 
-  function toggleRead(id) { const a = db.articles.find(x => x.id === id); if (a) { a.read = !a.read; persist(true); renderCurrentLaw(); } }
-  function saveNote(id, val) { const a = db.articles.find(x => x.id === id); if (a) { a.note = val; persist(false); } }
-  function deletePocket(id) { db.pocketNotes = db.pocketNotes.filter(x => x.id !== id); persist(true); renderPocket(); }
+  function toggleRead(id) {
+    const a = db.articles.find(x => x.id === id);
+    if (!a) return;
+    a.read = !a.read;
+    saveLawToCloud(a.lawId, true);
+    renderCurrentLaw();
+  }
+
+  function saveNote(id, val) {
+    const a = db.articles.find(x => x.id === id);
+    if (!a) return;
+    a.note = val;
+    saveLawToCloud(a.lawId, false);
+  }
+
+  function deleteArticle(id) {
+    const a = db.articles.find(x => x.id === id);
+    if (!a) return;
+    if (!confirm(`Apagar permanentemente ${a.number}?`)) return;
+    db.articles = db.articles.filter(x => x.id !== id);
+    saveLawToCloud(a.lawId, true);
+    renderCurrentLaw();
+  }
+
+  function deletePocket(id) {
+    db.pocketNotes = db.pocketNotes.filter(x => x.id !== id);
+    saveMetaToCloud();
+    renderPocket();
+  }
 
   function highlightText(cls) {
     const sel = window.getSelection();
     if (!sel.rangeCount || sel.isCollapsed) return alert('Selecione um trecho primeiro.');
     const range = sel.getRangeAt(0);
-    const parent = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer.closest('.article-text') : range.commonAncestorContainer.parentElement.closest('.article-text');
+    const parent = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer.closest('.article-text')
+      : range.commonAncestorContainer.parentElement.closest('.article-text');
     if (!parent) return;
     const mark = document.createElement('mark'); mark.className = cls;
-    try { range.surroundContents(mark); const a = db.articles.find(x => x.id === parent.dataset.id); if (a) { a.html = parent.innerHTML; persist(true); } sel.removeAllRanges(); }
-    catch { alert('Selecione um trecho que não cruze outro grifo.'); }
+    try {
+      range.surroundContents(mark);
+      const a = db.articles.find(x => x.id === parent.dataset.id);
+      if (a) { a.html = parent.innerHTML; saveLawToCloud(a.lawId, true); }
+      sel.removeAllRanges();
+    } catch {
+      alert('Selecione um trecho que não cruze outro grifo.');
+    }
   }
+
+  function clearHighlightSelection() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return alert('Selecione ou clique dentro de um trecho grifado.');
+    const node = sel.anchorNode;
+    const mark = node.nodeType === 1 ? node.closest('mark') : node.parentElement?.closest('mark');
+    if (!mark) return alert('O trecho selecionado não está grifado.');
+    const parent = mark.closest('.article-text');
+    const textNode = document.createTextNode(mark.textContent);
+    mark.replaceWith(textNode);
+    if (parent) {
+      const a = db.articles.find(x => x.id === parent.dataset.id);
+      if (a) { a.html = parent.innerHTML; saveLawToCloud(a.lawId, true); }
+    }
+    sel.removeAllRanges();
+  }
+
+  // ===== BUSCA GLOBAL (Ctrl+K) =====
+  function openGlobalSearch() {
+    document.getElementById('globalSearchModal').classList.add('open');
+    const input = document.getElementById('globalSearchInput');
+    input.value = '';
+    renderGlobalSearch();
+    setTimeout(() => input.focus(), 50);
+  }
+
+  function renderGlobalSearch() {
+    const q = normalizeLegalText(document.getElementById('globalSearchInput').value.trim()).toLowerCase();
+    const res = document.getElementById('globalSearchResults');
+    if (!q) {
+      res.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 0;">Digite uma palavra, número de artigo (ex: Art. 5º) ou bizu...</p>`;
+      return;
+    }
+
+    const hits = [];
+    db.articles.forEach(a => {
+      const plain = a.html.replace(/<[^>]+>/g, '');
+      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''}`).toLowerCase();
+      if (hay.includes(q)) {
+        const law = db.laws.find(l => l.id === a.lawId);
+        hits.push({
+          tag: law ? law.name : 'Artigo',
+          title: a.number,
+          snippet: plain.slice(0, 120) + (plain.length > 120 ? '...' : ''),
+          onClick: `closeModals(); openLaw('${a.lawId}'); setTimeout(()=>document.getElementById('art-dom-${a.id}')?.scrollIntoView({behavior:'smooth'}), 120);`
+        });
+      }
+    });
+    db.pocketNotes.forEach(p => {
+      if (normalizeLegalText(`${p.category} ${p.title} ${p.content}`).toLowerCase().includes(q)) {
+        hits.push({
+          tag: `Caderno • ${p.category}`,
+          title: p.title,
+          snippet: p.content.slice(0, 120),
+          onClick: `closeModals(); showPocket();`
+        });
+      }
+    });
+
+    res.innerHTML = hits.length
+      ? hits.slice(0, 30).map(h => `
+          <button class="search-result-item" onclick="${h.onClick}">
+            <div class="sr-tag">${h.tag}</div>
+            <div class="sr-title">${h.title}</div>
+            <div class="sr-snippet">${h.snippet}</div>
+          </button>`).join('')
+      : `<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 0;">Nenhum resultado encontrado.</p>`;
+  }
+
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (document.getElementById('appRoot').style.display !== 'none') openGlobalSearch();
+    } else if (e.key === 'Escape') {
+      closeModals();
+    }
+  });
 
   function switchReaderTab(tab, btn) {
     document.querySelectorAll('.reader-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active');
@@ -673,17 +960,16 @@
   }
   function changeFont(d) {
     const current = (db.settings && db.settings.fontSize) ? db.settings.fontSize : 16;
-    const next = Math.min(22, Math.max(13, current + d));
-    db.settings = { ...(db.settings || {}), fontSize: next };
+    db.settings = { ...(db.settings || {}), fontSize: Math.min(22, Math.max(13, current + d)) };
     applySettings();
-    persist(true);
+    saveMetaToCloud();
   }
   function toggleTheme() {
     const isDark = !document.body.classList.contains('dark');
     db.settings = { ...(db.settings || {}), theme: isDark ? 'dark' : 'light' };
     localStorage.setItem('vade_mecum_theme', db.settings.theme);
     applySettings();
-    persist(true);
+    saveMetaToCloud();
   }
 
   function openAddLawModal() { document.getElementById('lawModal').classList.add('open'); }
@@ -699,15 +985,40 @@
     document.getElementById('bulkText').value = '';
     document.getElementById('bulkModal').classList.add('open');
   }
+  function askDeleteLaw(id) {
+    const law = db.laws.find(l => l.id === id);
+    if (!law) return;
+    pendingDeleteLawId = id;
+    const count = db.articles.filter(a => a.lawId === id).length;
+    document.getElementById('deleteLawMessage').innerHTML =
+      `Você está prestes a apagar <strong>${law.name}</strong> (${count} artigo(s) vinculado(s)).`;
+    document.getElementById('deleteLawModal').classList.add('open');
+  }
+  async function confirmDeleteLaw() {
+    if (!pendingDeleteLawId) return;
+    const id = pendingDeleteLawId;
+    pendingDeleteLawId = null;
+    db.laws = db.laws.filter(l => l.id !== id);
+    db.articles = db.articles.filter(a => a.lawId !== id);
+    if (currentLawId === id) currentLawId = db.laws[0]?.id || null;
+    localStorage.setItem(KEY, JSON.stringify(db));
+    updateCounters();
+    closeModals();
+    showHome();
+    await deleteLawFromCloud(id);
+  }
   function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
 
   function saveNewLaw() {
     const area = normalizeLegalText(document.getElementById('newLawArea').value.trim());
     const name = normalizeLegalText(document.getElementById('newLawName').value.trim());
     if (!area || !name) return;
-    db.laws.push({ id: 'law_' + Date.now(), area, name, fav: false });
+    const id = 'law_' + Date.now();
+    db.laws.push({ id, area, name, fav: false });
     document.getElementById('newLawArea').value = ''; document.getElementById('newLawName').value = '';
-    persist(true); closeModals(); renderAreas(false);
+    saveLawToCloud(id, true);
+    closeModals();
+    renderAreas(false);
   }
   function saveNewArticle() {
     const lawId = document.getElementById('artLawSelect').value;
@@ -717,37 +1028,86 @@
     if (!number || !body) return;
     db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, html: body, read: false, note: '' });
     document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = '';
-    persist(true); closeModals(); openLaw(lawId);
+    saveLawToCloud(lawId, true);
+    closeModals();
+    openLaw(lawId);
   }
   function processBulkImport() {
     const lawId = document.getElementById('bulkLawSelect').value;
-    const section = normalizeLegalText(document.getElementById('bulkSection').value.trim()) || 'DISPOSIÇÕES GERAIS';
+    const defaultSection = normalizeLegalText(document.getElementById('bulkSection').value.trim()) || 'DISPOSIÇÕES GERAIS';
     const raw = normalizeLegalText(document.getElementById('bulkText').value.trim());
     if (!raw) return alert('Cole o texto da lei primeiro.');
 
-    const chunks = raw.split(/\n(?=\s*Art\.\s*\d+)/i).map(c => c.trim()).filter(Boolean);
-    if (!chunks.length) return alert('Não foi possível identificar artigos no texto.');
-
+    const lines = raw.split(/\r?\n/);
+    let currentSection = defaultSection;
+    let currentArtLines = [];
     let added = 0;
-    chunks.forEach(chunk => {
-      const match = chunk.match(/^(Art\.\s*\d+[º°a-zA-Z-]*)/i);
+
+    const headingRegex = /^(TÍTULO|CAPÍTULO|SEÇÃO|SUBSEÇÃO|LIVRO|PARTE)\s+([IVXLCDM0-9A-Z-]+.*)?$/i;
+    const artStartRegex = /^\s*Art\.\s*\d+/i;
+
+    function flushArticle() {
+      if (!currentArtLines.length) return;
+      const text = currentArtLines.join('\n').trim();
+      if (!text) return;
+      const match = text.match(/^(Art\.\s*\d+[º°a-zA-Z-]*)/i);
       const number = match ? normalizeLegalText(match[1].trim()) : 'Art.';
       db.articles.push({
         id: 'art_' + Date.now() + '_' + added,
         lawId,
-        section,
+        section: currentSection,
         number,
-        html: chunk,
+        html: text,
         read: false,
         note: ''
       });
       added++;
-    });
+      currentArtLines = [];
+    }
 
-    persist(true);
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) {
+        if (currentArtLines.length) currentArtLines.push('');
+        continue;
+      }
+
+      if (headingRegex.test(line)) {
+        flushArticle();
+        let fullHeading = line;
+        const nextLine = (lines[i + 1] || '').trim();
+        if (
+          nextLine &&
+          !artStartRegex.test(nextLine) &&
+          !headingRegex.test(nextLine) &&
+          nextLine.length <= 90 &&
+          !nextLine.endsWith('.') &&
+          !nextLine.endsWith(';') &&
+          !nextLine.endsWith(':')
+        ) {
+          fullHeading += ' - ' + nextLine;
+          i++;
+        }
+        currentSection = fullHeading.toUpperCase();
+        continue;
+      }
+
+      if (artStartRegex.test(line)) {
+        flushArticle();
+        currentArtLines.push(line);
+      } else if (currentArtLines.length) {
+        currentArtLines.push(line);
+      }
+    }
+
+    flushArticle();
+
+    if (!added) return alert('Não foi possível identificar artigos no texto.');
+
+    saveLawToCloud(lawId, true);
     closeModals();
     openLaw(lawId);
-    alert(`${added} artigo(s) importado(s) e salvo(s) na nuvem!`);
+    alert(`${added} artigo(s) importado(s) e separados automaticamente no sumário!`);
   }
   function savePocketNote() {
     const category = normalizeLegalText(document.getElementById('pkCategory').value.trim()) || 'Geral';
@@ -756,7 +1116,9 @@
     if (!title || !content) return;
     db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content });
     document.getElementById('pkCategory').value = ''; document.getElementById('pkTitle').value = ''; document.getElementById('pkContent').value = '';
-    persist(true); closeModals(); showPocket();
+    saveMetaToCloud();
+    closeModals();
+    showPocket();
   }
   function exportBackup() {
     const a = document.createElement('a');
@@ -766,7 +1128,19 @@
   function importBackup(e) {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
-    r.onload = ev => { try { const d = JSON.parse(ev.target.result); if (d.laws && d.articles) { db = d; db.pocketNotes ||= []; db.settings ||= { theme: 'light', fontSize: 16 }; applySettings(); persist(true); showHome(); } } catch { alert('Arquivo inválido.'); } };
+    r.onload = async ev => {
+      try {
+        const d = JSON.parse(ev.target.result);
+        if (d.laws && d.articles) {
+          db = d;
+          db.pocketNotes ||= [];
+          db.settings ||= { theme: 'light', fontSize: 16 };
+          applySettings();
+          await saveAllToCloud();
+          showHome();
+        }
+      } catch { alert('Arquivo inválido.'); }
+    };
     r.readAsText(f);
   }
 

@@ -22,6 +22,37 @@
       --font-size-article: 16px;
     }
 
+    body.dark {
+      --bg: #0f172a;
+      --bg-subtle: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #f87171;
+      --accent-soft: rgba(248, 113, 113, 0.16);
+      --hl-yellow: rgba(250, 204, 21, 0.35);
+      --hl-red: rgba(248, 113, 113, 0.35);
+      --hl-green: rgba(74, 222, 128, 0.35);
+      --hl-blue: rgba(96, 165, 250, 0.35);
+    }
+
+    body.dark .login-card,
+    body.dark .reader-sidebar,
+    body.dark .reader-tab.active,
+    body.dark .icon-btn,
+    body.dark select,
+    body.dark .note-box textarea,
+    body.dark .pocket-card,
+    body.dark .modal,
+    body.dark input,
+    body.dark textarea {
+      background: #1e293b;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    body.dark .article-block { border-bottom-color: var(--border); }
+    body.dark .nav-item:hover { background: #334155; }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.65; }
 
@@ -210,6 +241,7 @@
     <button class="nav-item" onclick="exportBackup()"><span>⬇ Exportar JSON</span></button>
     <button class="nav-item" onclick="document.getElementById('importFile').click()"><span>⬆ Importar JSON</span></button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    <button class="nav-item" id="themeBtn" onclick="toggleTheme()"><span>🌙 Modo escuro</span></button>
     <button class="nav-item" onclick="doLogout()" style="color:var(--accent); margin-top:8px;"><span>🚪 Sair</span></button>
   </aside>
 
@@ -603,6 +635,20 @@
     const r = new FileReader();
     r.onload = ev => { try { const d = JSON.parse(ev.target.result); if (d.laws && d.articles) { db = d; db.pocketNotes ||= []; persist(); showHome(); } } catch { alert('Arquivo inválido.'); } };
     r.readAsText(f);
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    const isDark = document.body.classList.contains('dark');
+    localStorage.setItem('vade_mecum_theme', isDark ? 'dark' : 'light');
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.innerHTML = isDark ? '<span>☀️ Modo claro</span>' : '<span>🌙 Modo escuro</span>';
+  }
+
+  if (localStorage.getItem('vade_mecum_theme') === 'dark') {
+    document.body.classList.add('dark');
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.innerHTML = '<span>☀️ Modo claro</span>';
   }
 
   updateCounters();

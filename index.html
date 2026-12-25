@@ -181,9 +181,18 @@
     .btn-danger:hover { background: #b91c1c; }
 
     .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .jump-nav { display: inline-flex; align-items: center; gap: 4px; }
+    .jump-count { font-size: 0.78rem; color: var(--text-muted); min-width: 34px; text-align: center; }
     .input-art { width: 85px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
     .input-search { flex: 1; min-width: 180px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
     select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: #fff; }
+
+    .focus-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--accent-soft); border: 1px solid var(--accent);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 0.85rem;
+    }
+    .focus-banner.show { display: flex; }
 
     .hl-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; font-size: 0.8rem; color: var(--text-muted); background: var(--bg-subtle); padding: 8px 12px; border-radius: 8px; }
     .hl-pill { border: 1px solid rgba(0,0,0,0.08); border-radius: 6px; padding: 3px 9px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
@@ -325,7 +334,12 @@
             </div>
           </div>
           <div class="filter-bar">
-            <input type="text" class="input-art" id="jumpArt" placeholder="Art." onkeydown="if(event.key==='Enter') renderCurrentLaw()">
+            <div class="jump-nav">
+              <input type="text" class="input-art" id="jumpArt" placeholder="Art." oninput="resetJumpAndRender()" onkeydown="if(event.key==='Enter') stepJump(1)">
+              <button class="icon-btn" id="jumpPrevBtn" title="Anterior" onclick="stepJump(-1)" style="display:none; padding:6px 8px;">‹</button>
+              <span class="jump-count" id="jumpCount" style="display:none;">0/0</span>
+              <button class="icon-btn" id="jumpNextBtn" title="Próximo" onclick="stepJump(1)" style="display:none; padding:6px 8px;">›</button>
+            </div>
             <input type="text" class="input-search" id="searchLaw" placeholder="Buscar nesta lei..." oninput="renderCurrentLaw()">
             <select id="filterRead" onchange="renderCurrentLaw()">
               <option value="all">Todos os artigos</option>
@@ -334,6 +348,10 @@
               <option value="read">Lidos</option>
               <option value="unread">Não lidos</option>
             </select>
+          </div>
+          <div class="focus-banner" id="focusBanner">
+            <span id="focusBannerText">Exibindo apenas o artigo selecionado.</span>
+            <button class="mini-btn" onclick="clearFocusArticle()">Mostrar lei completa</button>
           </div>
           <div class="hl-bar">
             <strong>Grifar:</strong>
@@ -487,6 +505,9 @@
 
   let currentLawId = db.laws[0]?.id || null;
   let pendingDeleteLawId = null;
+  let focusedArticleId = null;
+  let jumpMatches = [];
+  let jumpIndex = 0;
   let saveTimer = null;
 
   function setSyncStatus(state, text) {
@@ -546,7 +567,6 @@
           settings: meta.settings || { theme: 'light', fontSize: 16 }
         };
       } else {
-        // Migração automática do formato antigo (dados_usuario) se existir
         const legSnap = await legacyRef.get();
         if (legSnap.exists) {
           const leg = legSnap.data();
@@ -758,9 +778,53 @@
   function openLaw(id) {
     if (!db.laws.some(l => l.id === id)) return showHome();
     currentLawId = id;
+    focusedArticleId = null;
+    jumpMatches = [];
+    jumpIndex = 0;
+    document.getElementById('jumpArt').value = '';
     setActiveNav('navHome');
     document.getElementById('readerView').classList.add('active');
     renderCurrentLaw();
+  }
+
+  function openArticleOnly(lawId, artId) {
+    if (!db.laws.some(l => l.id === lawId)) return showHome();
+    currentLawId = lawId;
+    focusedArticleId = artId;
+    document.getElementById('jumpArt').value = '';
+    document.getElementById('searchLaw').value = '';
+    document.getElementById('filterRead').value = 'all';
+    setActiveNav('navHome');
+    document.getElementById('readerView').classList.add('active');
+    renderCurrentLaw();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearFocusArticle() {
+    focusedArticleId = null;
+    renderCurrentLaw();
+  }
+
+  function resetJumpAndRender() {
+    jumpIndex = 0;
+    renderCurrentLaw();
+  }
+
+  function stepJump(dir) {
+    if (!jumpMatches.length) return;
+    jumpIndex = (jumpIndex + dir + jumpMatches.length) % jumpMatches.length;
+    updateJumpUI();
+    const target = document.getElementById('art-dom-' + jumpMatches[jumpIndex].id);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function updateJumpUI() {
+    const show = jumpMatches.length > 1;
+    document.getElementById('jumpPrevBtn').style.display = show ? 'inline-block' : 'none';
+    document.getElementById('jumpNextBtn').style.display = show ? 'inline-block' : 'none';
+    const cnt = document.getElementById('jumpCount');
+    cnt.style.display = jumpMatches.length ? 'inline-block' : 'none';
+    cnt.textContent = jumpMatches.length ? `${jumpIndex + 1}/${jumpMatches.length}` : '0/0';
   }
 
   function renderCurrentLaw() {
@@ -777,15 +841,34 @@
     const jump = normalizeLegalText(document.getElementById('jumpArt').value).toLowerCase();
     const search = normalizeLegalText(document.getElementById('searchLaw').value).toLowerCase();
     const rf = document.getElementById('filterRead').value;
-    const filtered = allInLaw.filter(a => {
-      if (jump && !normalizeLegalText(a.number).toLowerCase().includes(jump)) return false;
-      if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note}`).toLowerCase().includes(search)) return false;
-      if (rf === 'highlighted' && !a.html.includes('<mark')) return false;
-      if (rf === 'read' && !a.read) return false;
-      if (rf === 'unread' && a.read) return false;
-      if (rf === 'noted' && !(a.note && a.note.trim())) return false;
-      return true;
-    });
+
+    const focusBanner = document.getElementById('focusBanner');
+    let filtered = allInLaw;
+
+    if (focusedArticleId) {
+      filtered = allInLaw.filter(a => a.id === focusedArticleId);
+      const targetArt = filtered[0];
+      focusBanner.classList.add('show');
+      document.getElementById('focusBannerText').textContent = targetArt
+        ? `Exibindo apenas: ${targetArt.number}`
+        : 'Artigo não encontrado.';
+      jumpMatches = [];
+      updateJumpUI();
+    } else {
+      focusBanner.classList.remove('show');
+      filtered = allInLaw.filter(a => {
+        if (jump && !normalizeLegalText(a.number).toLowerCase().includes(jump)) return false;
+        if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note}`).toLowerCase().includes(search)) return false;
+        if (rf === 'highlighted' && !a.html.includes('<mark')) return false;
+        if (rf === 'read' && !a.read) return false;
+        if (rf === 'unread' && a.read) return false;
+        if (rf === 'noted' && !(a.note && a.note.trim())) return false;
+        return true;
+      });
+      jumpMatches = jump ? filtered : [];
+      if (jumpIndex >= jumpMatches.length) jumpIndex = 0;
+      updateJumpUI();
+    }
 
     const container = document.getElementById('articlesList');
     let lastSec = null, secIdx = 0;
@@ -822,7 +905,7 @@
         <div class="pocket-note">${c.content}</div>
         <div class="pocket-footer">
           <span>${c.type === 'art' ? 'Vinculado ao artigo' : 'Nota rápida avulsa'}</span>
-          ${c.type === 'free' ? `<button class="mini-btn" onclick="deletePocket('${c.id}')">Excluir</button>` : `<button class="mini-btn" onclick="openLaw('${c.lawId}')">Abrir lei</button>`}
+          ${c.type === 'free' ? `<button class="mini-btn" onclick="deletePocket('${c.id}')">Excluir</button>` : `<button class="mini-btn" onclick="openArticleOnly('${c.lawId}', '${c.id}')">Abrir lei</button>`}
         </div>
       </div>`).join('') : `<p style="color:var(--text-muted); padding:20px 0;">Nenhuma anotação no caderno ainda.</p>`;
   }
@@ -847,6 +930,7 @@
     if (!a) return;
     if (!confirm(`Apagar permanentemente ${a.number}?`)) return;
     db.articles = db.articles.filter(x => x.id !== id);
+    if (focusedArticleId === id) focusedArticleId = null;
     saveLawToCloud(a.lawId, true);
     renderCurrentLaw();
   }
@@ -919,7 +1003,7 @@
           tag: law ? law.name : 'Artigo',
           title: a.number,
           snippet: plain.slice(0, 120) + (plain.length > 120 ? '...' : ''),
-          onClick: `closeModals(); openLaw('${a.lawId}'); setTimeout(()=>document.getElementById('art-dom-${a.id}')?.scrollIntoView({behavior:'smooth'}), 120);`
+          onClick: `closeModals(); openArticleOnly('${a.lawId}', '${a.id}');`
         });
       }
     });
@@ -1001,6 +1085,7 @@
     db.laws = db.laws.filter(l => l.id !== id);
     db.articles = db.articles.filter(a => a.lawId !== id);
     if (currentLawId === id) currentLawId = db.laws[0]?.id || null;
+    focusedArticleId = null;
     localStorage.setItem(KEY, JSON.stringify(db));
     updateCounters();
     closeModals();

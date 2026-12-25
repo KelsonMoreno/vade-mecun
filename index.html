@@ -58,7 +58,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.65; }
 
-    /* Tela de Login */
     #loginScreen {
       position: fixed; inset: 0; background: var(--bg-subtle);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999;
@@ -74,7 +73,6 @@
 
     .app { display: none; min-height: 100vh; }
 
-    /* Sidebar Principal */
     .sidebar {
       width: 245px; background: var(--bg-subtle); border-right: 1px solid var(--border);
       padding: 18px 14px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
@@ -107,7 +105,6 @@
       border-radius: 4px; color: var(--text-muted); font-weight: 600;
     }
 
-    /* Main */
     .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .view { display: none; flex: 1; }
     .view.active { display: flex; flex-direction: column; }
@@ -156,16 +153,17 @@
 
     .reader-layout { display: flex; flex: 1; min-height: 100vh; }
     .reader-sidebar {
-      width: 240px; border-right: 1px solid var(--border); background: #fff;
+      width: 260px; border-right: 1px solid var(--border); background: #fff;
       padding: 16px 14px; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0;
     }
     .reader-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-subtle); border-radius: 8px; padding: 3px; }
     .reader-tab { background: none; border: none; padding: 6px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
     .reader-tab.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .panel-title { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
-    .toc-item { display: block; width: 100%; text-align: left; background: none; border: none; padding: 7px 10px; border-radius: 7px; font-size: 0.8rem; color: var(--text-muted); cursor: pointer; }
+    .toc-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; text-align: left; background: none; border: none; padding: 7px 10px; border-radius: 7px; font-size: 0.79rem; color: var(--text-muted); cursor: pointer; }
     .toc-item:hover { background: var(--bg-subtle); color: var(--text); }
     .toc-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .toc-count { font-size: 0.7rem; opacity: 0.75; flex-shrink: 0; }
 
     .reader-content { flex: 1; padding: 24px 36px 80px; max-width: 900px; }
     .breadcrumb { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
@@ -251,7 +249,6 @@
 </head>
 <body>
 
-<!-- TELA DE LOGIN PRIVADA -->
 <div id="loginScreen">
   <div class="login-card">
     <h2>🔒 Vade Mecum Privado</h2>
@@ -293,8 +290,8 @@
         <div class="hero-banner">
           <div class="hero-steps">
             <div class="hero-step"><span class="step-num">1</span> Escolha a disciplina e abra a lei que vai estudar.</div>
-            <div class="hero-step"><span class="step-num">2</span> Grife ou anote no artigo; cada lei salva separada na nuvem.</div>
-            <div class="hero-step"><span class="step-num">3</span> Use "Apenas grifados" ou o Caderno de Bolso para revisão rápida.</div>
+            <div class="hero-step"><span class="step-num">2</span> Cada Título/Seção é salvo em bloco separado (&lt; 1 MB) na nuvem.</div>
+            <div class="hero-step"><span class="step-num">3</span> Clique em qualquer tema no Sumário para abrir em Modo Foco.</div>
           </div>
           <div class="hero-actions">
             <button class="hero-btn" onclick="openLaw('cf88')">Abrir Constituição Federal</button>
@@ -316,7 +313,7 @@
             <button class="reader-tab active" onclick="switchReaderTab('info', this)">Sumário</button>
             <button class="reader-tab" onclick="switchReaderTab('laws', this)">Leis</button>
           </div>
-          <div id="tabInfo"><div class="panel-title">Seções desta lei</div><div id="tocList"></div></div>
+          <div id="tabInfo"><div class="panel-title">Seções desta lei (clique p/ foco)</div><div id="tocList"></div></div>
           <div id="tabLaws" style="display:none;"><div class="panel-title">Todas as leis</div><div id="quickLawsList"></div></div>
         </aside>
         <main class="reader-content">
@@ -350,8 +347,8 @@
             </select>
           </div>
           <div class="focus-banner" id="focusBanner">
-            <span id="focusBannerText">Exibindo apenas o artigo selecionado.</span>
-            <button class="mini-btn" onclick="clearFocusArticle()">Mostrar lei completa</button>
+            <span id="focusBannerText">Exibindo apenas o item selecionado.</span>
+            <button class="mini-btn" onclick="clearFocus()">Mostrar lei completa</button>
           </div>
           <div class="hl-bar">
             <strong>Grifar:</strong>
@@ -438,13 +435,13 @@
 <div class="modal-backdrop" id="bulkModal">
   <div class="modal" style="max-width:640px;">
     <h3>📄 Importar Lei Inteira (em lote)</h3>
-    <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado do Planalto abaixo. O app identifica Títulos/Capítulos automaticamente, corrige caracteres especiais e separa cada artigo no sumário.</p>
+    <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado abaixo. O app separa automaticamente por Título/Capítulo/Seção e grava em blocos menores (&lt; 1 MB) na nuvem.</p>
     <select id="bulkLawSelect"></select>
     <input type="text" id="bulkSection" placeholder="Seção inicial (opcional se o texto já tiver TÍTULO/CAPÍTULO)">
     <textarea id="bulkText" rows="10" placeholder="TÍTULO I&#10;DA APLICAÇÃO DA LEI PENAL&#10;Art. 1º ...&#10;Art. 2º ..."></textarea>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-primary" onclick="processBulkImport()">Importar Artigos</button>
+      <button class="btn-primary" id="bulkImportBtn" onclick="processBulkImport()">Importar Artigos</button>
     </div>
   </div>
 </div>
@@ -453,7 +450,7 @@
   <div class="modal" style="max-width:440px;">
     <h3 style="color:#dc2626;">⚠️ Excluir lei permanentemente?</h3>
     <p style="font-size:0.9rem;" id="deleteLawMessage"></p>
-    <p style="font-size:0.8rem; color:var(--text-muted);">Essa ação não pode ser desfeita e removerá a lei, todos os seus artigos, grifos e anotações vinculadas da nuvem.</p>
+    <p style="font-size:0.8rem; color:var(--text-muted);">Essa ação não pode ser desfeita e removerá a lei e todos os seus blocos de artigos da nuvem.</p>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
       <button class="btn-danger" onclick="confirmDeleteLaw()">Excluir permanentemente</button>
@@ -483,7 +480,10 @@
   const legacyRef = firestore.collection('vademecum').doc('dados_usuario');
   const lawsCol = firestore.collection('vademecum').doc('laws').collection('items');
 
-  const KEY = 'vade_mecum_pocket_v2';
+  // Limite seguro por documento de chunk (~250 KB em UTF-8, bem abaixo do teto de 1 MB do Firestore)
+  const MAX_CHUNK_BYTES = 250000;
+  const KEY = 'vade_mecum_pocket_v3';
+
   const seed = {
     laws: [
       { id: 'cf88', area: 'Direito constitucional', name: 'Constituição Federal', fav: true }
@@ -506,6 +506,7 @@
   let currentLawId = db.laws[0]?.id || null;
   let pendingDeleteLawId = null;
   let focusedArticleId = null;
+  let focusedSection = null;
   let jumpMatches = [];
   let jumpIndex = 0;
   let saveTimer = null;
@@ -543,7 +544,55 @@
       .normalize('NFC');
   }
 
-  // ===== ARQUITETURA SEGURA MULTI-DOCUMENTO =====
+  function byteSize(obj) {
+    return new Blob([JSON.stringify(obj)]).size;
+  }
+
+  // Divide artigos de uma lei em blocos por Seção respeitando MAX_CHUNK_BYTES
+  function buildSectionChunks(articles) {
+    const bySection = new Map();
+    articles.forEach(a => {
+      const sec = a.section || 'DISPOSIÇÕES GERAIS';
+      if (!bySection.has(sec)) bySection.set(sec, []);
+      bySection.get(sec).push(a);
+    });
+
+    const chunks = [];
+    let order = 0;
+
+    for (const [section, list] of bySection.entries()) {
+      let current = [];
+      let part = 1;
+
+      for (const art of list) {
+        const candidate = [...current, art];
+        if (current.length > 0 && byteSize({ section, articles: candidate }) > MAX_CHUNK_BYTES) {
+          chunks.push({
+            id: `chk_${String(order++).padStart(4, '0')}`,
+            section,
+            part: part++,
+            order: order - 1,
+            articles: current
+          });
+          current = [art];
+        } else {
+          current = candidate;
+        }
+      }
+      if (current.length) {
+        chunks.push({
+          id: `chk_${String(order++).padStart(4, '0')}`,
+          section,
+          part,
+          order: order - 1,
+          articles: current
+        });
+      }
+    }
+    return chunks;
+  }
+
+  // ===== ARQUITETURA CHUNKS POR TÍTULO/SEÇÃO (< 1 MB) =====
   async function loadAllFromCloud() {
     setSyncStatus('warn', 'Sincronizando...');
     try {
@@ -553,13 +602,24 @@
         const lawsSnap = await lawsCol.get();
         const laws = [];
         const articles = [];
-        lawsSnap.forEach(doc => {
+
+        for (const doc of lawsSnap.docs) {
           const data = doc.data();
           laws.push({ id: doc.id, area: data.area, name: data.name, fav: !!data.fav });
-          if (Array.isArray(data.articles)) {
+
+          if (data.chunked) {
+            const chunksSnap = await lawsCol.doc(doc.id).collection('chunks').orderBy('order').get();
+            chunksSnap.forEach(cDoc => {
+              const cData = cDoc.data();
+              if (Array.isArray(cData.articles)) {
+                articles.push(...cData.articles);
+              }
+            });
+          } else if (Array.isArray(data.articles)) {
             articles.push(...data.articles);
           }
-        });
+        }
+
         db = {
           laws,
           articles,
@@ -576,17 +636,15 @@
             pocketNotes: leg.pocketNotes || [],
             settings: leg.settings || { theme: 'light', fontSize: 16 }
           };
-          setSyncStatus('warn', 'Migrando dados...');
-          await saveAllToCloud();
-        } else {
-          await saveAllToCloud();
         }
+        setSyncStatus('warn', 'Migrando p/ blocos...');
+        await saveAllToCloud();
       }
 
       if (!db.laws.some(l => l.id === currentLawId)) {
         currentLawId = db.laws[0]?.id || null;
       }
-      localStorage.setItem(KEY, JSON.stringify(db));
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {}
       applySettings();
       updateCounters();
       refreshActiveView();
@@ -598,7 +656,7 @@
   }
 
   async function saveMetaToCloud() {
-    localStorage.setItem(KEY, JSON.stringify(db));
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {}
     updateCounters();
     if (!auth.currentUser) return;
     setSyncStatus('warn', 'Salvando...');
@@ -616,35 +674,80 @@
   }
 
   async function saveLawToCloud(lawId, immediate = true) {
-    localStorage.setItem(KEY, JSON.stringify(db));
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {}
     updateCounters();
-    if (!auth.currentUser) return;
+    if (!auth.currentUser) return true;
     const law = db.laws.find(l => l.id === lawId);
-    if (!law) return;
+    if (!law) return false;
 
     const doWrite = async () => {
-      setSyncStatus('warn', 'Salvando...');
+      setSyncStatus('warn', 'Salvando blocos...');
       try {
-        await lawsCol.doc(lawId).set({
-          area: law.area,
-          name: law.name,
-          fav: !!law.fav,
-          articles: db.articles.filter(a => a.lawId === lawId),
-          updatedAt: Date.now()
+        const lawArticles = db.articles.filter(a => a.lawId === lawId);
+        const chunks = buildSectionChunks(lawArticles);
+        const chunksRef = lawsCol.doc(lawId).collection('chunks');
+
+        // Remove chunks antigos para não deixar lixo
+        const oldChunks = await chunksRef.get();
+        const ops = [];
+        oldChunks.forEach(d => ops.push({ type: 'del', ref: d.ref }));
+
+        // Atualiza metadados da lei (sem array de artigos!)
+        ops.push({
+          type: 'set',
+          ref: lawsCol.doc(lawId),
+          data: {
+            area: law.area,
+            name: law.name,
+            fav: !!law.fav,
+            chunked: true,
+            chunkCount: chunks.length,
+            articleCount: lawArticles.length,
+            updatedAt: Date.now()
+          }
         });
+
+        chunks.forEach(c => {
+          ops.push({
+            type: 'set',
+            ref: chunksRef.doc(c.id),
+            data: {
+              section: c.section,
+              part: c.part,
+              order: c.order,
+              articles: c.articles,
+              updatedAt: Date.now()
+            }
+          });
+        });
+
+        // Commit em lotes de até 400 operações (limite do Firestore = 500)
+        for (let i = 0; i < ops.length; i += 400) {
+          const batch = firestore.batch();
+          ops.slice(i, i + 400).forEach(op => {
+            if (op.type === 'del') batch.delete(op.ref);
+            else batch.set(op.ref, op.data);
+          });
+          await batch.commit();
+        }
+
         setSyncStatus('online', 'Salvo na nuvem');
+        return true;
       } catch (err) {
         console.error('Erro ao salvar lei:', err);
         setSyncStatus('error', 'Erro ao salvar');
+        alert('Erro ao salvar na nuvem: ' + (err.message || err));
+        return false;
       }
     };
 
     if (immediate) {
       if (saveTimer) clearTimeout(saveTimer);
-      await doWrite();
+      return await doWrite();
     } else {
       if (saveTimer) clearTimeout(saveTimer);
       saveTimer = setTimeout(doWrite, 600);
+      return true;
     }
   }
 
@@ -652,7 +755,16 @@
     if (!auth.currentUser) return;
     setSyncStatus('warn', 'Excluindo...');
     try {
-      await lawsCol.doc(lawId).delete();
+      const chunksRef = lawsCol.doc(lawId).collection('chunks');
+      const oldChunks = await chunksRef.get();
+      const refs = oldChunks.docs.map(d => d.ref);
+      refs.push(lawsCol.doc(lawId));
+
+      for (let i = 0; i < refs.length; i += 400) {
+        const batch = firestore.batch();
+        refs.slice(i, i + 400).forEach(r => batch.delete(r));
+        await batch.commit();
+      }
       setSyncStatus('online', 'Excluído da nuvem');
     } catch (err) {
       console.error('Erro ao excluir lei:', err);
@@ -661,31 +773,9 @@
   }
 
   async function saveAllToCloud() {
-    localStorage.setItem(KEY, JSON.stringify(db));
-    updateCounters();
-    if (!auth.currentUser) return;
-    setSyncStatus('warn', 'Salvando tudo...');
-    try {
-      const batch = firestore.batch();
-      batch.set(metaRef, {
-        pocketNotes: db.pocketNotes || [],
-        settings: db.settings || { theme: 'light', fontSize: 16 },
-        updatedAt: Date.now()
-      });
-      db.laws.forEach(law => {
-        batch.set(lawsCol.doc(law.id), {
-          area: law.area,
-          name: law.name,
-          fav: !!law.fav,
-          articles: db.articles.filter(a => a.lawId === law.id),
-          updatedAt: Date.now()
-        });
-      });
-      await batch.commit();
-      setSyncStatus('online', 'Salvo na nuvem');
-    } catch (err) {
-      console.error('Erro no batch:', err);
-      setSyncStatus('error', 'Erro ao salvar');
+    await saveMetaToCloud();
+    for (const law of db.laws) {
+      await saveLawToCloud(law.id, true);
     }
   }
 
@@ -779,18 +869,21 @@
     if (!db.laws.some(l => l.id === id)) return showHome();
     currentLawId = id;
     focusedArticleId = null;
+    focusedSection = null;
     jumpMatches = [];
     jumpIndex = 0;
     document.getElementById('jumpArt').value = '';
     setActiveNav('navHome');
     document.getElementById('readerView').classList.add('active');
     renderCurrentLaw();
+    window.scrollTo({ top: 0 });
   }
 
   function openArticleOnly(lawId, artId) {
     if (!db.laws.some(l => l.id === lawId)) return showHome();
     currentLawId = lawId;
     focusedArticleId = artId;
+    focusedSection = null;
     document.getElementById('jumpArt').value = '';
     document.getElementById('searchLaw').value = '';
     document.getElementById('filterRead').value = 'all';
@@ -800,8 +893,18 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function clearFocusArticle() {
+  function focusSection(sectionName) {
     focusedArticleId = null;
+    focusedSection = sectionName;
+    document.getElementById('jumpArt').value = '';
+    document.getElementById('searchLaw').value = '';
+    renderCurrentLaw();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function clearFocus() {
+    focusedArticleId = null;
+    focusedSection = null;
     renderCurrentLaw();
   }
 
@@ -834,8 +937,16 @@
     document.getElementById('lawTitle').textContent = law.name;
     const allInLaw = db.articles.filter(a => a.lawId === currentLawId);
     document.getElementById('lawProgress').textContent = `${allInLaw.filter(a => a.read).length} de ${allInLaw.length} artigos lidos`;
+
+    // Sumário com Modo Foco por seção
     const sections = [...new Set(allInLaw.map(a => a.section))];
-    document.getElementById('tocList').innerHTML = sections.map((s, i) => `<button class="toc-item ${i===0?'active':''}" onclick="document.getElementById('sec-${i}')?.scrollIntoView({behavior:'smooth'})">${s}</button>`).join('');
+    const allBtn = `<button class="toc-item ${!focusedSection && !focusedArticleId ? 'active' : ''}" onclick="clearFocus()"><span>📑 Ver lei completa</span><span class="toc-count">${allInLaw.length}</span></button>`;
+    const secButtons = sections.map(s => {
+      const cnt = allInLaw.filter(a => a.section === s).length;
+      const safe = s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return `<button class="toc-item ${focusedSection === s ? 'active' : ''}" onclick="focusSection('${safe}')"><span>${s}</span><span class="toc-count">${cnt}</span></button>`;
+    }).join('');
+    document.getElementById('tocList').innerHTML = allBtn + secButtons;
     document.getElementById('quickLawsList').innerHTML = db.laws.map(l => `<button class="toc-item ${l.id===currentLawId?'active':''}" onclick="openLaw('${l.id}')">${l.name}</button>`).join('');
 
     const jump = normalizeLegalText(document.getElementById('jumpArt').value).toLowerCase();
@@ -853,6 +964,20 @@
         ? `Exibindo apenas: ${targetArt.number}`
         : 'Artigo não encontrado.';
       jumpMatches = [];
+      updateJumpUI();
+    } else if (focusedSection) {
+      filtered = allInLaw.filter(a => a.section === focusedSection);
+      if (jump) filtered = filtered.filter(a => normalizeLegalText(a.number).toLowerCase().includes(jump));
+      if (search) filtered = filtered.filter(a => normalizeLegalText(`${a.number} ${a.html} ${a.note}`).toLowerCase().includes(search));
+      if (rf === 'highlighted') filtered = filtered.filter(a => a.html.includes('<mark'));
+      if (rf === 'read') filtered = filtered.filter(a => a.read);
+      if (rf === 'unread') filtered = filtered.filter(a => !a.read);
+      if (rf === 'noted') filtered = filtered.filter(a => a.note && a.note.trim());
+
+      focusBanner.classList.add('show');
+      document.getElementById('focusBannerText').textContent = `Modo foco: ${focusedSection}`;
+      jumpMatches = jump ? filtered : [];
+      if (jumpIndex >= jumpMatches.length) jumpIndex = 0;
       updateJumpUI();
     } else {
       focusBanner.classList.remove('show');
@@ -976,7 +1101,6 @@
     sel.removeAllRanges();
   }
 
-  // ===== BUSCA GLOBAL (Ctrl+K) =====
   function openGlobalSearch() {
     document.getElementById('globalSearchModal').classList.add('open');
     const input = document.getElementById('globalSearchInput');
@@ -1086,7 +1210,8 @@
     db.articles = db.articles.filter(a => a.lawId !== id);
     if (currentLawId === id) currentLawId = db.laws[0]?.id || null;
     focusedArticleId = null;
-    localStorage.setItem(KEY, JSON.stringify(db));
+    focusedSection = null;
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {}
     updateCounters();
     closeModals();
     showHome();
@@ -1094,18 +1219,19 @@
   }
   function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
 
-  function saveNewLaw() {
+  async function saveNewLaw() {
     const area = normalizeLegalText(document.getElementById('newLawArea').value.trim());
     const name = normalizeLegalText(document.getElementById('newLawName').value.trim());
     if (!area || !name) return;
     const id = 'law_' + Date.now();
     db.laws.push({ id, area, name, fav: false });
     document.getElementById('newLawArea').value = ''; document.getElementById('newLawName').value = '';
-    saveLawToCloud(id, true);
     closeModals();
     renderAreas(false);
+    await saveLawToCloud(id, true);
   }
-  function saveNewArticle() {
+
+  async function saveNewArticle() {
     const lawId = document.getElementById('artLawSelect').value;
     const section = normalizeLegalText(document.getElementById('artSection').value.trim()) || 'DISPOSIÇÕES GERAIS';
     const number = normalizeLegalText(document.getElementById('artNumber').value.trim());
@@ -1113,15 +1239,20 @@
     if (!number || !body) return;
     db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, html: body, read: false, note: '' });
     document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = '';
-    saveLawToCloud(lawId, true);
     closeModals();
     openLaw(lawId);
+    await saveLawToCloud(lawId, true);
   }
-  function processBulkImport() {
+
+  async function processBulkImport() {
     const lawId = document.getElementById('bulkLawSelect').value;
     const defaultSection = normalizeLegalText(document.getElementById('bulkSection').value.trim()) || 'DISPOSIÇÕES GERAIS';
     const raw = normalizeLegalText(document.getElementById('bulkText').value.trim());
     if (!raw) return alert('Cole o texto da lei primeiro.');
+
+    const btn = document.getElementById('bulkImportBtn');
+    btn.disabled = true;
+    btn.textContent = 'Salvando na nuvem...';
 
     const lines = raw.split(/\r?\n/);
     let currentSection = defaultSection;
@@ -1187,13 +1318,23 @@
 
     flushArticle();
 
-    if (!added) return alert('Não foi possível identificar artigos no texto.');
+    if (!added) {
+      btn.disabled = false;
+      btn.textContent = 'Importar Artigos';
+      return alert('Não foi possível identificar artigos no texto.');
+    }
 
-    saveLawToCloud(lawId, true);
-    closeModals();
-    openLaw(lawId);
-    alert(`${added} artigo(s) importado(s) e separados automaticamente no sumário!`);
+    const ok = await saveLawToCloud(lawId, true);
+    btn.disabled = false;
+    btn.textContent = 'Importar Artigos';
+
+    if (ok) {
+      closeModals();
+      openLaw(lawId);
+      alert(`${added} artigo(s) importado(s) em blocos seguros e salvos na nuvem!`);
+    }
   }
+
   function savePocketNote() {
     const category = normalizeLegalText(document.getElementById('pkCategory').value.trim()) || 'Geral';
     const title = normalizeLegalText(document.getElementById('pkTitle').value.trim());
@@ -1205,11 +1346,13 @@
     closeModals();
     showPocket();
   }
+
   function exportBackup() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
     a.download = 'vade-mecum-backup.json'; a.click();
   }
+
   function importBackup(e) {
     const f = e.target.files[0]; if (!f) return;
     const r = new FileReader();
@@ -1223,6 +1366,7 @@
           applySettings();
           await saveAllToCloud();
           showHome();
+          alert('Backup importado e dividido em blocos na nuvem!');
         }
       } catch { alert('Arquivo inválido.'); }
     };

@@ -153,17 +153,41 @@
 
     .reader-layout { display: flex; flex: 1; min-height: 100vh; }
     .reader-sidebar {
-      width: 260px; border-right: 1px solid var(--border); background: #fff;
-      padding: 16px 14px; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0;
+      width: 268px; border-right: 1px solid var(--border); background: #fff;
+      padding: 16px 12px; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0;
     }
     .reader-tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-subtle); border-radius: 8px; padding: 3px; }
     .reader-tab { background: none; border: none; padding: 6px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
     .reader-tab.active { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .panel-title { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; }
-    .toc-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; width: 100%; text-align: left; background: none; border: none; padding: 7px 10px; border-radius: 7px; font-size: 0.79rem; color: var(--text-muted); cursor: pointer; }
+
+    .toc-row {
+      display: flex; align-items: center; gap: 2px;
+      border-radius: 7px; padding-right: 2px;
+    }
+    .toc-row:hover { background: var(--bg-subtle); }
+    .toc-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      width: 100%; text-align: left; background: none; border: none;
+      padding: 7px 10px; border-radius: 7px; font-size: 0.79rem; color: var(--text-muted); cursor: pointer;
+    }
+    .toc-row .toc-item { flex: 1; min-width: 0; padding-right: 4px; }
+    .toc-row .toc-item span:first-child {
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
     .toc-item:hover { background: var(--bg-subtle); color: var(--text); }
     .toc-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
     .toc-count { font-size: 0.7rem; opacity: 0.75; flex-shrink: 0; }
+    .toc-move-btns { display: flex; gap: 1px; flex-shrink: 0; }
+    .toc-move-btn {
+      background: none; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 0.7rem; padding: 3px 4px; border-radius: 4px;
+      line-height: 1;
+    }
+    .toc-move-btn:hover:not(:disabled) {
+      background: var(--accent-soft); color: var(--accent);
+    }
+    .toc-move-btn:disabled { opacity: 0.25; cursor: default; }
 
     .reader-content { flex: 1; padding: 24px 36px 80px; max-width: 900px; }
     .breadcrumb { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
@@ -197,7 +221,13 @@
 
     .article-section-title { color: var(--accent); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; margin: 22px 0 8px; }
     .article-block { padding: 14px 0; border-bottom: 1px solid #f1f3f5; }
-    .article-text { font-size: var(--font-size-article); white-space: pre-wrap; }
+    .article-text {
+      font-size: var(--font-size-article);
+      white-space: pre-wrap;
+      text-align: justify;
+      line-height: 1.75;
+      overflow-wrap: break-word;
+    }
     .article-text mark.hl-yellow { background: var(--hl-yellow); padding: 0 2px; border-radius: 3px; }
     .article-text mark.hl-red { background: var(--hl-red); padding: 0 2px; border-radius: 3px; }
     .article-text mark.hl-green { background: var(--hl-green); padding: 0 2px; border-radius: 3px; }
@@ -291,7 +321,7 @@
           <div class="hero-steps">
             <div class="hero-step"><span class="step-num">1</span> Escolha a disciplina e abra a lei que vai estudar.</div>
             <div class="hero-step"><span class="step-num">2</span> Cada Título/Seção é salvo em bloco separado (&lt; 1 MB) na nuvem.</div>
-            <div class="hero-step"><span class="step-num">3</span> Clique em qualquer tema no Sumário para abrir em Modo Foco.</div>
+            <div class="hero-step"><span class="step-num">3</span> Clique em qualquer tema no Sumário para abrir em Modo Foco ou reordene com ↑ ↓.</div>
           </div>
           <div class="hero-actions">
             <button class="hero-btn" onclick="openLaw('cf88')">Abrir Constituição Federal</button>
@@ -313,7 +343,7 @@
             <button class="reader-tab active" onclick="switchReaderTab('info', this)">Sumário</button>
             <button class="reader-tab" onclick="switchReaderTab('laws', this)">Leis</button>
           </div>
-          <div id="tabInfo"><div class="panel-title">Seções desta lei (clique p/ foco)</div><div id="tocList"></div></div>
+          <div id="tabInfo"><div class="panel-title">Seções desta lei (↑ ↓ ordena)</div><div id="tocList"></div></div>
           <div id="tabLaws" style="display:none;"><div class="panel-title">Todas as leis</div><div id="quickLawsList"></div></div>
         </aside>
         <main class="reader-content">
@@ -435,7 +465,7 @@
 <div class="modal-backdrop" id="bulkModal">
   <div class="modal" style="max-width:640px;">
     <h3>📄 Importar Lei Inteira (em lote)</h3>
-    <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado abaixo. O app separa automaticamente por Título/Capítulo/Seção e grava em blocos menores (&lt; 1 MB) na nuvem.</p>
+    <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado abaixo. O app separa automaticamente por Título/Capítulo/Seção, corrige o alinhamento e grava em blocos menores (&lt; 1 MB) na nuvem.</p>
     <select id="bulkLawSelect"></select>
     <input type="text" id="bulkSection" placeholder="Seção inicial (opcional se o texto já tiver TÍTULO/CAPÍTULO)">
     <textarea id="bulkText" rows="10" placeholder="TÍTULO I&#10;DA APLICAÇÃO DA LEI PENAL&#10;Art. 1º ...&#10;Art. 2º ..."></textarea>
@@ -480,7 +510,6 @@
   const legacyRef = firestore.collection('vademecum').doc('dados_usuario');
   const lawsCol = firestore.collection('vademecum').doc('laws').collection('items');
 
-  // Limite seguro por documento de chunk (~250 KB em UTF-8, bem abaixo do teto de 1 MB do Firestore)
   const MAX_CHUNK_BYTES = 250000;
   const KEY = 'vade_mecum_pocket_v3';
 
@@ -544,11 +573,40 @@
       .normalize('NFC');
   }
 
+  function formatLegalLayout(text) {
+    if (!text) return '';
+    let t = normalizeLegalText(text);
+    t = t.replace(/([a-zA-ZÀ-ÿ])-\s*\r?\n\s*([a-zA-ZÀ-ÿ])/g, '$1$2');
+    t = t.replace(/[ \t]+/g, ' ');
+
+    const lines = t.split(/\r?\n/).map(l => l.trim());
+    const result = [];
+    const newBlockRegex = /^(Art\.?\s*\d+|§\s*\d+|Parágrafo único|Pena\s*-|[IVXLCDM]+\s*[-–.]\s|[a-z]\)\s|\d+\.\s)/i;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line) continue;
+
+      if (result.length === 0) {
+        result.push(line);
+        continue;
+      }
+
+      const prev = result[result.length - 1];
+      if (newBlockRegex.test(line) || /[:;.]$/.test(prev)) {
+        result.push(line);
+      } else {
+        result[result.length - 1] = prev + ' ' + line;
+      }
+    }
+
+    return result.join('\n');
+  }
+
   function byteSize(obj) {
     return new Blob([JSON.stringify(obj)]).size;
   }
 
-  // Divide artigos de uma lei em blocos por Seção respeitando MAX_CHUNK_BYTES
   function buildSectionChunks(articles) {
     const bySection = new Map();
     articles.forEach(a => {
@@ -592,7 +650,6 @@
     return chunks;
   }
 
-  // ===== ARQUITETURA CHUNKS POR TÍTULO/SEÇÃO (< 1 MB) =====
   async function loadAllFromCloud() {
     setSyncStatus('warn', 'Sincronizando...');
     try {
@@ -687,12 +744,10 @@
         const chunks = buildSectionChunks(lawArticles);
         const chunksRef = lawsCol.doc(lawId).collection('chunks');
 
-        // Remove chunks antigos para não deixar lixo
         const oldChunks = await chunksRef.get();
         const ops = [];
         oldChunks.forEach(d => ops.push({ type: 'del', ref: d.ref }));
 
-        // Atualiza metadados da lei (sem array de artigos!)
         ops.push({
           type: 'set',
           ref: lawsCol.doc(lawId),
@@ -721,7 +776,6 @@
           });
         });
 
-        // Commit em lotes de até 400 operações (limite do Firestore = 500)
         for (let i = 0; i < ops.length; i += 400) {
           const batch = firestore.batch();
           ops.slice(i, i + 400).forEach(op => {
@@ -908,6 +962,28 @@
     renderCurrentLaw();
   }
 
+  async function moveSection(index, dir) {
+    const allInLaw = db.articles.filter(a => a.lawId === currentLawId);
+    const sections = [...new Set(allInLaw.map(a => a.section))];
+    const target = index + dir;
+    if (target < 0 || target >= sections.length) return;
+
+    const temp = sections[index];
+    sections[index] = sections[target];
+    sections[target] = temp;
+
+    const reordered = [];
+    sections.forEach(sec => {
+      reordered.push(...allInLaw.filter(a => a.section === sec));
+    });
+
+    const others = db.articles.filter(a => a.lawId !== currentLawId);
+    db.articles = [...others, ...reordered];
+
+    renderCurrentLaw();
+    await saveLawToCloud(currentLawId, true);
+  }
+
   function resetJumpAndRender() {
     jumpIndex = 0;
     renderCurrentLaw();
@@ -938,13 +1014,23 @@
     const allInLaw = db.articles.filter(a => a.lawId === currentLawId);
     document.getElementById('lawProgress').textContent = `${allInLaw.filter(a => a.read).length} de ${allInLaw.length} artigos lidos`;
 
-    // Sumário com Modo Foco por seção
     const sections = [...new Set(allInLaw.map(a => a.section))];
     const allBtn = `<button class="toc-item ${!focusedSection && !focusedArticleId ? 'active' : ''}" onclick="clearFocus()"><span>📑 Ver lei completa</span><span class="toc-count">${allInLaw.length}</span></button>`;
-    const secButtons = sections.map(s => {
+    const secButtons = sections.map((s, idx) => {
       const cnt = allInLaw.filter(a => a.section === s).length;
       const safe = s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-      return `<button class="toc-item ${focusedSection === s ? 'active' : ''}" onclick="focusSection('${safe}')"><span>${s}</span><span class="toc-count">${cnt}</span></button>`;
+      const safeTitle = s.replace(/"/g, '&quot;');
+      return `
+        <div class="toc-row">
+          <button class="toc-item ${focusedSection === s ? 'active' : ''}" onclick="focusSection('${safe}')" title="${safeTitle}">
+            <span>${s}</span>
+            <span class="toc-count">${cnt}</span>
+          </button>
+          <div class="toc-move-btns">
+            <button class="toc-move-btn" title="Subir seção" ${idx === 0 ? 'disabled' : ''} onclick="event.stopPropagation(); moveSection(${idx}, -1)">↑</button>
+            <button class="toc-move-btn" title="Descer seção" ${idx === sections.length - 1 ? 'disabled' : ''} onclick="event.stopPropagation(); moveSection(${idx}, 1)">↓</button>
+          </div>
+        </div>`;
     }).join('');
     document.getElementById('tocList').innerHTML = allBtn + secButtons;
     document.getElementById('quickLawsList').innerHTML = db.laws.map(l => `<button class="toc-item ${l.id===currentLawId?'active':''}" onclick="openLaw('${l.id}')">${l.name}</button>`).join('');
@@ -1235,7 +1321,7 @@
     const lawId = document.getElementById('artLawSelect').value;
     const section = normalizeLegalText(document.getElementById('artSection').value.trim()) || 'DISPOSIÇÕES GERAIS';
     const number = normalizeLegalText(document.getElementById('artNumber').value.trim());
-    const body = normalizeLegalText(document.getElementById('artBody').value.trim());
+    const body = formatLegalLayout(document.getElementById('artBody').value.trim());
     if (!number || !body) return;
     db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, html: body, read: false, note: '' });
     document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = '';
@@ -1264,7 +1350,7 @@
 
     function flushArticle() {
       if (!currentArtLines.length) return;
-      const text = currentArtLines.join('\n').trim();
+      const text = formatLegalLayout(currentArtLines.join('\n').trim());
       if (!text) return;
       const match = text.match(/^(Art\.\s*\d+[º°a-zA-Z-]*)/i);
       const number = match ? normalizeLegalText(match[1].trim()) : 'Art.';

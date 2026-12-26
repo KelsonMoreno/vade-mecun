@@ -48,7 +48,8 @@
     body.dark input,
     body.dark textarea,
     body.dark .search-result-item:hover,
-    body.dark .juris-chip {
+    body.dark .juris-chip,
+    body.dark .winbox {
       background: #1e293b;
       color: var(--text);
       border-color: var(--border);
@@ -75,16 +76,13 @@
 
     .app { display: none; min-height: 100vh; }
 
-    /* Sidebar Principal recolhível */
     .sidebar {
       width: 245px; background: var(--bg-subtle); border-right: 1px solid var(--border);
       padding: 18px 14px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;
       transition: width 0.2s ease, padding 0.2s ease, opacity 0.2s ease;
       overflow-x: hidden;
     }
-    .app.sidebar-collapsed .sidebar {
-      width: 0; padding: 0; border-right: none; opacity: 0; pointer-events: none;
-    }
+    .app.sidebar-collapsed .sidebar { width: 0; padding: 0; border-right: none; opacity: 0; pointer-events: none; }
 
     .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 4px 6px 8px; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem; color: var(--text); white-space: nowrap; }
@@ -98,10 +96,7 @@
     }
     .collapse-btn:hover { background: var(--bg); border-color: var(--border); color: var(--text); }
 
-    .sync-status {
-      font-size: 0.72rem; color: var(--text-muted); padding: 4px 8px 10px;
-      display: flex; align-items: center; gap: 6px; white-space: nowrap;
-    }
+    .sync-status { font-size: 0.72rem; color: var(--text-muted); padding: 4px 8px 10px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #d1d5db; flex-shrink: 0; }
     .sync-dot.online { background: #10b981; }
     .sync-dot.warn { background: #f59e0b; }
@@ -116,20 +111,13 @@
     .nav-item:hover { background: #eceef1; }
     .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
     .nav-badge { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
-    .kbd {
-      font-size: 0.68rem; padding: 1px 5px; border: 1px solid var(--border);
-      border-radius: 4px; color: var(--text-muted); font-weight: 600;
-    }
+    .kbd { font-size: 0.68rem; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; color: var(--text-muted); font-weight: 600; }
 
-    /* Main */
     .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .view { display: none; flex: 1; }
     .view.active { display: flex; flex-direction: column; }
 
-    /* Barra superior flutuante para reabrir abas recolhidas */
-    .panel-toggles {
-      display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap;
-    }
+    .panel-toggles { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
     .toggle-pill {
       background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text-muted);
       border-radius: 7px; padding: 4px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
@@ -172,13 +160,9 @@
     .law-actions { display: flex; align-items: center; gap: 2px; }
     .star-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; color: #d1d5db; padding: 4px; }
     .star-btn.fav { color: #f59e0b; }
-    .del-btn {
-      background: none; border: none; font-size: 0.95rem; cursor: pointer;
-      color: #9ca3af; padding: 4px 6px; border-radius: 6px;
-    }
+    .del-btn { background: none; border: none; font-size: 0.95rem; cursor: pointer; color: #9ca3af; padding: 4px 6px; border-radius: 6px; }
     .del-btn:hover { color: #ef4444; background: rgba(239, 68, 68, 0.12); }
 
-    /* Reader e Sumário recolhível */
     .reader-layout { display: flex; flex: 1; min-height: 100vh; }
     .reader-sidebar {
       width: 268px; border-right: 1px solid var(--border); background: #fff;
@@ -186,9 +170,7 @@
       transition: width 0.2s ease, padding 0.2s ease, opacity 0.2s ease;
       overflow-x: hidden;
     }
-    .reader-layout.toc-collapsed .reader-sidebar {
-      width: 0; padding: 0; border-right: none; opacity: 0; pointer-events: none;
-    }
+    .reader-layout.toc-collapsed .reader-sidebar { width: 0; padding: 0; border-right: none; opacity: 0; pointer-events: none; }
     .reader-tabs-row { display: flex; align-items: center; gap: 6px; }
     .reader-tabs { flex: 1; display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-subtle); border-radius: 8px; padding: 3px; }
     .reader-tab { background: none; border: none; padding: 6px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; color: var(--text-muted); cursor: pointer; }
@@ -208,14 +190,11 @@
     .toc-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
     .toc-count { font-size: 0.7rem; opacity: 0.75; flex-shrink: 0; }
     .toc-move-btns { display: flex; gap: 1px; flex-shrink: 0; }
-    .toc-move-btn {
-      background: none; border: none; color: var(--text-muted);
-      cursor: pointer; font-size: 0.7rem; padding: 3px 4px; border-radius: 4px; line-height: 1;
-    }
+    .toc-move-btn { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.7rem; padding: 3px 4px; border-radius: 4px; line-height: 1; }
     .toc-move-btn:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
     .toc-move-btn:disabled { opacity: 0.25; cursor: default; }
 
-    .reader-content { flex: 1; padding: 20px 36px 80px; max-width: 960px; margin: 0 auto; width: 100%; }
+    .reader-content { flex: 1; padding: 20px 36px 100px; max-width: 960px; margin: 0 auto; width: 100%; }
     .breadcrumb { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; }
     .breadcrumb span { cursor: pointer; }
     .law-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -231,8 +210,8 @@
     .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .jump-nav { display: inline-flex; align-items: center; gap: 4px; }
     .jump-count { font-size: 0.78rem; color: var(--text-muted); min-width: 34px; text-align: center; }
-    .input-art { width: 85px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
-    .input-search { flex: 1; min-width: 180px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
+    .input-art { width: 155px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.84rem; }
+    .input-search { flex: 1; min-width: 160px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
     select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: #fff; }
 
     .focus-banner {
@@ -259,7 +238,17 @@
     .article-text mark.hl-green { background: var(--hl-green); padding: 0 2px; border-radius: 3px; }
     .article-text mark.hl-blue { background: var(--hl-blue); padding: 0 2px; border-radius: 3px; }
 
-    /* Chips de Jurisprudência */
+    /* Trecho clicável com anotação / jurisprudência (abre Winbox) */
+    .article-text .ref-span {
+      border-bottom: 2px dotted #3b82f6;
+      cursor: pointer;
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+    .article-text .ref-span:hover {
+      background: rgba(59, 130, 246, 0.16);
+    }
+
     .juris-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .juris-chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -279,12 +268,36 @@
     .note-box.open { display: block; }
     .note-box textarea { width: 100%; min-height: 70px; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.85rem; background: #fff; }
 
+    /* Winbox flutuante (não fecha a lei nem perde a seleção) */
+    .winbox {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: min(390px, calc(100vw - 28px));
+      max-height: 70vh;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+      display: none;
+      flex-direction: column;
+      z-index: 500;
+      overflow: hidden;
+    }
+    .winbox.open { display: flex; }
+    .winbox-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: var(--bg-subtle); border-bottom: 1px solid var(--border);
+      font-size: 0.86rem; font-weight: 700;
+    }
+    .winbox-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem; }
+    .winbox-quote { font-size: 0.8rem; color: var(--text-muted); border-left: 3px solid var(--accent); padding-left: 8px; font-style: italic; }
+    .winbox-note { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 10px; white-space: pre-wrap; }
+
     /* Caderno de Bolso agrupado por Lei */
     .pocket-container { max-width: 820px; width: 100%; margin: 0 auto; padding: 24px 20px 80px; }
-    .pocket-law-group {
-      border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px;
-      background: #fff; overflow: hidden;
-    }
+    .pocket-law-group { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 14px; background: #fff; overflow: hidden; }
     .pocket-law-header {
       width: 100%; background: var(--bg-subtle); border: none; padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between;
@@ -293,10 +306,7 @@
     .pocket-law-body { display: none; padding: 12px 14px; flex-direction: column; gap: 10px; }
     .pocket-law-group.open .pocket-law-body { display: flex; }
     .pocket-law-group.open .area-chevron { transform: rotate(90deg); }
-    .pocket-card {
-      background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--accent);
-      border-radius: 10px; padding: 12px 14px;
-    }
+    .pocket-card { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
     .pocket-tag { font-size: 0.72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 2px; }
     .pocket-title { font-size: 0.96rem; font-weight: 700; margin-bottom: 6px; }
     .pocket-note { font-size: 0.9rem; color: var(--text); white-space: pre-wrap; background: var(--bg-subtle); padding: 9px 11px; border-radius: 8px; margin-bottom: 6px; }
@@ -315,10 +325,7 @@
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
     .search-results { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; margin-top: 6px; }
-    .search-result-item {
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
-      cursor: pointer; text-align: left; background: transparent; color: var(--text);
-    }
+    .search-result-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; cursor: pointer; text-align: left; background: transparent; color: var(--text); }
     .search-result-item:hover { background: var(--bg-subtle); }
     .sr-tag { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
     .sr-title { font-size: 0.88rem; font-weight: 700; margin: 2px 0; }
@@ -336,7 +343,7 @@
       .reader-layout { flex-direction: column; }
       .reader-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
       .reader-layout.toc-collapsed .reader-sidebar { display: none; }
-      .reader-content { padding: 16px 16px 60px; }
+      .reader-content { padding: 16px 16px 90px; }
     }
   </style>
 </head>
@@ -384,13 +391,13 @@
     <section class="view active" id="homeView">
       <div class="home-container">
         <div class="panel-toggles">
-          <button class="toggle-pill" id="homeSidebarToggle" onclick="toggleSidebar()">☰ Menu</button>
+          <button class="toggle-pill" onclick="toggleSidebar()">☰ Menu</button>
         </div>
         <div class="hero-banner">
           <div class="hero-steps">
             <div class="hero-step"><span class="step-num">1</span> Escolha a disciplina e abra a lei que vai estudar.</div>
-            <div class="hero-step"><span class="step-num">2</span> Recolha o Menu ou o Sumário para leitura focada sem distrações.</div>
-            <div class="hero-step"><span class="step-num">3</span> Edite artigos, adicione links de jurisprudência e revise seus bizus por lei.</div>
+            <div class="hero-step"><span class="step-num">2</span> Filtre vários artigos como na impressora: <strong>150 - 160; 165; 167; 184</strong>.</div>
+            <div class="hero-step"><span class="step-num">3</span> Selecione um trecho para grifar, anotar ou vincular jurisprudência e clique nele para abrir em Winbox.</div>
           </div>
           <div class="hero-actions">
             <button class="hero-btn" onclick="openLaw('cf88')">Abrir Constituição Federal</button>
@@ -420,8 +427,8 @@
         </aside>
         <main class="reader-content">
           <div class="panel-toggles">
-            <button class="toggle-pill" id="readerSidebarToggle" onclick="toggleSidebar()">☰ Menu</button>
-            <button class="toggle-pill" id="readerTocToggle" onclick="toggleToc()">📑 Sumário</button>
+            <button class="toggle-pill" onclick="toggleSidebar()">☰ Menu</button>
+            <button class="toggle-pill" onclick="toggleToc()">📑 Sumário</button>
           </div>
           <div class="breadcrumb"><span onclick="showHome()">Vade Mecum</span> &gt; <span id="crumbArea"></span></div>
           <div class="law-header">
@@ -438,7 +445,7 @@
           </div>
           <div class="filter-bar">
             <div class="jump-nav">
-              <input type="text" class="input-art" id="jumpArt" placeholder="Art." oninput="resetJumpAndRender()" onkeydown="if(event.key==='Enter') stepJump(1)">
+              <input type="text" class="input-art" id="jumpArt" placeholder="Ex: 150-160; 165; 184" title="Use intervalo e ponto e vírgula, igual seleção de páginas de impressora" oninput="resetJumpAndRender()" onkeydown="if(event.key==='Enter') stepJump(1)">
               <button class="icon-btn" id="jumpPrevBtn" title="Anterior" onclick="stepJump(-1)" style="display:none; padding:6px 8px;">‹</button>
               <span class="jump-count" id="jumpCount" style="display:none;">0/0</span>
               <button class="icon-btn" id="jumpNextBtn" title="Próximo" onclick="stepJump(1)" style="display:none; padding:6px 8px;">›</button>
@@ -458,11 +465,13 @@
             <button class="mini-btn" onclick="clearFocus()">Mostrar lei completa</button>
           </div>
           <div class="hl-bar">
-            <strong>Grifar:</strong>
+            <strong>Selecionado:</strong>
             <button class="hl-pill" style="background:var(--hl-yellow)" onclick="highlightText('hl-yellow')">Regra / Prazo</button>
             <button class="hl-pill" style="background:var(--hl-red)" onclick="highlightText('hl-red')">Exceção / Pegadinha</button>
             <button class="hl-pill" style="background:var(--hl-green)" onclick="highlightText('hl-green')">Conceito</button>
             <button class="hl-pill" style="background:var(--hl-blue)" onclick="highlightText('hl-blue')">Dúvida</button>
+            <button class="mini-btn" onclick="openJurisFromSelection()" title="Selecione um trecho e vincule uma jurisprudência">⚖️ Juris no trecho</button>
+            <button class="mini-btn" onclick="openNoteFromSelection()" title="Selecione um trecho e vincule uma anotação">📝 Nota no trecho</button>
             <button class="mini-btn" onclick="clearHighlightSelection()" title="Selecione um trecho grifado e clique aqui">🧽 Limpar grifo</button>
           </div>
           <div id="articlesList"></div>
@@ -473,7 +482,7 @@
     <section class="view" id="pocketView">
       <div class="pocket-container">
         <div class="panel-toggles">
-          <button class="toggle-pill" id="pocketSidebarToggle" onclick="toggleSidebar()">☰ Menu</button>
+          <button class="toggle-pill" onclick="toggleSidebar()">☰ Menu</button>
         </div>
         <div class="section-heading">
           <div>
@@ -489,6 +498,15 @@
       </div>
     </section>
   </div>
+</div>
+
+<!-- Winbox Flutuante (não fecha a lei nem perde a seleção) -->
+<div class="winbox" id="infoWinbox">
+  <div class="winbox-header">
+    <span id="winboxTitle">⚖️ Detalhes do artigo</span>
+    <button class="collapse-btn" onclick="closeWinbox()" title="Fechar janela">✕</button>
+  </div>
+  <div class="winbox-body" id="winboxBody"></div>
 </div>
 
 <!-- Modais -->
@@ -534,7 +552,7 @@
     <h3>✏️ Editar Artigo</h3>
     <input type="text" id="editArtSection" placeholder="Título / Capítulo / Seção">
     <input type="text" id="editArtNumber" placeholder="Número (ex: Art. 155)">
-    <textarea id="editArtHtml" rows="8" placeholder="Texto do artigo (você pode manter tags <mark> para preservar grifos)"></textarea>
+    <textarea id="editArtHtml" rows="8" placeholder="Texto do artigo (você pode manter tags <mark> e <span> para preservar grifos)"></textarea>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
       <button class="btn-primary" onclick="saveEditedArticle()">Salvar alterações</button>
@@ -543,9 +561,14 @@
 </div>
 
 <div class="modal-backdrop" id="jurisModal">
-  <div class="modal" style="max-width:480px;">
-    <h3>⚖️ Adicionar Link de Jurisprudência</h3>
+  <div class="modal" style="max-width:500px;">
+    <h3>⚖️ Adicionar Jurisprudência</h3>
     <p style="font-size:0.82rem; color:var(--text-muted);" id="jurisArtLabel"></p>
+    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Reutilizar jurisprudência já salva no Vade Mecum (opcional):</label>
+    <select id="existingJurisSelect" onchange="fillExistingJuris()">
+      <option value="">-- Selecione para reutilizar --</option>
+    </select>
+    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-top:4px;">Ou cadastre uma nova:</label>
     <input type="text" id="jurisTitle" placeholder="Título (ex: Súmula 511 STJ, Informativo 1050)">
     <input type="url" id="jurisUrl" placeholder="https://...">
     <div class="modal-footer">
@@ -620,17 +643,12 @@
   const KEY = 'vade_mecum_pocket_v3';
 
   const seed = {
-    laws: [
-      { id: 'cf88', area: 'Direito constitucional', name: 'Constituição Federal', fav: true }
-    ],
-    articles: [
-      {
-        id: 'cf_5', lawId: 'cf88', section: 'TÍTULO II - DIREITOS E GARANTIAS FUNDAMENTAIS', number: 'Art. 5º, XI',
-        html: 'XI - a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, <mark class="hl-red">salvo em caso de flagrante delito ou desastre, ou para prestar socorro</mark>, ou, <mark class="hl-yellow">durante o dia, por determinação judicial</mark>;',
-        read: false, note: 'Flagrante, desastre ou socorro = QUALQUER HORA. Ordem judicial = APENAS DE DIA.',
-        links: []
-      }
-    ],
+    laws: [{ id: 'cf88', area: 'Direito constitucional', name: 'Constituição Federal', fav: true }],
+    articles: [{
+      id: 'cf_5', lawId: 'cf88', section: 'TÍTULO II - DIREITOS E GARANTIAS FUNDAMENTAIS', number: 'Art. 5º, XI',
+      html: 'XI - a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, <mark class="hl-red">salvo em caso de flagrante delito ou desastre, ou para prestar socorro</mark>, ou, <mark class="hl-yellow">durante o dia, por determinação judicial</mark>;',
+      read: false, note: 'Flagrante, desastre ou socorro = QUALQUER HORA. Ordem judicial = APENAS DE DIA.', links: []
+    }],
     pocketNotes: [],
     settings: { theme: 'light', fontSize: 16 }
   };
@@ -643,32 +661,24 @@
   let pendingDeleteLawId = null;
   let editingArticleId = null;
   let jurisArticleId = null;
+  let jurisSelectedText = '';
   let focusedArticleId = null;
   let focusedSection = null;
   let jumpMatches = [];
   let jumpIndex = 0;
   let saveTimer = null;
 
-  // ===== RECOLHER / ABRIR ABAS LATERAIS =====
   function toggleSidebar() {
-    const app = document.getElementById('appRoot');
-    const collapsed = app.classList.toggle('sidebar-collapsed');
+    const collapsed = document.getElementById('appRoot').classList.toggle('sidebar-collapsed');
     localStorage.setItem('vm_sidebar_collapsed', collapsed ? '1' : '0');
   }
-
   function toggleToc() {
-    const layout = document.getElementById('readerLayout');
-    const collapsed = layout.classList.toggle('toc-collapsed');
+    const collapsed = document.getElementById('readerLayout').classList.toggle('toc-collapsed');
     localStorage.setItem('vm_toc_collapsed', collapsed ? '1' : '0');
   }
-
   function applyPanelState() {
-    if (localStorage.getItem('vm_sidebar_collapsed') === '1') {
-      document.getElementById('appRoot').classList.add('sidebar-collapsed');
-    }
-    if (localStorage.getItem('vm_toc_collapsed') === '1') {
-      document.getElementById('readerLayout').classList.add('toc-collapsed');
-    }
+    if (localStorage.getItem('vm_sidebar_collapsed') === '1') document.getElementById('appRoot').classList.add('sidebar-collapsed');
+    if (localStorage.getItem('vm_toc_collapsed') === '1') document.getElementById('readerLayout').classList.add('toc-collapsed');
   }
 
   function setSyncStatus(state, text) {
@@ -690,18 +700,11 @@
   function normalizeLegalText(text) {
     if (!text) return '';
     return text
-      .replace(/Âº/g, 'º')
-      .replace(/Âª/g, 'ª')
-      .replace(/Â°/g, 'º')
-      .replace(/Â§/g, '§')
-      .replace(/Â\s?/g, '')
+      .replace(/Âº/g, 'º').replace(/Âª/g, 'ª').replace(/Â°/g, 'º').replace(/Â§/g, '§').replace(/Â\s?/g, '')
       .replace(/\b(Art\.?\s*\d+)\s*[°ºo]\b/gi, '$1º')
       .replace(/(§\s*\d+)\s*[°ºo]\b/gi, '$1º')
-      .replace(/[“”]/g, '"')
-      .replace(/[‘’]/g, "'")
-      .replace(/[–—]/g, '-')
-      .replace(/\u00A0/g, ' ')
-      .normalize('NFC');
+      .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-')
+      .replace(/\u00A0/g, ' ').normalize('NFC');
   }
 
   function formatLegalLayout(text) {
@@ -709,11 +712,9 @@
     let t = normalizeLegalText(text);
     t = t.replace(/([a-zA-ZÀ-ÿ])-\s*\r?\n\s*([a-zA-ZÀ-ÿ])/g, '$1$2');
     t = t.replace(/[ \t]+/g, ' ');
-
     const lines = t.split(/\r?\n/).map(l => l.trim());
     const result = [];
     const newBlockRegex = /^(Art\.?\s*\d+|§\s*\d+|Parágrafo único|Pena\s*-|[IVXLCDM]+\s*[-–.]\s|[a-z]\)\s|\d+\.\s)/i;
-
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
       if (!line) continue;
@@ -725,6 +726,41 @@
     return result.join('\n');
   }
 
+  // ===== SELEÇÃO DE ARTIGOS ESTILO IMPRESSORA (ex: 150 - 160; 165; 167; 184) =====
+  function parseArticleNumber(artStr) {
+    const m = String(artStr || '').match(/\d+/);
+    return m ? parseInt(m[0], 10) : null;
+  }
+
+  function matchesPrinterSelection(artNumberStr, query) {
+    const q = normalizeLegalText(query).trim();
+    if (!q) return true;
+
+    // Se contiver ';', ',' ou intervalo '150 - 160', trata como seleção de impressora
+    if (/[;,]|\d+\s*-\s*\d+/.test(q)) {
+      const artNum = parseArticleNumber(artNumberStr);
+      if (artNum === null) return false;
+      const parts = q.split(/[;,]+/).map(p => p.trim()).filter(Boolean);
+      for (const part of parts) {
+        const rangeMatch = part.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (rangeMatch) {
+          const a = parseInt(rangeMatch[1], 10);
+          const b = parseInt(rangeMatch[2], 10);
+          const min = Math.min(a, b), max = Math.max(a, b);
+          if (artNum >= min && artNum <= max) return true;
+        } else if (/^\d+$/.test(part)) {
+          if (artNum === parseInt(part, 10)) return true;
+        } else {
+          if (normalizeLegalText(artNumberStr).toLowerCase().includes(part.toLowerCase())) return true;
+        }
+      }
+      return false;
+    }
+
+    // Busca simples
+    return normalizeLegalText(artNumberStr).toLowerCase().includes(q.toLowerCase());
+  }
+
   function byteSize(obj) { return new Blob([JSON.stringify(obj)]).size; }
 
   function buildSectionChunks(articles) {
@@ -734,25 +770,18 @@
       if (!bySection.has(sec)) bySection.set(sec, []);
       bySection.get(sec).push(a);
     });
-
     const chunks = [];
     let order = 0;
-
     for (const [section, list] of bySection.entries()) {
-      let current = [];
-      let part = 1;
+      let current = [], part = 1;
       for (const art of list) {
         const candidate = [...current, art];
         if (current.length > 0 && byteSize({ section, articles: candidate }) > MAX_CHUNK_BYTES) {
           chunks.push({ id: `chk_${String(order++).padStart(4, '0')}`, section, part: part++, order: order - 1, articles: current });
           current = [art];
-        } else {
-          current = candidate;
-        }
+        } else current = candidate;
       }
-      if (current.length) {
-        chunks.push({ id: `chk_${String(order++).padStart(4, '0')}`, section, part, order: order - 1, articles: current });
-      }
+      if (current.length) chunks.push({ id: `chk_${String(order++).padStart(4, '0')}`, section, part, order: order - 1, articles: current });
     }
     return chunks;
   }
@@ -764,9 +793,7 @@
       if (metaSnap.exists) {
         const meta = metaSnap.data();
         const lawsSnap = await lawsCol.get();
-        const laws = [];
-        const articles = [];
-
+        const laws = [], articles = [];
         for (const doc of lawsSnap.docs) {
           const data = doc.data();
           laws.push({ id: doc.id, area: data.area, name: data.name, fav: !!data.fav });
@@ -780,28 +807,16 @@
             articles.push(...data.articles);
           }
         }
-
-        db = {
-          laws,
-          articles,
-          pocketNotes: meta.pocketNotes || [],
-          settings: meta.settings || { theme: 'light', fontSize: 16 }
-        };
+        db = { laws, articles, pocketNotes: meta.pocketNotes || [], settings: meta.settings || { theme: 'light', fontSize: 16 } };
       } else {
         const legSnap = await legacyRef.get();
         if (legSnap.exists) {
           const leg = legSnap.data();
-          db = {
-            laws: leg.laws || [],
-            articles: leg.articles || [],
-            pocketNotes: leg.pocketNotes || [],
-            settings: leg.settings || { theme: 'light', fontSize: 16 }
-          };
+          db = { laws: leg.laws || [], articles: leg.articles || [], pocketNotes: leg.pocketNotes || [], settings: leg.settings || { theme: 'light', fontSize: 16 } };
         }
         setSyncStatus('warn', 'Migrando p/ blocos...');
         await saveAllToCloud();
       }
-
       if (!db.laws.some(l => l.id === currentLawId)) currentLawId = db.laws[0]?.id || null;
       try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {}
       applySettings();
@@ -820,11 +835,7 @@
     if (!auth.currentUser) return;
     setSyncStatus('warn', 'Salvando...');
     try {
-      await metaRef.set({
-        pocketNotes: db.pocketNotes || [],
-        settings: db.settings || { theme: 'light', fontSize: 16 },
-        updatedAt: Date.now()
-      });
+      await metaRef.set({ pocketNotes: db.pocketNotes || [], settings: db.settings || { theme: 'light', fontSize: 16 }, updatedAt: Date.now() });
       setSyncStatus('online', 'Salvo na nuvem');
     } catch (err) {
       console.error('Erro ao salvar meta:', err);
@@ -838,45 +849,22 @@
     if (!auth.currentUser) return true;
     const law = db.laws.find(l => l.id === lawId);
     if (!law) return false;
-
     const doWrite = async () => {
       setSyncStatus('warn', 'Salvando blocos...');
       try {
         const lawArticles = db.articles.filter(a => a.lawId === lawId);
         const chunks = buildSectionChunks(lawArticles);
         const chunksRef = lawsCol.doc(lawId).collection('chunks');
-
         const oldChunks = await chunksRef.get();
         const ops = [];
         oldChunks.forEach(d => ops.push({ type: 'del', ref: d.ref }));
-
-        ops.push({
-          type: 'set',
-          ref: lawsCol.doc(lawId),
-          data: {
-            area: law.area, name: law.name, fav: !!law.fav,
-            chunked: true, chunkCount: chunks.length, articleCount: lawArticles.length,
-            updatedAt: Date.now()
-          }
-        });
-
-        chunks.forEach(c => {
-          ops.push({
-            type: 'set',
-            ref: chunksRef.doc(c.id),
-            data: { section: c.section, part: c.part, order: c.order, articles: c.articles, updatedAt: Date.now() }
-          });
-        });
-
+        ops.push({ type: 'set', ref: lawsCol.doc(lawId), data: { area: law.area, name: law.name, fav: !!law.fav, chunked: true, chunkCount: chunks.length, articleCount: lawArticles.length, updatedAt: Date.now() } });
+        chunks.forEach(c => ops.push({ type: 'set', ref: chunksRef.doc(c.id), data: { section: c.section, part: c.part, order: c.order, articles: c.articles, updatedAt: Date.now() } }));
         for (let i = 0; i < ops.length; i += 400) {
           const batch = firestore.batch();
-          ops.slice(i, i + 400).forEach(op => {
-            if (op.type === 'del') batch.delete(op.ref);
-            else batch.set(op.ref, op.data);
-          });
+          ops.slice(i, i + 400).forEach(op => op.type === 'del' ? batch.delete(op.ref) : batch.set(op.ref, op.data));
           await batch.commit();
         }
-
         setSyncStatus('online', 'Salvo na nuvem');
         return true;
       } catch (err) {
@@ -886,15 +874,10 @@
         return false;
       }
     };
-
-    if (immediate) {
-      if (saveTimer) clearTimeout(saveTimer);
-      return await doWrite();
-    } else {
-      if (saveTimer) clearTimeout(saveTimer);
-      saveTimer = setTimeout(doWrite, 600);
-      return true;
-    }
+    if (immediate) { if (saveTimer) clearTimeout(saveTimer); return await doWrite(); }
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(doWrite, 600);
+    return true;
   }
 
   async function deleteLawFromCloud(lawId) {
@@ -937,13 +920,9 @@
   function doLogin() {
     const email = document.getElementById('loginEmail').value.trim();
     const pass = document.getElementById('loginPass').value;
-    const errEl = document.getElementById('loginError');
-    errEl.textContent = '';
-    auth.signInWithEmailAndPassword(email, pass).catch(() => {
-      errEl.textContent = 'E-mail ou senha inválidos.';
-    });
+    document.getElementById('loginError').textContent = '';
+    auth.signInWithEmailAndPassword(email, pass).catch(() => { document.getElementById('loginError').textContent = 'E-mail ou senha inválidos.'; });
   }
-
   function doLogout() { auth.signOut(); }
 
   function hasBizu(a) {
@@ -976,10 +955,7 @@
     const laws = onlyFavs ? db.laws.filter(l => l.fav) : db.laws;
     const grouped = {}; laws.forEach(l => { (grouped[l.area] ||= []).push(l); });
     const keys = Object.keys(grouped);
-    if (!keys.length) {
-      grid.innerHTML = `<p style="color:var(--text-muted);">Nenhuma lei cadastrada ainda. Clique em "+ Adicionar Lei".</p>`;
-      return;
-    }
+    if (!keys.length) { grid.innerHTML = `<p style="color:var(--text-muted);">Nenhuma lei cadastrada ainda. Clique em "+ Adicionar Lei".</p>`; return; }
     keys.forEach((area, i) => {
       const group = document.createElement('div');
       group.className = 'area-group' + (onlyFavs || i === 0 ? ' open' : '');
@@ -1015,11 +991,8 @@
 
   function openLaw(id) {
     if (!db.laws.some(l => l.id === id)) return showHome();
-    currentLawId = id;
-    focusedArticleId = null;
-    focusedSection = null;
-    jumpMatches = [];
-    jumpIndex = 0;
+    currentLawId = id; focusedArticleId = null; focusedSection = null;
+    jumpMatches = []; jumpIndex = 0;
     document.getElementById('jumpArt').value = '';
     setActiveNav('navHome');
     document.getElementById('readerView').classList.add('active');
@@ -1029,9 +1002,7 @@
 
   function openArticleOnly(lawId, artId) {
     if (!db.laws.some(l => l.id === lawId)) return showHome();
-    currentLawId = lawId;
-    focusedArticleId = artId;
-    focusedSection = null;
+    currentLawId = lawId; focusedArticleId = artId; focusedSection = null;
     document.getElementById('jumpArt').value = '';
     document.getElementById('searchLaw').value = '';
     document.getElementById('filterRead').value = 'all';
@@ -1042,49 +1013,35 @@
   }
 
   function focusSection(sectionName) {
-    focusedArticleId = null;
-    focusedSection = sectionName;
+    focusedArticleId = null; focusedSection = sectionName;
     document.getElementById('jumpArt').value = '';
     document.getElementById('searchLaw').value = '';
     renderCurrentLaw();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function clearFocus() {
-    focusedArticleId = null;
-    focusedSection = null;
-    renderCurrentLaw();
-  }
+  function clearFocus() { focusedArticleId = null; focusedSection = null; renderCurrentLaw(); }
 
   async function moveSection(index, dir) {
     const allInLaw = db.articles.filter(a => a.lawId === currentLawId);
     const sections = [...new Set(allInLaw.map(a => a.section))];
     const target = index + dir;
     if (target < 0 || target >= sections.length) return;
-
-    const temp = sections[index];
-    sections[index] = sections[target];
-    sections[target] = temp;
-
+    const temp = sections[index]; sections[index] = sections[target]; sections[target] = temp;
     const reordered = [];
     sections.forEach(sec => reordered.push(...allInLaw.filter(a => a.section === sec)));
-    const others = db.articles.filter(a => a.lawId !== currentLawId);
-    db.articles = [...others, ...reordered];
-
+    db.articles = [...db.articles.filter(a => a.lawId !== currentLawId), ...reordered];
     renderCurrentLaw();
     await saveLawToCloud(currentLawId, true);
   }
 
   function resetJumpAndRender() { jumpIndex = 0; renderCurrentLaw(); }
-
   function stepJump(dir) {
     if (!jumpMatches.length) return;
     jumpIndex = (jumpIndex + dir + jumpMatches.length) % jumpMatches.length;
     updateJumpUI();
-    const target = document.getElementById('art-dom-' + jumpMatches[jumpIndex].id);
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('art-dom-' + jumpMatches[jumpIndex].id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
-
   function updateJumpUI() {
     const show = jumpMatches.length > 1;
     document.getElementById('jumpPrevBtn').style.display = show ? 'inline-block' : 'none';
@@ -1123,7 +1080,7 @@
     document.getElementById('tocList').innerHTML = allBtn + secButtons;
     document.getElementById('quickLawsList').innerHTML = db.laws.map(l => `<button class="toc-item ${l.id===currentLawId?'active':''}" onclick="openLaw('${l.id}')">${l.name}</button>`).join('');
 
-    const jump = normalizeLegalText(document.getElementById('jumpArt').value).toLowerCase();
+    const jump = document.getElementById('jumpArt').value.trim();
     const search = normalizeLegalText(document.getElementById('searchLaw').value).toLowerCase();
     const rf = document.getElementById('filterRead').value;
 
@@ -1132,14 +1089,12 @@
 
     if (focusedArticleId) {
       filtered = allInLaw.filter(a => a.id === focusedArticleId);
-      const targetArt = filtered[0];
       focusBanner.classList.add('show');
-      document.getElementById('focusBannerText').textContent = targetArt ? `Exibindo apenas: ${targetArt.number}` : 'Artigo não encontrado.';
+      document.getElementById('focusBannerText').textContent = filtered[0] ? `Exibindo apenas: ${filtered[0].number}` : 'Artigo não encontrado.';
       jumpMatches = [];
       updateJumpUI();
     } else if (focusedSection) {
-      filtered = allInLaw.filter(a => a.section === focusedSection);
-      filtered = applyFilters(filtered, jump, search, rf);
+      filtered = applyFilters(allInLaw.filter(a => a.section === focusedSection), jump, search, rf);
       focusBanner.classList.add('show');
       document.getElementById('focusBannerText').textContent = `Modo foco: ${focusedSection}`;
       jumpMatches = jump ? filtered : [];
@@ -1170,10 +1125,11 @@
 
       return `${hdr}
         <div class="article-block" id="art-dom-${a.id}">
-          <div class="article-text" data-id="${a.id}">${a.html}</div>
+          <div class="article-text" data-id="${a.id}" onclick="handleArticleClick(event, '${a.id}')">${a.html}</div>
           ${linksHtml}
           <div class="article-meta-bar">
             <button class="mini-btn ${a.read ? 'done' : ''}" onclick="toggleRead('${a.id}')">${a.read ? '✓ Lido' : 'Marcar como lido'}</button>
+            <button class="mini-btn" onclick="openArticleWinbox('${a.id}')" title="Abrir anotação e jurisprudência em janela flutuante">🪟 Winbox ${hasBizu(a) ? '•' : ''}</button>
             <button class="mini-btn" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">📝 Anotação ${a.note?.trim() ? '•' : ''}</button>
             <button class="mini-btn" onclick="openEditArticle('${a.id}')" title="Editar texto do artigo">✏️ Editar</button>
             <button class="mini-btn" onclick="openJurisModal('${a.id}')" title="Adicionar link de jurisprudência">⚖️ Jurisprudência</button>
@@ -1188,7 +1144,7 @@
 
   function applyFilters(list, jump, search, rf) {
     return list.filter(a => {
-      if (jump && !normalizeLegalText(a.number).toLowerCase().includes(jump)) return false;
+      if (jump && !matchesPrinterSelection(a.number, jump)) return false;
       if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note || ''}`).toLowerCase().includes(search)) return false;
       if (rf === 'highlighted' && !a.html.includes('<mark')) return false;
       if (rf === 'juris' && !(Array.isArray(a.links) && a.links.length > 0)) return false;
@@ -1199,23 +1155,60 @@
     });
   }
 
-  // ===== CADERNO DE BOLSO (BIZUS) AGRUPADO POR LEI =====
+  // ===== WINBOX FLUTUANTE (não fecha a lei nem perde seleção) =====
+  function handleArticleClick(e, artId) {
+    // Se o usuário estiver selecionando texto, não abre o winbox
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+
+    const refEl = e.target.closest('.ref-span');
+    if (refEl) {
+      openArticleWinbox(artId, refEl.textContent);
+      return;
+    }
+    const markEl = e.target.closest('mark');
+    if (markEl) {
+      const a = db.articles.find(x => x.id === artId);
+      if (a && ((a.note && a.note.trim()) || (a.links && a.links.length))) {
+        openArticleWinbox(artId, markEl.textContent);
+      }
+    }
+  }
+
+  function openArticleWinbox(artId, selectedQuote = '') {
+    const a = db.articles.find(x => x.id === artId);
+    if (!a) return;
+    const law = db.laws.find(l => l.id === a.lawId);
+    document.getElementById('winboxTitle').textContent = `${law ? law.name + ' • ' : ''}${a.number}`;
+
+    const links = Array.isArray(a.links) ? a.links : [];
+    const quoteHtml = selectedQuote ? `<div class="winbox-quote">"${selectedQuote}"</div>` : '';
+    const noteHtml = (a.note && a.note.trim())
+      ? `<div class="winbox-note"><strong>📝 Anotação / Bizu:</strong>\n${a.note}</div>`
+      : `<p style="color:var(--text-muted); font-size:0.8rem;">Nenhuma anotação cadastrada neste artigo.</p>`;
+    const linksHtml = links.length
+      ? `<div><strong>⚖️ Jurisprudências:</strong><div class="juris-list" style="margin-top:6px;">${links.map(lk => `<span class="juris-chip"><a href="${lk.url}" target="_blank" rel="noopener noreferrer">${lk.title}</a></span>`).join('')}</div></div>`
+      : '';
+
+    document.getElementById('winboxBody').innerHTML = quoteHtml + noteHtml + linksHtml;
+    document.getElementById('infoWinbox').classList.add('open');
+  }
+
+  function closeWinbox() {
+    document.getElementById('infoWinbox').classList.remove('open');
+  }
+
+  // ===== CADERNO DE BOLSO AGRUPADO POR LEI =====
   function extractMarks(html) {
-    const tmp = document.createElement('div');
-    tmp.innerHTML = html || '';
-    const marks = [];
-    tmp.querySelectorAll('mark').forEach(m => {
-      marks.push({ cls: m.className, text: m.textContent });
-    });
+    const tmp = document.createElement('div'); tmp.innerHTML = html || '';
+    const marks = []; tmp.querySelectorAll('mark').forEach(m => marks.push({ cls: m.className, text: m.textContent }));
     return marks;
   }
 
   function renderPocket() {
     const q = normalizeLegalText(document.getElementById('searchPocket').value).toLowerCase();
-    const container = document.getElementById('pocketList');
-    container.innerHTML = '';
+    const container = document.getElementById('pocketList'); container.innerHTML = '';
 
-    // Agrupa artigos com nota, grifo ou jurisprudência por Lei
     const byLaw = new Map();
     db.articles.filter(hasBizu).forEach(a => {
       const plain = a.html.replace(/<[^>]+>/g, '');
@@ -1223,17 +1216,12 @@
       const law = db.laws.find(l => l.id === a.lawId);
       const lawName = law ? law.name : 'Sem lei';
       if (q && !hay.includes(q) && !normalizeLegalText(lawName).toLowerCase().includes(q)) return;
-
       if (!byLaw.has(a.lawId)) byLaw.set(a.lawId, { name: lawName, items: [] });
       byLaw.get(a.lawId).items.push(a);
     });
 
     let totalRendered = 0;
-
-    // 1. Notas rápidas avulsas (se houver)
-    const freeFiltered = db.pocketNotes.filter(p =>
-      !q || normalizeLegalText(`${p.category} ${p.title} ${p.content}`).toLowerCase().includes(q)
-    );
+    const freeFiltered = db.pocketNotes.filter(p => !q || normalizeLegalText(`${p.category} ${p.title} ${p.content}`).toLowerCase().includes(q));
     if (freeFiltered.length) {
       totalRendered += freeFiltered.length;
       const freeGroup = document.createElement('div');
@@ -1258,7 +1246,6 @@
       container.appendChild(freeGroup);
     }
 
-    // 2. Um bloco separado por cada Lei
     for (const [lawId, group] of byLaw.entries()) {
       totalRendered += group.items.length;
       const el = document.createElement('div');
@@ -1289,12 +1276,10 @@
       container.appendChild(el);
     }
 
-    if (!totalRendered) {
-      container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhum grifo, anotação ou link de jurisprudência encontrado.</p>`;
-    }
+    if (!totalRendered) container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhum grifo, anotação ou link de jurisprudência encontrado.</p>`;
   }
 
-  // ===== EDITAR ARTIGO & JURISPRUDÊNCIAS =====
+  // ===== EDITAR ARTIGO & JURISPRUDÊNCIAS (INCLUINDO REUTILIZAR JÁ SALVAS) =====
   function openEditArticle(id) {
     const a = db.articles.find(x => x.id === id);
     if (!a) return;
@@ -1312,23 +1297,99 @@
     const num = normalizeLegalText(document.getElementById('editArtNumber').value.trim()) || a.number;
     const rawHtml = document.getElementById('editArtHtml').value.trim();
     if (!rawHtml) return;
-    a.section = sec;
-    a.number = num;
-    a.html = rawHtml;
+    a.section = sec; a.number = num; a.html = rawHtml;
     editingArticleId = null;
     closeModals();
     renderCurrentLaw();
     await saveLawToCloud(a.lawId, true);
   }
 
-  function openJurisModal(id) {
+  function getSavedJurisList() {
+    const map = new Map();
+    db.articles.forEach(a => {
+      if (Array.isArray(a.links)) {
+        a.links.forEach(lk => {
+          const key = `${lk.title}|||${lk.url}`;
+          if (!map.has(key)) map.set(key, lk);
+        });
+      }
+    });
+    return [...map.values()];
+  }
+
+  function openJurisModal(id, selectedQuote = '') {
     const a = db.articles.find(x => x.id === id);
     if (!a) return;
     jurisArticleId = id;
-    document.getElementById('jurisArtLabel').textContent = `Artigo: ${a.number}`;
+    jurisSelectedText = selectedQuote;
+    document.getElementById('jurisArtLabel').textContent = selectedQuote
+      ? `Artigo: ${a.number} • Trecho: "${selectedQuote.slice(0, 70)}${selectedQuote.length > 70 ? '...' : ''}"`
+      : `Artigo: ${a.number}`;
+
+    const saved = getSavedJurisList();
+    const sel = document.getElementById('existingJurisSelect');
+    sel.innerHTML = `<option value="">-- Selecione para reutilizar (${saved.length} salva(s)) --</option>` +
+      saved.map((lk, i) => `<option value="${i}">${lk.title}</option>`).join('');
+
     document.getElementById('jurisTitle').value = '';
     document.getElementById('jurisUrl').value = '';
     document.getElementById('jurisModal').classList.add('open');
+  }
+
+  function fillExistingJuris() {
+    const idx = document.getElementById('existingJurisSelect').value;
+    if (idx === '') return;
+    const saved = getSavedJurisList();
+    const lk = saved[parseInt(idx, 10)];
+    if (lk) {
+      document.getElementById('jurisTitle').value = lk.title;
+      document.getElementById('jurisUrl').value = lk.url;
+    }
+  }
+
+  function openJurisFromSelection() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return alert('Selecione um trecho do artigo primeiro.');
+    const range = sel.getRangeAt(0);
+    const parent = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer.closest('.article-text')
+      : range.commonAncestorContainer.parentElement.closest('.article-text');
+    if (!parent) return;
+    const quote = sel.toString().trim();
+    const span = document.createElement('span'); span.className = 'ref-span';
+    try {
+      range.surroundContents(span);
+      const a = db.articles.find(x => x.id === parent.dataset.id);
+      if (a) a.html = parent.innerHTML;
+      sel.removeAllRanges();
+      openJurisModal(parent.dataset.id, quote);
+    } catch {
+      openJurisModal(parent.dataset.id, quote);
+    }
+  }
+
+  function openNoteFromSelection() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return alert('Selecione um trecho do artigo primeiro.');
+    const range = sel.getRangeAt(0);
+    const parent = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer.closest('.article-text')
+      : range.commonAncestorContainer.parentElement.closest('.article-text');
+    if (!parent) return;
+    const artId = parent.dataset.id;
+    const span = document.createElement('span'); span.className = 'ref-span';
+    try {
+      range.surroundContents(span);
+      const a = db.articles.find(x => x.id === artId);
+      if (a) { a.html = parent.innerHTML; saveLawToCloud(a.lawId, true); }
+      sel.removeAllRanges();
+    } catch (_) {}
+    const block = document.getElementById('art-dom-' + artId);
+    const noteBox = block?.querySelector('.note-box');
+    if (noteBox) {
+      noteBox.classList.add('open');
+      noteBox.querySelector('textarea')?.focus();
+    }
   }
 
   async function saveJurisLink() {
@@ -1336,11 +1397,12 @@
     if (!a) return;
     const title = normalizeLegalText(document.getElementById('jurisTitle').value.trim());
     let url = document.getElementById('jurisUrl').value.trim();
-    if (!title || !url) return alert('Preencha o título e o link.');
+    if (!title || !url) return alert('Preencha o título e o link (ou escolha uma jurisprudência já salva).');
     if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
     a.links = Array.isArray(a.links) ? a.links : [];
-    a.links.push({ title, url });
+    a.links.push({ title, url, quote: jurisSelectedText || '' });
     jurisArticleId = null;
+    jurisSelectedText = '';
     closeModals();
     renderCurrentLaw();
     await saveLawToCloud(a.lawId, true);
@@ -1399,9 +1461,7 @@
       const a = db.articles.find(x => x.id === parent.dataset.id);
       if (a) { a.html = parent.innerHTML; saveLawToCloud(a.lawId, true); }
       sel.removeAllRanges();
-    } catch {
-      alert('Selecione um trecho que não cruze outro grifo.');
-    }
+    } catch { alert('Selecione um trecho que não cruze outro grifo.'); }
   }
 
   function clearHighlightSelection() {
@@ -1411,8 +1471,7 @@
     const mark = node.nodeType === 1 ? node.closest('mark') : node.parentElement?.closest('mark');
     if (!mark) return alert('O trecho selecionado não está grifado.');
     const parent = mark.closest('.article-text');
-    const textNode = document.createTextNode(mark.textContent);
-    mark.replaceWith(textNode);
+    mark.replaceWith(document.createTextNode(mark.textContent));
     if (parent) {
       const a = db.articles.find(x => x.id === parent.dataset.id);
       if (a) { a.html = parent.innerHTML; saveLawToCloud(a.lawId, true); }
@@ -1423,19 +1482,14 @@
   function openGlobalSearch() {
     document.getElementById('globalSearchModal').classList.add('open');
     const input = document.getElementById('globalSearchInput');
-    input.value = '';
-    renderGlobalSearch();
+    input.value = ''; renderGlobalSearch();
     setTimeout(() => input.focus(), 50);
   }
 
   function renderGlobalSearch() {
     const q = normalizeLegalText(document.getElementById('globalSearchInput').value.trim()).toLowerCase();
     const res = document.getElementById('globalSearchResults');
-    if (!q) {
-      res.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 0;">Digite uma palavra, número de artigo (ex: Art. 5º) ou bizu...</p>`;
-      return;
-    }
-
+    if (!q) { res.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 0;">Digite uma palavra, número de artigo (ex: Art. 5º) ou bizu...</p>`; return; }
     const hits = [];
     db.articles.forEach(a => {
       const plain = a.html.replace(/<[^>]+>/g, '');
@@ -1443,8 +1497,7 @@
       if (hay.includes(q)) {
         const law = db.laws.find(l => l.id === a.lawId);
         hits.push({
-          tag: law ? law.name : 'Artigo',
-          title: a.number,
+          tag: law ? law.name : 'Artigo', title: a.number,
           snippet: plain.slice(0, 120) + (plain.length > 120 ? '...' : ''),
           onClick: `closeModals(); openArticleOnly('${a.lawId}', '${a.id}');`
         });
@@ -1452,22 +1505,11 @@
     });
     db.pocketNotes.forEach(p => {
       if (normalizeLegalText(`${p.category} ${p.title} ${p.content}`).toLowerCase().includes(q)) {
-        hits.push({
-          tag: `Caderno • ${p.category}`,
-          title: p.title,
-          snippet: p.content.slice(0, 120),
-          onClick: `closeModals(); showPocket();`
-        });
+        hits.push({ tag: `Caderno • ${p.category}`, title: p.title, snippet: p.content.slice(0, 120), onClick: `closeModals(); showPocket();` });
       }
     });
-
     res.innerHTML = hits.length
-      ? hits.slice(0, 30).map(h => `
-          <button class="search-result-item" onclick="${h.onClick}">
-            <div class="sr-tag">${h.tag}</div>
-            <div class="sr-title">${h.title}</div>
-            <div class="sr-snippet">${h.snippet}</div>
-          </button>`).join('')
+      ? hits.slice(0, 30).map(h => `<button class="search-result-item" onclick="${h.onClick}"><div class="sr-tag">${h.tag}</div><div class="sr-title">${h.title}</div><div class="sr-snippet">${h.snippet}</div></button>`).join('')
       : `<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 0;">Nenhum resultado encontrado.</p>`;
   }
 
@@ -1475,9 +1517,7 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       if (document.getElementById('appRoot').style.display !== 'none') openGlobalSearch();
-    } else if (e.key === 'Escape') {
-      closeModals();
-    }
+    } else if (e.key === 'Escape') { closeModals(); closeWinbox(); }
   });
 
   function switchReaderTab(tab, btn) {
@@ -1488,15 +1528,13 @@
   function changeFont(d) {
     const current = (db.settings && db.settings.fontSize) ? db.settings.fontSize : 16;
     db.settings = { ...(db.settings || {}), fontSize: Math.min(22, Math.max(13, current + d)) };
-    applySettings();
-    saveMetaToCloud();
+    applySettings(); saveMetaToCloud();
   }
   function toggleTheme() {
     const isDark = !document.body.classList.contains('dark');
     db.settings = { ...(db.settings || {}), theme: isDark ? 'dark' : 'light' };
     localStorage.setItem('vade_mecum_theme', db.settings.theme);
-    applySettings();
-    saveMetaToCloud();
+    applySettings(); saveMetaToCloud();
   }
 
   function openAddLawModal() { document.getElementById('lawModal').classList.add('open'); }
@@ -1506,9 +1544,7 @@
     document.getElementById('articleModal').classList.add('open');
   }
   function openBulkModal() {
-    document.getElementById('bulkLawSelect').innerHTML = db.laws
-      .map(l => `<option value="${l.id}" ${l.id === currentLawId ? 'selected' : ''}>${l.name}</option>`)
-      .join('');
+    document.getElementById('bulkLawSelect').innerHTML = db.laws.map(l => `<option value="${l.id}" ${l.id === currentLawId ? 'selected' : ''}>${l.name}</option>`).join('');
     document.getElementById('bulkText').value = '';
     document.getElementById('bulkModal').classList.add('open');
   }
@@ -1516,24 +1552,18 @@
     const law = db.laws.find(l => l.id === id);
     if (!law) return;
     pendingDeleteLawId = id;
-    const count = db.articles.filter(a => a.lawId === id).length;
-    document.getElementById('deleteLawMessage').innerHTML =
-      `Você está prestes a apagar <strong>${law.name}</strong> (${count} artigo(s) vinculado(s)).`;
+    document.getElementById('deleteLawMessage').innerHTML = `Você está prestes a apagar <strong>${law.name}</strong> (${db.articles.filter(a => a.lawId === id).length} artigo(s) vinculado(s)).`;
     document.getElementById('deleteLawModal').classList.add('open');
   }
   async function confirmDeleteLaw() {
     if (!pendingDeleteLawId) return;
-    const id = pendingDeleteLawId;
-    pendingDeleteLawId = null;
+    const id = pendingDeleteLawId; pendingDeleteLawId = null;
     db.laws = db.laws.filter(l => l.id !== id);
     db.articles = db.articles.filter(a => a.lawId !== id);
     if (currentLawId === id) currentLawId = db.laws[0]?.id || null;
-    focusedArticleId = null;
-    focusedSection = null;
+    focusedArticleId = null; focusedSection = null;
     try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {}
-    updateCounters();
-    closeModals();
-    showHome();
+    updateCounters(); closeModals(); showHome();
     await deleteLawFromCloud(id);
   }
   function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
@@ -1545,8 +1575,7 @@
     const id = 'law_' + Date.now();
     db.laws.push({ id, area, name, fav: false });
     document.getElementById('newLawArea').value = ''; document.getElementById('newLawName').value = '';
-    closeModals();
-    renderAreas(false);
+    closeModals(); renderAreas(false);
     await saveLawToCloud(id, true);
   }
 
@@ -1558,8 +1587,7 @@
     if (!number || !body) return;
     db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, html: body, read: false, note: '', links: [] });
     document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = '';
-    closeModals();
-    openLaw(lawId);
+    closeModals(); openLaw(lawId);
     await saveLawToCloud(lawId, true);
   }
 
@@ -1570,14 +1598,10 @@
     if (!raw) return alert('Cole o texto da lei primeiro.');
 
     const btn = document.getElementById('bulkImportBtn');
-    btn.disabled = true;
-    btn.textContent = 'Salvando na nuvem...';
+    btn.disabled = true; btn.textContent = 'Salvando na nuvem...';
 
     const lines = raw.split(/\r?\n/);
-    let currentSection = defaultSection;
-    let currentArtLines = [];
-    let added = 0;
-
+    let currentSection = defaultSection, currentArtLines = [], added = 0;
     const headingRegex = /^(TÍTULO|CAPÍTULO|SEÇÃO|SUBSEÇÃO|LIVRO|PARTE)\s+([IVXLCDM0-9A-Z-]+.*)?$/i;
     const artStartRegex = /^\s*Art\.\s*\d+/i;
 
@@ -1587,54 +1611,31 @@
       if (!text) return;
       const match = text.match(/^(Art\.\s*\d+[º°a-zA-Z-]*)/i);
       const number = match ? normalizeLegalText(match[1].trim()) : 'Art.';
-      db.articles.push({
-        id: 'art_' + Date.now() + '_' + added,
-        lawId, section: currentSection, number, html: text, read: false, note: '', links: []
-      });
-      added++;
-      currentArtLines = [];
+      db.articles.push({ id: 'art_' + Date.now() + '_' + added, lawId, section: currentSection, number, html: text, read: false, note: '', links: [] });
+      added++; currentArtLines = [];
     }
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
       if (!line) { if (currentArtLines.length) currentArtLines.push(''); continue; }
-
       if (headingRegex.test(line)) {
         flushArticle();
         let fullHeading = line;
         const nextLine = (lines[i + 1] || '').trim();
-        if (
-          nextLine && !artStartRegex.test(nextLine) && !headingRegex.test(nextLine) &&
-          nextLine.length <= 90 && !nextLine.endsWith('.') && !nextLine.endsWith(';') && !nextLine.endsWith(':')
-        ) {
-          fullHeading += ' - ' + nextLine;
-          i++;
+        if (nextLine && !artStartRegex.test(nextLine) && !headingRegex.test(nextLine) && nextLine.length <= 90 && !nextLine.endsWith('.') && !nextLine.endsWith(';') && !nextLine.endsWith(':')) {
+          fullHeading += ' - ' + nextLine; i++;
         }
-        currentSection = fullHeading.toUpperCase();
-        continue;
+        currentSection = fullHeading.toUpperCase(); continue;
       }
-
       if (artStartRegex.test(line)) { flushArticle(); currentArtLines.push(line); }
       else if (currentArtLines.length) currentArtLines.push(line);
     }
-
     flushArticle();
 
-    if (!added) {
-      btn.disabled = false;
-      btn.textContent = 'Importar Artigos';
-      return alert('Não foi possível identificar artigos no texto.');
-    }
-
+    if (!added) { btn.disabled = false; btn.textContent = 'Importar Artigos'; return alert('Não foi possível identificar artigos no texto.'); }
     const ok = await saveLawToCloud(lawId, true);
-    btn.disabled = false;
-    btn.textContent = 'Importar Artigos';
-
-    if (ok) {
-      closeModals();
-      openLaw(lawId);
-      alert(`${added} artigo(s) importado(s) em blocos seguros e salvos na nuvem!`);
-    }
+    btn.disabled = false; btn.textContent = 'Importar Artigos';
+    if (ok) { closeModals(); openLaw(lawId); alert(`${added} artigo(s) importado(s) em blocos seguros e salvos na nuvem!`); }
   }
 
   function savePocketNote() {
@@ -1644,9 +1645,7 @@
     if (!title || !content) return;
     db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content });
     document.getElementById('pkCategory').value = ''; document.getElementById('pkTitle').value = ''; document.getElementById('pkContent').value = '';
-    saveMetaToCloud();
-    closeModals();
-    showPocket();
+    saveMetaToCloud(); closeModals(); showPocket();
   }
 
   function exportBackup() {
@@ -1662,12 +1661,8 @@
       try {
         const d = JSON.parse(ev.target.result);
         if (d.laws && d.articles) {
-          db = d;
-          db.pocketNotes ||= [];
-          db.settings ||= { theme: 'light', fontSize: 16 };
-          applySettings();
-          await saveAllToCloud();
-          showHome();
+          db = d; db.pocketNotes ||= []; db.settings ||= { theme: 'light', fontSize: 16 };
+          applySettings(); await saveAllToCloud(); showHome();
           alert('Backup importado e dividido em blocos na nuvem!');
         }
       } catch { alert('Arquivo inválido.'); }

@@ -423,6 +423,55 @@
     .modal input, .modal select, .modal textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
+    /* Janela Central de Somente Leitura (1 clique) */
+    #readOnlyModal .modal {
+      max-width: 620px;
+      width: 100%;
+      padding: 24px 26px;
+      border-top: 5px solid var(--primary);
+      border-radius: 14px;
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.45);
+      gap: 14px;
+    }
+    .ro-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .ro-title { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .ro-quote {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-left: 4px solid var(--accent);
+      padding: 6px 12px;
+      font-style: italic;
+      background: var(--bg-subtle);
+      border-radius: 0 8px 8px 0;
+    }
+    .ro-text {
+      font-size: 0.98rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      text-align: justify;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      max-height: 48vh;
+      overflow-y: auto;
+    }
+    .ro-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
     /* Modal de alerta reforçado para exclusão permanente */
     #deleteLawModal .modal {
       max-width: 500px;
@@ -594,7 +643,7 @@
             <button class="mini-btn" onclick="clearFocus()">Mostrar lei completa</button>
           </div>
           <div class="hl-hint">
-            💡 <strong>Dica:</strong> selecione qualquer trecho para abrir o menu rápido. Passe o mouse sobre trechos sublinhados para prévia, 1 clique para ver ou 2 cliques para editar na Winbox.
+            💡 <strong>Dica:</strong> selecione qualquer trecho para abrir o menu rápido. 1 clique em trechos sublinhados abre a leitura central; 2 cliques abrem a Winbox de edição.
           </div>
           <div id="articlesList"></div>
         </main>
@@ -637,10 +686,28 @@
 <div class="winbox" id="infoWinbox">
   <div class="winbox-header">
     <span id="winboxTitle">⚖️ Detalhes</span>
-    <button class="collapse-btn" onclick="closeWinbox()" title="Fechar janela">✕</button>
+    <button class="collapse-btn" onclick="requestCloseWinbox()" title="Fechar janela">✕</button>
   </div>
   <div class="winbox-body" id="winboxBody"></div>
   <div class="winbox-footer" id="winboxFooter"></div>
+</div>
+
+<!-- Modal Central de Somente Leitura (1 clique) -->
+<div class="modal-backdrop" id="readOnlyModal" onclick="if(event.target===this) closeReadOnlyModal()">
+  <div class="modal">
+    <div class="ro-header">
+      <span class="ro-title" id="roTitle">📖 Leitura da anotação</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <button class="icon-btn" id="roEditBtn" title="Editar / Adicionar alteração">✏️ Editar</button>
+        <button class="collapse-btn" onclick="closeReadOnlyModal()" title="Fechar">✕</button>
+      </div>
+    </div>
+    <div id="roBody" style="display:flex; flex-direction:column; gap:12px;"></div>
+    <div class="ro-footer">
+      <span style="font-size:0.76rem; color:var(--text-muted);">Somente leitura • Clique fora para fechar</span>
+      <button class="icon-btn" onclick="closeReadOnlyModal()">Fechar</button>
+    </div>
+  </div>
 </div>
 
 <!-- Modais -->
@@ -655,7 +722,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="lawModal">
+<div class="modal-backdrop" id="lawModal" onclick="if(event.target===this) closeModals()">
   <div class="modal">
     <h3>Nova Lei</h3>
     <input type="text" id="newLawArea" placeholder="Área (ex: Direito Penal, Jurisprudência STF/STJ)">
@@ -667,7 +734,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="articleModal">
+<div class="modal-backdrop" id="articleModal" onclick="if(event.target===this) closeModals()">
   <div class="modal">
     <h3>Adicionar Artigo</h3>
     <select id="artLawSelect"></select>
@@ -682,7 +749,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="editArticleModal">
+<div class="modal-backdrop" id="editArticleModal" onclick="if(event.target===this) closeModals()">
   <div class="modal">
     <h3>✏️ Editar Artigo</h3>
     <input type="text" id="editArtSection" placeholder="Título / Capítulo / Seção">
@@ -696,7 +763,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="jurisModal">
+<div class="modal-backdrop" id="jurisModal" onclick="if(event.target===this) closeModals()">
   <div class="modal" style="max-width:560px;">
     <h3>🔗 Juris / Lei Relacionada</h3>
     <p style="font-size:0.82rem; color:var(--text-muted);" id="jurisArtLabel"></p>
@@ -716,7 +783,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="pocketModal">
+<div class="modal-backdrop" id="pocketModal" onclick="if(event.target===this) closeModals()">
   <div class="modal">
     <h3>Nova Nota Rápida (Caderno de Bolso)</h3>
     <input type="text" id="pkCategory" placeholder="Matéria / Tag (ex: GCM - Trânsito, CF/88)">
@@ -729,7 +796,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="bulkModal">
+<div class="modal-backdrop" id="bulkModal" onclick="if(event.target===this) closeModals()">
   <div class="modal" style="max-width:640px;">
     <h3>📄 Importar Lei Inteira (em lote)</h3>
     <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado abaixo. O app separa automaticamente por Título/Capítulo/Seção, corrige o alinhamento e grava em blocos menores (&lt; 1 MB) na nuvem.</p>
@@ -743,7 +810,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="deleteLawModal">
+<div class="modal-backdrop" id="deleteLawModal" onclick="if(event.target===this) closeModals()">
   <div class="modal">
     <h3>⚠️ ATENÇÃO: Excluir lei permanentemente?</h3>
     <p style="font-size:0.95rem;" id="deleteLawMessage"></p>
@@ -810,6 +877,7 @@
   let clickTimer = null;
 
   let activeWinbox = { artId: null, refId: null };
+  let winboxOriginalSnapshot = { note: '', mnemonic: '' };
   window._jurisFlatOptions = [];
 
   // ===== GRUPOS E ABAS RECOLHÍVEIS =====
@@ -1418,7 +1486,74 @@
   document.addEventListener('touchend', () => setTimeout(updateSelectionToolbar, 80));
   window.addEventListener('scroll', hideSelectionToolbar, { passive: true });
 
-  // ===== WINBOX UNIFICADA, AMPLIADA E ARRASTÁVEL =====
+  // ===== MODAL CENTRAL DE SOMENTE LEITURA (1 CLIQUE) + DIRTY CHECK =====
+  function isWinboxDirty() {
+    const wb = document.getElementById('infoWinbox');
+    if (!wb || !wb.classList.contains('open')) return false;
+    const noteEl = document.getElementById('winboxNoteInput');
+    const mnEl = document.getElementById('winboxMnemonicInput');
+    const curNote = noteEl ? noteEl.value : '';
+    const curMn = mnEl ? mnEl.value : '';
+    return curNote !== winboxOriginalSnapshot.note || (mnEl && curMn !== winboxOriginalSnapshot.mnemonic);
+  }
+
+  async function requestCloseWinbox() {
+    if (!isWinboxDirty()) {
+      closeWinbox();
+      return;
+    }
+    const wantSave = confirm('Você fez alterações não salvas.\n\nClique em OK para SALVAR antes de fechar, ou em Cancelar para descartar.');
+    if (wantSave) {
+      await saveWinboxChanges();
+    }
+    closeWinbox();
+  }
+
+  function closeReadOnlyModal() {
+    document.getElementById('readOnlyModal')?.classList.remove('open');
+  }
+
+  function openReadOnlyModal(artId, refId = null, fallbackQuote = '') {
+    const a = db.articles.find(x => x.id === artId);
+    if (!a) return;
+    const law = db.laws.find(l => l.id === a.lawId);
+
+    let title = `${law ? law.name + ' • ' : ''}${a.number}`;
+    let quote = fallbackQuote || '';
+    let note = a.note || '';
+    let mnemonic = a.mnemonic || '';
+    let links = Array.isArray(a.links) ? a.links : [];
+
+    if (refId) {
+      const ref = (a.refs || []).find(r => r.id === refId);
+      title = `📌 Trecho • ${a.number}`;
+      quote = ref?.quote || fallbackQuote || '';
+      note = ref?.note || '';
+      mnemonic = '';
+      links = Array.isArray(ref?.links) ? ref.links : [];
+    }
+
+    document.getElementById('roTitle').textContent = title;
+    document.getElementById('roBody').innerHTML = `
+      ${quote ? `<div class="ro-quote">"${quote}"</div>` : ''}
+      ${mnemonic ? `<div class="mnemonic-badge">🧠 ${mnemonic}</div>` : ''}
+      ${note.trim()
+        ? `<div class="ro-text">${note}</div>`
+        : `<p style="color:var(--text-muted); font-size:0.9rem;">Nenhuma anotação escrita ainda. Clique em <strong>✏️ Editar</strong> para adicionar.</p>`}
+      ${links.length
+        ? `<div><strong style="font-size:0.8rem; color:var(--text-muted);">Jurisprudências / Leis relacionadas:</strong><div class="juris-list" style="margin-top:6px;">${links.map(lk => renderLinkChip(lk, '')).join('')}</div></div>`
+        : ''}
+    `;
+
+    document.getElementById('roEditBtn').onclick = () => {
+      closeReadOnlyModal();
+      if (refId) openRefWinbox(artId, refId, quote);
+      else openArticleWinbox(artId, quote);
+    };
+
+    document.getElementById('readOnlyModal').classList.add('open');
+  }
+
   function handleArticleClick(e, artId) {
     const sel = window.getSelection();
     if (sel && !sel.isCollapsed) return;
@@ -1426,25 +1561,31 @@
     if (refEl && refEl.dataset.refId) {
       clearTimeout(clickTimer);
       clickTimer = setTimeout(() => {
-        openRefWinbox(artId, refEl.dataset.refId, refEl.textContent, true);
+        openReadOnlyModal(artId, refEl.dataset.refId, refEl.textContent);
       }, 220);
       return;
     }
     const markEl = e.target.closest('mark');
     if (markEl) {
       const a = db.articles.find(x => x.id === artId);
-      if (a && hasBizu(a)) openArticleWinbox(artId, markEl.textContent);
+      if (a && hasBizu(a)) {
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => {
+          openReadOnlyModal(artId, null, markEl.textContent);
+        }, 220);
+      }
     }
   }
 
   function handleArticleDblClick(e, artId) {
     const refEl = e.target.closest('.ref-span');
     clearTimeout(clickTimer);
-    if (refEl && refEl.dataset.refId) openRefWinbox(artId, refEl.dataset.refId, refEl.textContent, false);
+    closeReadOnlyModal();
+    if (refEl && refEl.dataset.refId) openRefWinbox(artId, refEl.dataset.refId, refEl.textContent);
     else openArticleWinbox(artId);
   }
 
-  function openRefWinbox(artId, refId, fallbackQuote = '', viewOnly = false) {
+  function openRefWinbox(artId, refId, fallbackQuote = '') {
     const a = db.articles.find(x => x.id === artId);
     if (!a) return;
     a.refs = Array.isArray(a.refs) ? a.refs : [];
@@ -1457,9 +1598,7 @@
     document.getElementById('winboxBody').innerHTML = `
       ${ref.quote ? `<div class="winbox-quote">"${ref.quote}"</div>` : ''}
       <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Anotação individual deste trecho:</label>
-      ${viewOnly && ref.note
-        ? `<div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:8px; padding:10px; white-space:pre-wrap;">${ref.note}</div>`
-        : `<textarea id="winboxNoteInput" placeholder="Escreva a anotação específica para este trecho...">${ref.note || ''}</textarea>`}
+      <textarea id="winboxNoteInput" placeholder="Escreva a anotação específica para este trecho...">${ref.note || ''}</textarea>
       <div>
         <strong style="font-size:0.8rem; color:var(--text-muted);">Jurisprudências / Leis relacionadas a este trecho:</strong>
         <div class="juris-list" style="margin-top:6px;">
@@ -1468,9 +1607,11 @@
         <button class="mini-btn" style="margin-top:8px;" onclick="openJurisModal('${artId}', '${refId}', '${(ref.quote || '').replace(/'/g, "\\'")}')">+ Vincular jurisprudência / lei aqui</button>
       </div>
     `;
-    document.getElementById('winboxFooter').innerHTML = viewOnly && ref.note
-      ? `<button class="mini-btn" onclick="openRefWinbox('${artId}', '${refId}', '', false)">✏️ Editar anotação</button><button class="mini-btn" onclick="deleteRefFromArticle('${artId}', '${refId}')" style="color:#ef4444;">Remover trecho</button>`
-      : `<button class="mini-btn" onclick="deleteRefFromArticle('${artId}', '${refId}')" style="color:#ef4444;">Remover trecho</button><button class="btn-primary" onclick="saveWinboxChanges()">💾 Salvar alteração</button>`;
+    document.getElementById('winboxFooter').innerHTML = `
+      <button class="mini-btn" onclick="deleteRefFromArticle('${artId}', '${refId}')" style="color:#ef4444;">Remover trecho</button>
+      <button class="btn-primary" onclick="saveWinboxChanges()">💾 Salvar alteração</button>
+    `;
+    winboxOriginalSnapshot = { note: ref.note || '', mnemonic: '' };
     document.getElementById('infoWinbox').classList.add('open');
     applySmartTypingAll();
   }
@@ -1501,6 +1642,7 @@
       <span style="font-size:0.78rem; color:var(--text-muted);">Arraste pelo topo • Sem fechar a lei</span>
       <button class="btn-primary" onclick="saveWinboxChanges()">💾 Salvar alteração</button>
     `;
+    winboxOriginalSnapshot = { note: a.note || '', mnemonic: a.mnemonic || '' };
     document.getElementById('infoWinbox').classList.add('open');
     applySmartTypingAll();
   }
@@ -1515,7 +1657,6 @@
       const ref = a.refs.find(r => r.id === refId);
       if (ref) {
         ref.note = val;
-        // Atualiza a prévia ao passar o mouse (title) no span correspondente
         const tmp = document.createElement('div');
         tmp.innerHTML = a.html;
         const span = tmp.querySelector(`[data-ref-id="${refId}"]`);
@@ -1524,10 +1665,13 @@
           a.html = tmp.innerHTML;
         }
       }
+      winboxOriginalSnapshot = { note: val, mnemonic: '' };
     } else {
       a.note = val;
       const mn = document.getElementById('winboxMnemonicInput');
-      if (mn) a.mnemonic = normalizeLegalText(mn.value.trim());
+      const mnVal = mn ? normalizeLegalText(mn.value.trim()) : (a.mnemonic || '');
+      if (mn) a.mnemonic = mnVal;
+      winboxOriginalSnapshot = { note: val, mnemonic: mnVal };
     }
     const ok = await saveLawToCloud(a.lawId, true);
     renderCurrentLaw();
@@ -1551,6 +1695,15 @@
   }
 
   function closeWinbox() { document.getElementById('infoWinbox').classList.remove('open'); }
+
+  // Clique fora da Winbox com verificação de alterações não salvas
+  document.addEventListener('mousedown', e => {
+    const wb = document.getElementById('infoWinbox');
+    if (!wb || !wb.classList.contains('open')) return;
+    if (wb.contains(e.target) || e.target.closest('.modal-backdrop.open') || e.target.closest('.selection-toolbar')) return;
+    if (e.target.closest('[onclick*="openArticleWinbox"], [onclick*="openRefWinbox"], .ref-span, mark')) return;
+    requestCloseWinbox();
+  });
 
   // Arrastar a Winbox pelo cabeçalho
   (function makeWinboxDraggable() {
@@ -1824,7 +1977,7 @@
     const parent = sel.anchorNode.nodeType === 1 ? sel.anchorNode.closest('.article-text') : sel.anchorNode.parentElement?.closest('.article-text');
     if (!parent) return;
     const created = createRefSpanFromSelection(parent.dataset.id);
-    if (created) openRefWinbox(parent.dataset.id, created.refId, created.quote, false);
+    if (created) openRefWinbox(parent.dataset.id, created.refId, created.quote);
   }
 
   async function saveJurisLink() {
@@ -1861,7 +2014,7 @@
     jurisArticleId = null; jurisRefId = null; jurisSelectedText = '';
     closeModals(); renderCurrentLaw();
     await saveLawToCloud(a.lawId, true);
-    if (rId) openRefWinbox(a.id, rId, rQuote, false);
+    if (rId) openRefWinbox(a.id, rId, rQuote);
     else if (document.getElementById('infoWinbox').classList.contains('open')) openArticleWinbox(a.id);
   }
 
@@ -1880,7 +2033,7 @@
     if (!ref || !Array.isArray(ref.links)) return;
     ref.links.splice(linkIdx, 1);
     await saveLawToCloud(a.lawId, true);
-    openRefWinbox(artId, refId, ref.quote, false);
+    openRefWinbox(artId, refId, ref.quote);
   }
 
   function toggleRead(id) {
@@ -1977,7 +2130,13 @@
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       if (document.getElementById('appRoot').style.display !== 'none') openGlobalSearch();
-    } else if (e.key === 'Escape') { closeModals(); closeWinbox(); hideSelectionToolbar(); }
+    } else if (e.key === 'Escape') {
+      closeModals();
+      hideSelectionToolbar();
+      if (document.getElementById('infoWinbox')?.classList.contains('open')) {
+        requestCloseWinbox();
+      }
+    }
   });
 
   function switchReaderTab(tab, btn) {

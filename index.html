@@ -210,7 +210,7 @@
     .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .jump-nav { display: inline-flex; align-items: center; gap: 4px; }
     .jump-count { font-size: 0.78rem; color: var(--text-muted); min-width: 34px; text-align: center; }
-    .input-art { width: 155px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.84rem; }
+    .input-art { width: 175px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.84rem; }
     .input-search { flex: 1; min-width: 160px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
     select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; background: #fff; }
 
@@ -238,16 +238,15 @@
     .article-text mark.hl-green { background: var(--hl-green); padding: 0 2px; border-radius: 3px; }
     .article-text mark.hl-blue { background: var(--hl-blue); padding: 0 2px; border-radius: 3px; }
 
-    /* Trecho clicável com anotação / jurisprudência (abre Winbox) */
+    /* Trecho individual clicável */
     .article-text .ref-span {
       border-bottom: 2px dotted #3b82f6;
       cursor: pointer;
       border-radius: 2px;
-      padding: 0 1px;
+      padding: 0 2px;
+      background: rgba(59, 130, 246, 0.08);
     }
-    .article-text .ref-span:hover {
-      background: rgba(59, 130, 246, 0.16);
-    }
+    .article-text .ref-span:hover { background: rgba(59, 130, 246, 0.22); }
 
     .juris-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .juris-chip {
@@ -255,8 +254,10 @@
       background: var(--bg-subtle); border: 1px solid var(--border);
       border-radius: 999px; padding: 3px 10px; font-size: 0.75rem;
     }
-    .juris-chip a { color: #3b82f6; text-decoration: none; font-weight: 600; }
-    .juris-chip a:hover { text-decoration: underline; }
+    .juris-chip a, .juris-chip button.link-like {
+      color: #3b82f6; text-decoration: none; font-weight: 600; background: none; border: none; cursor: pointer; font-size: 0.75rem;
+    }
+    .juris-chip a:hover, .juris-chip button.link-like:hover { text-decoration: underline; }
     .juris-del { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.75rem; }
     .juris-del:hover { color: #ef4444; }
 
@@ -268,18 +269,18 @@
     .note-box.open { display: block; }
     .note-box textarea { width: 100%; min-height: 70px; border: 1px solid var(--border); border-radius: 6px; padding: 8px; font-size: 0.85rem; background: #fff; }
 
-    /* Winbox flutuante (não fecha a lei nem perde a seleção) */
+    /* Winbox flutuante editável */
     .winbox {
       position: fixed;
       right: 20px;
       bottom: 20px;
-      width: min(390px, calc(100vw - 28px));
-      max-height: 70vh;
+      width: min(410px, calc(100vw - 28px));
+      max-height: 75vh;
       background: #fff;
       border: 1px solid var(--border);
       border-top: 4px solid var(--primary);
       border-radius: 12px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
       display: none;
       flex-direction: column;
       z-index: 500;
@@ -291,9 +292,10 @@
       padding: 10px 14px; background: var(--bg-subtle); border-bottom: 1px solid var(--border);
       font-size: 0.86rem; font-weight: 700;
     }
-    .winbox-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.86rem; }
+    .winbox-body { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem; }
     .winbox-quote { font-size: 0.8rem; color: var(--text-muted); border-left: 3px solid var(--accent); padding-left: 8px; font-style: italic; }
-    .winbox-note { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 8px; padding: 10px; white-space: pre-wrap; }
+    .winbox-body textarea { width: 100%; min-height: 90px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; background: var(--bg); color: var(--text); }
+    .winbox-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--border); background: var(--bg-subtle); }
 
     /* Caderno de Bolso agrupado por Lei */
     .pocket-container { max-width: 820px; width: 100%; margin: 0 auto; padding: 24px 20px 80px; }
@@ -397,7 +399,7 @@
           <div class="hero-steps">
             <div class="hero-step"><span class="step-num">1</span> Escolha a disciplina e abra a lei que vai estudar.</div>
             <div class="hero-step"><span class="step-num">2</span> Filtre vários artigos como na impressora: <strong>150 - 160; 165; 167; 184</strong>.</div>
-            <div class="hero-step"><span class="step-num">3</span> Selecione um trecho para grifar, anotar ou vincular jurisprudência e clique nele para abrir em Winbox.</div>
+            <div class="hero-step"><span class="step-num">3</span> Selecione um trecho para anotar ou vincular jurisprudência individualmente em Winbox.</div>
           </div>
           <div class="hero-actions">
             <button class="hero-btn" onclick="openLaw('cf88')">Abrir Constituição Federal</button>
@@ -445,7 +447,7 @@
           </div>
           <div class="filter-bar">
             <div class="jump-nav">
-              <input type="text" class="input-art" id="jumpArt" placeholder="Ex: 150-160; 165; 184" title="Use intervalo e ponto e vírgula, igual seleção de páginas de impressora" oninput="resetJumpAndRender()" onkeydown="if(event.key==='Enter') stepJump(1)">
+              <input type="text" class="input-art" id="jumpArt" placeholder="Ex: 150-160; 165; 184" title="Seleção estilo impressora: 150 - 160; 165; 167; 184" oninput="resetJumpAndRender()" onkeydown="if(event.key==='Enter') stepJump(1)">
               <button class="icon-btn" id="jumpPrevBtn" title="Anterior" onclick="stepJump(-1)" style="display:none; padding:6px 8px;">‹</button>
               <span class="jump-count" id="jumpCount" style="display:none;">0/0</span>
               <button class="icon-btn" id="jumpNextBtn" title="Próximo" onclick="stepJump(1)" style="display:none; padding:6px 8px;">›</button>
@@ -470,8 +472,8 @@
             <button class="hl-pill" style="background:var(--hl-red)" onclick="highlightText('hl-red')">Exceção / Pegadinha</button>
             <button class="hl-pill" style="background:var(--hl-green)" onclick="highlightText('hl-green')">Conceito</button>
             <button class="hl-pill" style="background:var(--hl-blue)" onclick="highlightText('hl-blue')">Dúvida</button>
-            <button class="mini-btn" onclick="openJurisFromSelection()" title="Selecione um trecho e vincule uma jurisprudência">⚖️ Juris no trecho</button>
-            <button class="mini-btn" onclick="openNoteFromSelection()" title="Selecione um trecho e vincule uma anotação">📝 Nota no trecho</button>
+            <button class="mini-btn" onclick="openNoteFromSelection()" title="Selecione um trecho e crie uma anotação individual">📝 Nota no trecho</button>
+            <button class="mini-btn" onclick="openJurisFromSelection()" title="Selecione um trecho e vincule uma jurisprudência individual">⚖️ Juris no trecho</button>
             <button class="mini-btn" onclick="clearHighlightSelection()" title="Selecione um trecho grifado e clique aqui">🧽 Limpar grifo</button>
           </div>
           <div id="articlesList"></div>
@@ -487,7 +489,7 @@
         <div class="section-heading">
           <div>
             <h2>📱 Caderno de Bolso (por Lei)</h2>
-            <p style="font-size:0.86rem; color:var(--text-muted);">Todos os seus grifos, anotações e links de jurisprudência organizados por lei.</p>
+            <p style="font-size:0.86rem; color:var(--text-muted);">Todos os seus grifos, anotações individuais e links de jurisprudência organizados por lei.</p>
           </div>
           <button class="btn-primary" onclick="openAddPocketModal()">+ Nota Rápida</button>
         </div>
@@ -500,13 +502,14 @@
   </div>
 </div>
 
-<!-- Winbox Flutuante (não fecha a lei nem perde a seleção) -->
+<!-- Winbox Flutuante Individual com Salvar Alteração -->
 <div class="winbox" id="infoWinbox">
   <div class="winbox-header">
-    <span id="winboxTitle">⚖️ Detalhes do artigo</span>
+    <span id="winboxTitle">⚖️ Detalhes</span>
     <button class="collapse-btn" onclick="closeWinbox()" title="Fechar janela">✕</button>
   </div>
   <div class="winbox-body" id="winboxBody"></div>
+  <div class="winbox-footer" id="winboxFooter"></div>
 </div>
 
 <!-- Modais -->
@@ -524,7 +527,7 @@
 <div class="modal-backdrop" id="lawModal">
   <div class="modal">
     <h3>Nova Lei</h3>
-    <input type="text" id="newLawArea" placeholder="Área (ex: Direito Penal)">
+    <input type="text" id="newLawArea" placeholder="Área (ex: Direito Penal, Jurisprudência STF/STJ)">
     <input type="text" id="newLawName" placeholder="Nome da Lei">
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
@@ -552,7 +555,7 @@
     <h3>✏️ Editar Artigo</h3>
     <input type="text" id="editArtSection" placeholder="Título / Capítulo / Seção">
     <input type="text" id="editArtNumber" placeholder="Número (ex: Art. 155)">
-    <textarea id="editArtHtml" rows="8" placeholder="Texto do artigo (você pode manter tags <mark> e <span> para preservar grifos)"></textarea>
+    <textarea id="editArtHtml" rows="8" placeholder="Texto do artigo (mantenha tags <mark> e <span> para preservar destaques)"></textarea>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
       <button class="btn-primary" onclick="saveEditedArticle()">Salvar alterações</button>
@@ -561,19 +564,19 @@
 </div>
 
 <div class="modal-backdrop" id="jurisModal">
-  <div class="modal" style="max-width:500px;">
-    <h3>⚖️ Adicionar Jurisprudência</h3>
+  <div class="modal" style="max-width:520px;">
+    <h3>⚖️ Vincular Jurisprudência</h3>
     <p style="font-size:0.82rem; color:var(--text-muted);" id="jurisArtLabel"></p>
-    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Reutilizar jurisprudência já salva no Vade Mecum (opcional):</label>
+    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">1. Escolher das suas Leis/Jurisprudências salvas no Vade Mecum:</label>
     <select id="existingJurisSelect" onchange="fillExistingJuris()">
-      <option value="">-- Selecione para reutilizar --</option>
+      <option value="">-- Selecione para vincular --</option>
     </select>
-    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-top:4px;">Ou cadastre uma nova:</label>
+    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-top:4px;">2. Ou adicione um link externo:</label>
     <input type="text" id="jurisTitle" placeholder="Título (ex: Súmula 511 STJ, Informativo 1050)">
-    <input type="url" id="jurisUrl" placeholder="https://...">
+    <input type="text" id="jurisUrl" placeholder="https://... (ou deixe o link interno preenchido acima)">
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-primary" onclick="saveJurisLink()">Adicionar Link</button>
+      <button class="btn-primary" onclick="saveJurisLink()">Salvar vínculo</button>
     </div>
   </div>
 </div>
@@ -647,7 +650,7 @@
     articles: [{
       id: 'cf_5', lawId: 'cf88', section: 'TÍTULO II - DIREITOS E GARANTIAS FUNDAMENTAIS', number: 'Art. 5º, XI',
       html: 'XI - a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, <mark class="hl-red">salvo em caso de flagrante delito ou desastre, ou para prestar socorro</mark>, ou, <mark class="hl-yellow">durante o dia, por determinação judicial</mark>;',
-      read: false, note: 'Flagrante, desastre ou socorro = QUALQUER HORA. Ordem judicial = APENAS DE DIA.', links: []
+      read: false, note: 'Flagrante, desastre ou socorro = QUALQUER HORA. Ordem judicial = APENAS DE DIA.', links: [], refs: []
     }],
     pocketNotes: [],
     settings: { theme: 'light', fontSize: 16 }
@@ -661,12 +664,15 @@
   let pendingDeleteLawId = null;
   let editingArticleId = null;
   let jurisArticleId = null;
+  let jurisRefId = null;
   let jurisSelectedText = '';
   let focusedArticleId = null;
   let focusedSection = null;
   let jumpMatches = [];
   let jumpIndex = 0;
   let saveTimer = null;
+
+  let activeWinbox = { artId: null, refId: null };
 
   function toggleSidebar() {
     const collapsed = document.getElementById('appRoot').classList.toggle('sidebar-collapsed');
@@ -726,9 +732,10 @@
     return result.join('\n');
   }
 
-  // ===== SELEÇÃO DE ARTIGOS ESTILO IMPRESSORA (ex: 150 - 160; 165; 167; 184) =====
+  // ===== SELEÇÃO DE ARTIGOS ESTILO IMPRESSORA (CORRIGIDA) =====
   function parseArticleNumber(artStr) {
-    const m = String(artStr || '').match(/\d+/);
+    const clean = String(artStr || '').replace(/^(art\.?\s*)/i, '').trim();
+    const m = clean.match(/\d+/);
     return m ? parseInt(m[0], 10) : null;
   }
 
@@ -736,17 +743,16 @@
     const q = normalizeLegalText(query).trim();
     if (!q) return true;
 
-    // Se contiver ';', ',' ou intervalo '150 - 160', trata como seleção de impressora
-    if (/[;,]|\d+\s*-\s*\d+/.test(q)) {
+    const hasListOrRange = /[;,]|\d+\s*[-–]\s*\d+/.test(q);
+    if (hasListOrRange) {
       const artNum = parseArticleNumber(artNumberStr);
       if (artNum === null) return false;
       const parts = q.split(/[;,]+/).map(p => p.trim()).filter(Boolean);
       for (const part of parts) {
-        const rangeMatch = part.match(/^(\d+)\s*-\s*(\d+)$/);
+        const rangeMatch = part.match(/^(\d+)\s*[-–]\s*(\d+)$/);
         if (rangeMatch) {
-          const a = parseInt(rangeMatch[1], 10);
-          const b = parseInt(rangeMatch[2], 10);
-          const min = Math.min(a, b), max = Math.max(a, b);
+          const min = Math.min(parseInt(rangeMatch[1], 10), parseInt(rangeMatch[2], 10));
+          const max = Math.max(parseInt(rangeMatch[1], 10), parseInt(rangeMatch[2], 10));
           if (artNum >= min && artNum <= max) return true;
         } else if (/^\d+$/.test(part)) {
           if (artNum === parseInt(part, 10)) return true;
@@ -757,7 +763,11 @@
       return false;
     }
 
-    // Busca simples
+    if (/^\d+$/.test(q)) {
+      const artNum = parseArticleNumber(artNumberStr);
+      return artNum === parseInt(q, 10);
+    }
+
     return normalizeLegalText(artNumberStr).toLowerCase().includes(q.toLowerCase());
   }
 
@@ -819,9 +829,7 @@
       }
       if (!db.laws.some(l => l.id === currentLawId)) currentLawId = db.laws[0]?.id || null;
       try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {}
-      applySettings();
-      updateCounters();
-      refreshActiveView();
+      applySettings(); updateCounters(); refreshActiveView();
       setSyncStatus('online', 'Nuvem segura');
     } catch (err) {
       console.error('Erro ao carregar Firestore:', err);
@@ -926,7 +934,10 @@
   function doLogout() { auth.signOut(); }
 
   function hasBizu(a) {
-    return (a.note && a.note.trim()) || (a.html && a.html.includes('<mark')) || (Array.isArray(a.links) && a.links.length > 0);
+    return (a.note && a.note.trim()) ||
+      (a.html && a.html.includes('<mark')) ||
+      (Array.isArray(a.links) && a.links.length > 0) ||
+      (Array.isArray(a.refs) && a.refs.length > 0);
   }
 
   function updateCounters() {
@@ -1035,13 +1046,24 @@
     await saveLawToCloud(currentLawId, true);
   }
 
-  function resetJumpAndRender() { jumpIndex = 0; renderCurrentLaw(); }
+  function resetJumpAndRender() {
+    jumpIndex = 0;
+    const jump = document.getElementById('jumpArt').value.trim();
+    // Ao digitar no campo Art., busca na lei inteira automaticamente
+    if (jump) {
+      focusedArticleId = null;
+      focusedSection = null;
+    }
+    renderCurrentLaw();
+  }
+
   function stepJump(dir) {
     if (!jumpMatches.length) return;
     jumpIndex = (jumpIndex + dir + jumpMatches.length) % jumpMatches.length;
     updateJumpUI();
     document.getElementById('art-dom-' + jumpMatches[jumpIndex].id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+
   function updateJumpUI() {
     const show = jumpMatches.length > 1;
     document.getElementById('jumpPrevBtn').style.display = show ? 'inline-block' : 'none';
@@ -1091,8 +1113,7 @@
       filtered = allInLaw.filter(a => a.id === focusedArticleId);
       focusBanner.classList.add('show');
       document.getElementById('focusBannerText').textContent = filtered[0] ? `Exibindo apenas: ${filtered[0].number}` : 'Artigo não encontrado.';
-      jumpMatches = [];
-      updateJumpUI();
+      jumpMatches = []; updateJumpUI();
     } else if (focusedSection) {
       filtered = applyFilters(allInLaw.filter(a => a.section === focusedSection), jump, search, rf);
       focusBanner.classList.add('show');
@@ -1116,11 +1137,7 @@
       const links = Array.isArray(a.links) ? a.links : [];
       const linksHtml = links.length ? `
         <div class="juris-list">
-          ${links.map((lk, li) => `
-            <span class="juris-chip">
-              <a href="${lk.url}" target="_blank" rel="noopener noreferrer">⚖️ ${lk.title}</a>
-              <button class="juris-del" title="Remover link" onclick="removeJurisLink('${a.id}', ${li})">✕</button>
-            </span>`).join('')}
+          ${links.map((lk, li) => renderLinkChip(lk, `removeJurisLink('${a.id}', ${li})`)).join('')}
         </div>` : '';
 
       return `${hdr}
@@ -1129,17 +1146,26 @@
           ${linksHtml}
           <div class="article-meta-bar">
             <button class="mini-btn ${a.read ? 'done' : ''}" onclick="toggleRead('${a.id}')">${a.read ? '✓ Lido' : 'Marcar como lido'}</button>
-            <button class="mini-btn" onclick="openArticleWinbox('${a.id}')" title="Abrir anotação e jurisprudência em janela flutuante">🪟 Winbox ${hasBizu(a) ? '•' : ''}</button>
+            <button class="mini-btn" onclick="openArticleWinbox('${a.id}')" title="Abrir anotação do artigo em Winbox">🪟 Winbox ${hasBizu(a) ? '•' : ''}</button>
             <button class="mini-btn" onclick="this.parentElement.nextElementSibling.classList.toggle('open')">📝 Anotação ${a.note?.trim() ? '•' : ''}</button>
             <button class="mini-btn" onclick="openEditArticle('${a.id}')" title="Editar texto do artigo">✏️ Editar</button>
             <button class="mini-btn" onclick="openJurisModal('${a.id}')" title="Adicionar link de jurisprudência">⚖️ Jurisprudência</button>
             <button class="mini-btn" onclick="deleteArticle('${a.id}')" title="Excluir artigo">🗑️</button>
           </div>
           <div class="note-box">
-            <textarea placeholder="Bizu ou pegadinha..." oninput="saveNote('${a.id}', this.value)">${a.note || ''}</textarea>
+            <textarea placeholder="Bizu ou pegadinha do artigo..." oninput="saveNote('${a.id}', this.value)">${a.note || ''}</textarea>
           </div>
         </div>`;
     }).join('') : `<p style="color:var(--text-muted); padding:20px 0;">Nenhum artigo encontrado.</p>`;
+  }
+
+  function renderLinkChip(lk, delOnClick) {
+    const isInternal = lk.internalLawId && lk.internalArtId;
+    const inner = isInternal
+      ? `<button class="link-like" onclick="openArticleOnly('${lk.internalLawId}', '${lk.internalArtId}')">⚖️ ${lk.title}</button>`
+      : `<a href="${lk.url}" target="_blank" rel="noopener noreferrer">⚖️ ${lk.title}</a>`;
+    const delBtn = delOnClick ? `<button class="juris-del" title="Remover link" onclick="${delOnClick}">✕</button>` : '';
+    return `<span class="juris-chip">${inner}${delBtn}</span>`;
   }
 
   function applyFilters(list, jump, search, rf) {
@@ -1147,56 +1173,125 @@
       if (jump && !matchesPrinterSelection(a.number, jump)) return false;
       if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note || ''}`).toLowerCase().includes(search)) return false;
       if (rf === 'highlighted' && !a.html.includes('<mark')) return false;
-      if (rf === 'juris' && !(Array.isArray(a.links) && a.links.length > 0)) return false;
+      if (rf === 'juris' && !(Array.isArray(a.links) && a.links.length > 0) && !(Array.isArray(a.refs) && a.refs.some(r => r.links?.length))) return false;
       if (rf === 'read' && !a.read) return false;
       if (rf === 'unread' && a.read) return false;
-      if (rf === 'noted' && !(a.note && a.note.trim())) return false;
+      if (rf === 'noted' && !(a.note && a.note.trim()) && !(Array.isArray(a.refs) && a.refs.some(r => r.note?.trim()))) return false;
       return true;
     });
   }
 
-  // ===== WINBOX FLUTUANTE (não fecha a lei nem perde seleção) =====
+  // ===== WINBOX INDIVIDUAL POR TRECHO (COM SALVAR ALTERAÇÃO) =====
   function handleArticleClick(e, artId) {
-    // Se o usuário estiver selecionando texto, não abre o winbox
     const sel = window.getSelection();
     if (sel && !sel.isCollapsed) return;
 
     const refEl = e.target.closest('.ref-span');
-    if (refEl) {
-      openArticleWinbox(artId, refEl.textContent);
+    if (refEl && refEl.dataset.refId) {
+      openRefWinbox(artId, refEl.dataset.refId, refEl.textContent);
       return;
     }
     const markEl = e.target.closest('mark');
     if (markEl) {
       const a = db.articles.find(x => x.id === artId);
-      if (a && ((a.note && a.note.trim()) || (a.links && a.links.length))) {
-        openArticleWinbox(artId, markEl.textContent);
-      }
+      if (a && hasBizu(a)) openArticleWinbox(artId, markEl.textContent);
     }
+  }
+
+  function openRefWinbox(artId, refId, fallbackQuote = '') {
+    const a = db.articles.find(x => x.id === artId);
+    if (!a) return;
+    a.refs = Array.isArray(a.refs) ? a.refs : [];
+    let ref = a.refs.find(r => r.id === refId);
+    if (!ref) {
+      ref = { id: refId, quote: fallbackQuote, note: '', links: [] };
+      a.refs.push(ref);
+    }
+    activeWinbox = { artId, refId };
+    document.getElementById('winboxTitle').textContent = `📌 Trecho • ${a.number}`;
+
+    const links = Array.isArray(ref.links) ? ref.links : [];
+    document.getElementById('winboxBody').innerHTML = `
+      ${ref.quote ? `<div class="winbox-quote">"${ref.quote}"</div>` : ''}
+      <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Anotação individual deste trecho:</label>
+      <textarea id="winboxNoteInput" placeholder="Escreva a anotação específica para este trecho...">${ref.note || ''}</textarea>
+      <div>
+        <strong style="font-size:0.78rem; color:var(--text-muted);">Jurisprudências deste trecho:</strong>
+        <div class="juris-list" style="margin-top:6px;">
+          ${links.length ? links.map((lk, li) => renderLinkChip(lk, `removeRefJuris('${artId}', '${refId}', ${li})`)).join('') : `<span style="font-size:0.78rem; color:var(--text-muted);">Nenhuma vinculada.</span>`}
+        </div>
+        <button class="mini-btn" style="margin-top:8px;" onclick="openJurisModal('${artId}', '${refId}', '${(ref.quote || '').replace(/'/g, "\\'")}')">+ Vincular jurisprudência aqui</button>
+      </div>
+    `;
+    document.getElementById('winboxFooter').innerHTML = `
+      <button class="mini-btn" onclick="deleteRefFromArticle('${artId}', '${refId}')" style="color:#ef4444;">Remover trecho</button>
+      <button class="btn-primary" onclick="saveWinboxChanges()">💾 Salvar alteração</button>
+    `;
+    document.getElementById('infoWinbox').classList.add('open');
   }
 
   function openArticleWinbox(artId, selectedQuote = '') {
     const a = db.articles.find(x => x.id === artId);
     if (!a) return;
+    activeWinbox = { artId, refId: null };
     const law = db.laws.find(l => l.id === a.lawId);
     document.getElementById('winboxTitle').textContent = `${law ? law.name + ' • ' : ''}${a.number}`;
 
     const links = Array.isArray(a.links) ? a.links : [];
-    const quoteHtml = selectedQuote ? `<div class="winbox-quote">"${selectedQuote}"</div>` : '';
-    const noteHtml = (a.note && a.note.trim())
-      ? `<div class="winbox-note"><strong>📝 Anotação / Bizu:</strong>\n${a.note}</div>`
-      : `<p style="color:var(--text-muted); font-size:0.8rem;">Nenhuma anotação cadastrada neste artigo.</p>`;
-    const linksHtml = links.length
-      ? `<div><strong>⚖️ Jurisprudências:</strong><div class="juris-list" style="margin-top:6px;">${links.map(lk => `<span class="juris-chip"><a href="${lk.url}" target="_blank" rel="noopener noreferrer">${lk.title}</a></span>`).join('')}</div></div>`
-      : '';
-
-    document.getElementById('winboxBody').innerHTML = quoteHtml + noteHtml + linksHtml;
+    document.getElementById('winboxBody').innerHTML = `
+      ${selectedQuote ? `<div class="winbox-quote">"${selectedQuote}"</div>` : ''}
+      <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Anotação geral do artigo:</label>
+      <textarea id="winboxNoteInput" placeholder="Bizu ou pegadinha do artigo...">${a.note || ''}</textarea>
+      <div>
+        <strong style="font-size:0.78rem; color:var(--text-muted);">Jurisprudências do artigo:</strong>
+        <div class="juris-list" style="margin-top:6px;">
+          ${links.length ? links.map((lk, li) => renderLinkChip(lk, `removeJurisLink('${a.id}', ${li})`)).join('') : `<span style="font-size:0.78rem; color:var(--text-muted);">Nenhuma vinculada.</span>`}
+        </div>
+      </div>
+    `;
+    document.getElementById('winboxFooter').innerHTML = `
+      <span style="font-size:0.75rem; color:var(--text-muted);">Sem fechar a lei</span>
+      <button class="btn-primary" onclick="saveWinboxChanges()">💾 Salvar alteração</button>
+    `;
     document.getElementById('infoWinbox').classList.add('open');
   }
 
-  function closeWinbox() {
-    document.getElementById('infoWinbox').classList.remove('open');
+  async function saveWinboxChanges() {
+    const { artId, refId } = activeWinbox;
+    const a = db.articles.find(x => x.id === artId);
+    if (!a) return;
+    const val = document.getElementById('winboxNoteInput')?.value ?? '';
+    if (refId) {
+      a.refs = Array.isArray(a.refs) ? a.refs : [];
+      const ref = a.refs.find(r => r.id === refId);
+      if (ref) ref.note = val;
+    } else {
+      a.note = val;
+    }
+    const ok = await saveLawToCloud(a.lawId, true);
+    renderCurrentLaw();
+    if (ok) {
+      const btn = document.querySelector('#winboxFooter .btn-primary');
+      if (btn) { btn.textContent = '✓ Salvo!'; setTimeout(() => { btn.textContent = '💾 Salvar alteração'; }, 1200); }
+    }
   }
+
+  async function deleteRefFromArticle(artId, refId) {
+    const a = db.articles.find(x => x.id === artId);
+    if (!a) return;
+    if (!confirm('Remover a anotação e os links deste trecho selecionado?')) return;
+    a.refs = (a.refs || []).filter(r => r.id !== refId);
+    const tmp = document.createElement('div');
+    tmp.innerHTML = a.html;
+    const span = tmp.querySelector(`[data-ref-id="${refId}"]`);
+    if (span) span.replaceWith(document.createTextNode(span.textContent));
+    a.html = tmp.innerHTML;
+    closeWinbox();
+    renderCurrentLaw();
+    await saveLawToCloud(a.lawId, true);
+  }
+
+  function closeWinbox() { document.getElementById('infoWinbox').classList.remove('open'); }
 
   // ===== CADERNO DE BOLSO AGRUPADO POR LEI =====
   function extractMarks(html) {
@@ -1212,7 +1307,8 @@
     const byLaw = new Map();
     db.articles.filter(hasBizu).forEach(a => {
       const plain = a.html.replace(/<[^>]+>/g, '');
-      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''} ${(a.links || []).map(l => l.title).join(' ')}`).toLowerCase();
+      const refsText = (a.refs || []).map(r => `${r.quote} ${r.note} ${(r.links || []).map(l => l.title).join(' ')}`).join(' ');
+      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''} ${refsText} ${(a.links || []).map(l => l.title).join(' ')}`).toLowerCase();
       const law = db.laws.find(l => l.id === a.lawId);
       const lawName = law ? law.name : 'Sem lei';
       if (q && !hay.includes(q) && !normalizeLegalText(lawName).toLowerCase().includes(q)) return;
@@ -1237,10 +1333,7 @@
               <div class="pocket-tag">${p.category}</div>
               <div class="pocket-title">${p.title}</div>
               <div class="pocket-note">${p.content}</div>
-              <div class="pocket-footer">
-                <span>Nota rápida</span>
-                <button class="mini-btn" onclick="deletePocket('${p.id}')">Excluir</button>
-              </div>
+              <div class="pocket-footer"><span>Nota rápida</span><button class="mini-btn" onclick="deletePocket('${p.id}')">Excluir</button></div>
             </div>`).join('')}
         </div>`;
       container.appendChild(freeGroup);
@@ -1259,13 +1352,15 @@
           ${group.items.map(a => {
             const marks = extractMarks(a.html);
             const links = Array.isArray(a.links) ? a.links : [];
+            const refs = Array.isArray(a.refs) ? a.refs : [];
             return `
               <div class="pocket-card">
                 <div class="pocket-tag">${a.section || ''}</div>
                 <div class="pocket-title">${a.number}</div>
                 ${a.note && a.note.trim() ? `<div class="pocket-note">${a.note}</div>` : ''}
+                ${refs.map(r => `<div class="pocket-note"><strong>Trecho:</strong> "${r.quote}"${r.note ? `\n${r.note}` : ''}${(r.links || []).length ? `<div class="juris-list">${r.links.map(lk => renderLinkChip(lk, '')).join('')}</div>` : ''}</div>`).join('')}
                 ${marks.length ? `<div class="pocket-hl"><strong>Grifos:</strong> ${marks.map(m => `<mark class="${m.cls}">${m.text}</mark>`).join(' • ')}</div>` : ''}
-                ${links.length ? `<div class="juris-list">${links.map(lk => `<span class="juris-chip"><a href="${lk.url}" target="_blank" rel="noopener noreferrer">⚖️ ${lk.title}</a></span>`).join('')}</div>` : ''}
+                ${links.length ? `<div class="juris-list">${links.map(lk => renderLinkChip(lk, '')).join('')}</div>` : ''}
                 <div class="pocket-footer">
                   <span>Vinculado à lei</span>
                   <button class="mini-btn" onclick="openArticleOnly('${lawId}', '${a.id}')">Abrir artigo</button>
@@ -1279,7 +1374,7 @@
     if (!totalRendered) container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhum grifo, anotação ou link de jurisprudência encontrado.</p>`;
   }
 
-  // ===== EDITAR ARTIGO & JURISPRUDÊNCIAS (INCLUINDO REUTILIZAR JÁ SALVAS) =====
+  // ===== EDITAR ARTIGO & JURISPRUDÊNCIA (COM LEIS/SÚMULAS INTERNAS) =====
   function openEditArticle(id) {
     const a = db.articles.find(x => x.id === id);
     if (!a) return;
@@ -1298,38 +1393,58 @@
     const rawHtml = document.getElementById('editArtHtml').value.trim();
     if (!rawHtml) return;
     a.section = sec; a.number = num; a.html = rawHtml;
-    editingArticleId = null;
-    closeModals();
-    renderCurrentLaw();
+    editingArticleId = null; closeModals(); renderCurrentLaw();
     await saveLawToCloud(a.lawId, true);
   }
 
-  function getSavedJurisList() {
-    const map = new Map();
+  function getSavedJurisOptions() {
+    const opts = [];
+    const seen = new Set();
+
+    // 1. Links externos já salvos em artigos ou trechos
+    const addLink = (lk) => {
+      const k = `${lk.title}|||${lk.url || lk.internalArtId}`;
+      if (seen.has(k)) return;
+      seen.add(k);
+      opts.push(lk);
+    };
     db.articles.forEach(a => {
-      if (Array.isArray(a.links)) {
-        a.links.forEach(lk => {
-          const key = `${lk.title}|||${lk.url}`;
-          if (!map.has(key)) map.set(key, lk);
+      (a.links || []).forEach(addLink);
+      (a.refs || []).forEach(r => (r.links || []).forEach(addLink));
+    });
+
+    // 2. Artigos/Súmulas das leis salvas no Vade Mecum que sejam de Jurisprudência
+    db.laws.forEach(law => {
+      const label = `${law.area} ${law.name}`.toLowerCase();
+      if (/juris|súmula|sumula|stf|stj|informativo|tema/.test(label)) {
+        db.articles.filter(a => a.lawId === law.id).forEach(a => {
+          addLink({
+            title: `${law.name} - ${a.number}`,
+            url: '',
+            internalLawId: law.id,
+            internalArtId: a.id
+          });
         });
       }
     });
-    return [...map.values()];
+
+    return opts;
   }
 
-  function openJurisModal(id, selectedQuote = '') {
+  function openJurisModal(id, refId = null, selectedQuote = '') {
     const a = db.articles.find(x => x.id === id);
     if (!a) return;
     jurisArticleId = id;
+    jurisRefId = refId;
     jurisSelectedText = selectedQuote;
     document.getElementById('jurisArtLabel').textContent = selectedQuote
       ? `Artigo: ${a.number} • Trecho: "${selectedQuote.slice(0, 70)}${selectedQuote.length > 70 ? '...' : ''}"`
       : `Artigo: ${a.number}`;
 
-    const saved = getSavedJurisList();
+    const saved = getSavedJurisOptions();
     const sel = document.getElementById('existingJurisSelect');
-    sel.innerHTML = `<option value="">-- Selecione para reutilizar (${saved.length} salva(s)) --</option>` +
-      saved.map((lk, i) => `<option value="${i}">${lk.title}</option>`).join('');
+    sel.innerHTML = `<option value="">-- Selecione (${saved.length} disponível(is)) --</option>` +
+      saved.map((lk, i) => `<option value="${i}">${lk.internalArtId ? '📚 ' : '🔗 '}${lk.title}</option>`).join('');
 
     document.getElementById('jurisTitle').value = '';
     document.getElementById('jurisUrl').value = '';
@@ -1339,73 +1454,98 @@
   function fillExistingJuris() {
     const idx = document.getElementById('existingJurisSelect').value;
     if (idx === '') return;
-    const saved = getSavedJurisList();
-    const lk = saved[parseInt(idx, 10)];
-    if (lk) {
-      document.getElementById('jurisTitle').value = lk.title;
-      document.getElementById('jurisUrl').value = lk.url;
+    const lk = getSavedJurisOptions()[parseInt(idx, 10)];
+    if (!lk) return;
+    document.getElementById('jurisTitle').value = lk.title;
+    document.getElementById('jurisUrl').value = lk.internalArtId ? '[VINCULO_INTERNO]' : lk.url;
+  }
+
+  function createRefSpanFromSelection(artId) {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return null;
+    const range = sel.getRangeAt(0);
+    const parent = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer.closest('.article-text')
+      : range.commonAncestorContainer.parentElement.closest('.article-text');
+    if (!parent || parent.dataset.id !== artId) return null;
+
+    const quote = sel.toString().trim();
+    const refId = 'ref_' + Date.now();
+    const span = document.createElement('span');
+    span.className = 'ref-span';
+    span.dataset.refId = refId;
+    try {
+      range.surroundContents(span);
+      const a = db.articles.find(x => x.id === artId);
+      if (a) {
+        a.html = parent.innerHTML;
+        a.refs = Array.isArray(a.refs) ? a.refs : [];
+        a.refs.push({ id: refId, quote, note: '', links: [] });
+        saveLawToCloud(a.lawId, true);
+      }
+      sel.removeAllRanges();
+      return { refId, quote };
+    } catch {
+      alert('Selecione um trecho que não cruze outro destaque já existente.');
+      return null;
     }
   }
 
   function openJurisFromSelection() {
     const sel = window.getSelection();
     if (!sel.rangeCount || sel.isCollapsed) return alert('Selecione um trecho do artigo primeiro.');
-    const range = sel.getRangeAt(0);
-    const parent = range.commonAncestorContainer.nodeType === 1
-      ? range.commonAncestorContainer.closest('.article-text')
-      : range.commonAncestorContainer.parentElement.closest('.article-text');
+    const parent = sel.anchorNode.nodeType === 1
+      ? sel.anchorNode.closest('.article-text')
+      : sel.anchorNode.parentElement?.closest('.article-text');
     if (!parent) return;
-    const quote = sel.toString().trim();
-    const span = document.createElement('span'); span.className = 'ref-span';
-    try {
-      range.surroundContents(span);
-      const a = db.articles.find(x => x.id === parent.dataset.id);
-      if (a) a.html = parent.innerHTML;
-      sel.removeAllRanges();
-      openJurisModal(parent.dataset.id, quote);
-    } catch {
-      openJurisModal(parent.dataset.id, quote);
-    }
+    const created = createRefSpanFromSelection(parent.dataset.id);
+    if (created) openJurisModal(parent.dataset.id, created.refId, created.quote);
   }
 
   function openNoteFromSelection() {
     const sel = window.getSelection();
     if (!sel.rangeCount || sel.isCollapsed) return alert('Selecione um trecho do artigo primeiro.');
-    const range = sel.getRangeAt(0);
-    const parent = range.commonAncestorContainer.nodeType === 1
-      ? range.commonAncestorContainer.closest('.article-text')
-      : range.commonAncestorContainer.parentElement.closest('.article-text');
+    const parent = sel.anchorNode.nodeType === 1
+      ? sel.anchorNode.closest('.article-text')
+      : sel.anchorNode.parentElement?.closest('.article-text');
     if (!parent) return;
-    const artId = parent.dataset.id;
-    const span = document.createElement('span'); span.className = 'ref-span';
-    try {
-      range.surroundContents(span);
-      const a = db.articles.find(x => x.id === artId);
-      if (a) { a.html = parent.innerHTML; saveLawToCloud(a.lawId, true); }
-      sel.removeAllRanges();
-    } catch (_) {}
-    const block = document.getElementById('art-dom-' + artId);
-    const noteBox = block?.querySelector('.note-box');
-    if (noteBox) {
-      noteBox.classList.add('open');
-      noteBox.querySelector('textarea')?.focus();
-    }
+    const created = createRefSpanFromSelection(parent.dataset.id);
+    if (created) openRefWinbox(parent.dataset.id, created.refId, created.quote);
   }
 
   async function saveJurisLink() {
     const a = db.articles.find(x => x.id === jurisArticleId);
     if (!a) return;
+    const selIdx = document.getElementById('existingJurisSelect').value;
+    const saved = getSavedJurisOptions();
+    const chosen = selIdx !== '' ? saved[parseInt(selIdx, 10)] : null;
+
     const title = normalizeLegalText(document.getElementById('jurisTitle').value.trim());
     let url = document.getElementById('jurisUrl').value.trim();
-    if (!title || !url) return alert('Preencha o título e o link (ou escolha uma jurisprudência já salva).');
-    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-    a.links = Array.isArray(a.links) ? a.links : [];
-    a.links.push({ title, url, quote: jurisSelectedText || '' });
-    jurisArticleId = null;
-    jurisSelectedText = '';
+    if (!title || !url) return alert('Escolha uma jurisprudência salva ou preencha título e link.');
+
+    const linkObj = (chosen && chosen.internalArtId && url === '[VINCULO_INTERNO]')
+      ? { title, url: '', internalLawId: chosen.internalLawId, internalArtId: chosen.internalArtId }
+      : { title, url: /^https?:\/\//i.test(url) ? url : 'https://' + url };
+
+    if (jurisRefId) {
+      a.refs = Array.isArray(a.refs) ? a.refs : [];
+      let ref = a.refs.find(r => r.id === jurisRefId);
+      if (!ref) { ref = { id: jurisRefId, quote: jurisSelectedText || '', note: '', links: [] }; a.refs.push(ref); }
+      ref.links = Array.isArray(ref.links) ? ref.links : [];
+      ref.links.push(linkObj);
+    } else {
+      a.links = Array.isArray(a.links) ? a.links : [];
+      a.links.push(linkObj);
+    }
+
+    const rId = jurisRefId;
+    const rQuote = jurisSelectedText;
+    jurisArticleId = null; jurisRefId = null; jurisSelectedText = '';
     closeModals();
     renderCurrentLaw();
     await saveLawToCloud(a.lawId, true);
+    if (rId) openRefWinbox(a.id, rId, rQuote);
   }
 
   async function removeJurisLink(artId, linkIdx) {
@@ -1414,6 +1554,16 @@
     a.links.splice(linkIdx, 1);
     renderCurrentLaw();
     await saveLawToCloud(a.lawId, true);
+    if (document.getElementById('infoWinbox').classList.contains('open')) openArticleWinbox(artId);
+  }
+
+  async function removeRefJuris(artId, refId, linkIdx) {
+    const a = db.articles.find(x => x.id === artId);
+    const ref = a?.refs?.find(r => r.id === refId);
+    if (!ref || !Array.isArray(ref.links)) return;
+    ref.links.splice(linkIdx, 1);
+    await saveLawToCloud(a.lawId, true);
+    openRefWinbox(artId, refId, ref.quote);
   }
 
   function toggleRead(id) {
@@ -1585,7 +1735,7 @@
     const number = normalizeLegalText(document.getElementById('artNumber').value.trim());
     const body = formatLegalLayout(document.getElementById('artBody').value.trim());
     if (!number || !body) return;
-    db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, html: body, read: false, note: '', links: [] });
+    db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, html: body, read: false, note: '', links: [], refs: [] });
     document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = '';
     closeModals(); openLaw(lawId);
     await saveLawToCloud(lawId, true);
@@ -1611,7 +1761,7 @@
       if (!text) return;
       const match = text.match(/^(Art\.\s*\d+[º°a-zA-Z-]*)/i);
       const number = match ? normalizeLegalText(match[1].trim()) : 'Art.';
-      db.articles.push({ id: 'art_' + Date.now() + '_' + added, lawId, section: currentSection, number, html: text, read: false, note: '', links: [] });
+      db.articles.push({ id: 'art_' + Date.now() + '_' + added, lawId, section: currentSection, number, html: text, read: false, note: '', links: [], refs: [] });
       added++; currentArtLines = [];
     }
 

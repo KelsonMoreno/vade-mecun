@@ -944,6 +944,15 @@
   window._jurisFlatOptions = [];
   let pendingJurisAttachment = null;
 
+  function escAttr(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
   // ===== HISTÓRICO DE NAVEGAÇÃO (SETA VOLTAR) =====
   let navHistory = [];
   let isGoingBack = false;
@@ -1501,7 +1510,7 @@
     const secButtons = sections.map((s, idx) => {
       const cnt = allInLaw.filter(a => a.section === s).length;
       const safe = s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-      const safeTitle = s.replace(/"/g, '&quot;');
+      const safeTitle = escAttr(s);
       return `
         <div class="toc-row">
           <button class="toc-item ${focusedSection === s ? 'active' : ''}" onclick="focusSection('${safe}')" title="${safeTitle}">
@@ -1613,16 +1622,29 @@
     let inner;
     if (lk.attachment && meta) {
       const icon = lk.attachment.type === 'pdf' ? '📄' : '🖼️';
-      inner = `<button class="link-like" onclick="event.stopPropagation(); openMediaViewer('${meta.artId}', ${meta.refId ? `'${meta.refId}'` : 'null'}, ${meta.idx})">${icon} ${lk.title}</button>`;
+      inner = `<button type="button" class="link-like" data-ref-open="media" data-art-id="${escAttr(meta.artId)}" data-ref-id="${escAttr(meta.refId || '')}" data-idx="${meta.idx}">${icon} ${lk.title}</button>`;
     } else if (lk.internalLawId) {
-      const safeQuote = (lk.quote || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-      inner = `<button class="link-like" onclick="event.stopPropagation(); openInternalRefModal('${lk.internalLawId}', '${lk.internalArtId || ''}', '${safeQuote}')" title="${safeQuote}">📚 ${lk.title}${lk.quote ? ' (trecho)' : ''}</button>`;
+      const quoteAttr = escAttr(lk.quote || '');
+      inner = `<button type="button" class="link-like" data-ref-open="internal" data-law-id="${escAttr(lk.internalLawId)}" data-art-id="${escAttr(lk.internalArtId || '')}" data-quote="${quoteAttr}" title="${quoteAttr}">📚 ${lk.title}${lk.quote ? ' (trecho)' : ''}</button>`;
     } else {
-      inner = `<a href="${lk.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">⚖️ ${lk.title}</a>`;
+      inner = `<a href="${escAttr(lk.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">⚖️ ${lk.title}</a>`;
     }
-    const delBtn = delOnClick ? `<button class="juris-del" title="Remover vínculo" onclick="event.stopPropagation(); ${delOnClick}">✕</button>` : '';
+    const delBtn = delOnClick ? `<button type="button" class="juris-del" title="Remover vínculo" onclick="event.stopPropagation(); ${delOnClick}">✕</button>` : '';
     return `<span class="juris-chip">${inner}${delBtn}</span>`;
   }
+
+  // Delegação de clique segura para abrir Juris/Lei vinculada e prints/PDFs
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-ref-open]');
+    if (!btn) return;
+    e.stopPropagation();
+    const kind = btn.dataset.refOpen;
+    if (kind === 'internal') {
+      openInternalRefModal(btn.dataset.lawId, btn.dataset.artId || '', btn.dataset.quote || '');
+    } else if (kind === 'media') {
+      openMediaViewer(btn.dataset.artId, btn.dataset.refId || null, parseInt(btn.dataset.idx, 10));
+    }
+  });
 
   function applyFilters(list, jump, search, rf) {
     const cleanJump = String(jump || '').replace(/\s+/g, '');
@@ -1823,7 +1845,7 @@
     document.getElementById('winboxBody').innerHTML = `
       ${selectedQuote ? `<div class="winbox-quote">"${selectedQuote}"</div>` : ''}
       <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">🧠 Mnemônico do artigo (opcional):</label>
-      <input type="text" id="winboxMnemonicInput" placeholder="Ex: LUTA — Lugar = Ubiquidade; Tempo = Atividade" value="${(a.mnemonic || '').replace(/"/g, '&quot;')}">
+      <input type="text" id="winboxMnemonicInput" placeholder="Ex: LUTA — Lugar = Ubiquidade; Tempo = Atividade" value="${escAttr(a.mnemonic || '')}">
       <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Anotação / Bizu do artigo:</label>
       <textarea id="winboxNoteInput" placeholder="Bizu, exceção ou pegadinha do artigo...">${a.note || ''}</textarea>
       <div>
@@ -2124,7 +2146,7 @@
     const body = document.getElementById('mediaViewerBody');
     body.innerHTML = lk.attachment.type === 'pdf'
       ? `<iframe src="${lk.attachment.dataUrl}"></iframe>`
-      : `<img src="${lk.attachment.dataUrl}" alt="${lk.title}">`;
+      : `<img src="${lk.attachment.dataUrl}" alt="${escAttr(lk.title)}">`;
 
     document.getElementById('mediaViewerModal').classList.add('open');
   }

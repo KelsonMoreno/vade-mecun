@@ -72,7 +72,7 @@
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 999;
+      z-index: 1000;
       background:
         linear-gradient(135deg, rgba(15, 23, 42, 0.86) 0%, rgba(140, 29, 36, 0.58) 100%),
         url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
@@ -155,7 +155,21 @@
     .sync-dot.warn { background: #f59e0b; }
     .sync-dot.error { background: #ef4444; }
 
-    .nav-label { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 10px 4px; white-space: nowrap; }
+    /* Grupos recolhíveis verticais no menu lateral */
+    .nav-group { display: flex; flex-direction: column; gap: 2px; }
+    .nav-label-btn {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      background: none; border: none; cursor: pointer;
+      font-size: 0.72rem; font-weight: 700; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 12px 10px 6px; text-align: left; border-radius: 6px; white-space: nowrap;
+    }
+    .nav-label-btn:hover { color: var(--text); background: rgba(128,128,128,0.08); }
+    .nav-chevron { display: inline-block; font-size: 0.82rem; transition: transform 0.2s ease; }
+    .nav-group.open .nav-chevron { transform: rotate(90deg); }
+    .nav-group-items { display: none; flex-direction: column; gap: 3px; }
+    .nav-group.open .nav-group-items { display: flex; }
+
     .nav-item {
       display: flex; align-items: center; justify-content: space-between;
       padding: 8px 12px; border-radius: 8px; cursor: pointer; color: var(--text);
@@ -256,7 +270,7 @@
     .icon-btn { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-size: 0.82rem; font-weight: 600; color: var(--text); cursor: pointer; }
     .btn-primary { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-danger { background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .btn-danger { background: #dc2626; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-size: 0.92rem; font-weight: 700; cursor: pointer; }
     .btn-danger:hover { background: #b91c1c; }
 
     .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
@@ -298,6 +312,14 @@
     }
     .article-text .ref-span:hover { background: rgba(59, 130, 246, 0.22); }
 
+    /* Badge de Mnemônico */
+    .mnemonic-badge {
+      display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+      background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #a16207; border-radius: 8px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600;
+    }
+    body.dark .mnemonic-badge { color: #fde047; }
+
     .juris-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .juris-chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -318,65 +340,38 @@
 
     /* Menu flutuante ao selecionar texto */
     .selection-toolbar {
-      position: fixed;
-      display: none;
-      align-items: center;
-      gap: 5px;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 12px;
-      padding: 6px 9px;
-      box-shadow: 0 14px 34px rgba(0,0,0,0.45);
-      z-index: 600;
-      flex-wrap: wrap;
-      max-width: calc(100vw - 24px);
+      position: fixed; display: none; align-items: center; gap: 5px;
+      background: #0f172a; color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 12px;
+      padding: 6px 9px; box-shadow: 0 14px 34px rgba(0,0,0,0.45);
+      z-index: 600; flex-wrap: wrap; max-width: calc(100vw - 24px);
     }
     .selection-toolbar.show { display: flex; }
     .sel-btn {
-      background: rgba(255,255,255,0.1);
-      color: #f8fafc;
-      border: none;
-      border-radius: 7px;
-      padding: 5px 9px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
+      background: rgba(255,255,255,0.1); color: #f8fafc; border: none;
+      border-radius: 7px; padding: 5px 9px; font-size: 0.75rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
     }
     .sel-btn:hover { background: rgba(255,255,255,0.24); }
     .sel-dot {
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.5);
-      cursor: pointer;
-      padding: 0;
+      width: 19px; height: 19px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.5); cursor: pointer; padding: 0;
     }
     .sel-dot:hover { transform: scale(1.14); }
 
-    /* Winbox ampliada */
+    /* Winbox ampliada e arrastável */
     .winbox {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      width: min(540px, calc(100vw - 28px));
-      max-height: 84vh;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--primary);
-      border-radius: 14px;
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.35);
-      display: none;
-      flex-direction: column;
-      z-index: 500;
-      overflow: hidden;
+      position: fixed; right: 24px; bottom: 24px;
+      width: min(540px, calc(100vw - 28px)); max-height: 84vh;
+      background: #fff; border: 1px solid var(--border); border-top: 4px solid var(--primary);
+      border-radius: 14px; box-shadow: 0 22px 55px rgba(0, 0, 0, 0.35);
+      display: none; flex-direction: column; z-index: 500; overflow: hidden;
     }
     .winbox.open { display: flex; }
     .winbox-header {
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 16px; background: var(--bg-subtle); border-bottom: 1px solid var(--border);
-      font-size: 0.94rem; font-weight: 700;
+      font-size: 0.94rem; font-weight: 700; cursor: move; user-select: none;
     }
     .winbox-body {
       padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem;
@@ -386,9 +381,13 @@
       padding-left: 10px; font-style: italic;
     }
     .winbox-body textarea {
-      width: 100%; min-height: 190px; border: 1px solid var(--border);
+      width: 100%; min-height: 180px; border: 1px solid var(--border);
       border-radius: 10px; padding: 12px; font-size: 0.92rem; line-height: 1.6;
       background: var(--bg); color: var(--text); resize: vertical;
+    }
+    .winbox-body input[type="text"] {
+      width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.88rem;
+      background: var(--bg); color: var(--text);
     }
     .winbox-footer {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -417,11 +416,24 @@
     .pocket-hl mark.hl-blue { background: var(--hl-blue); }
     .pocket-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.76rem; color: var(--text-muted); gap: 8px; flex-wrap: wrap; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    /* Modais sempre acima da Winbox */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 900; }
     .modal-backdrop.open { display: flex; }
     .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 560px; padding: 20px; display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto; }
     .modal input, .modal select, .modal textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    /* Modal de alerta reforçado para exclusão permanente */
+    #deleteLawModal .modal {
+      max-width: 500px;
+      border: 2px solid #dc2626;
+      border-top: 8px solid #dc2626;
+      box-shadow: 0 24px 60px rgba(220, 38, 38, 0.35);
+      text-align: center;
+      padding: 30px 26px;
+    }
+    #deleteLawModal h3 { font-size: 1.4rem; color: #ef4444; }
+    #deleteLawModal .modal-footer { justify-content: center; margin-top: 10px; gap: 12px; }
 
     .search-results { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; margin-top: 6px; }
     .search-result-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; cursor: pointer; text-align: left; background: transparent; color: var(--text); }
@@ -435,7 +447,8 @@
       .sidebar { width: 100%; flex-direction: row; overflow-x: auto; align-items: center; padding: 10px; gap: 6px; }
       .app.sidebar-collapsed .sidebar { display: none; }
       .brand-row { padding: 0 6px 0 0; }
-      .nav-label, .kbd { display: none; }
+      .nav-label-btn, .kbd { display: none; }
+      .nav-group, .nav-group-items { flex-direction: row !important; display: flex !important; }
       .sync-status { padding: 0 6px; }
       .nav-item { white-space: nowrap; }
       .areas-grid { grid-template-columns: 1fr; }
@@ -471,21 +484,35 @@
 
     <button class="nav-item" onclick="openGlobalSearch()"><span>🔍 Buscar tudo</span><span class="kbd">Ctrl+K</span></button>
 
-    <div class="nav-label">Estudar</div>
-    <button class="nav-item active" id="navHome" onclick="showHome()"><span>📖 Vade Mecum</span></button>
-    <button class="nav-item" id="navPocket" onclick="showPocket()"><span>📱 Caderno de Bolso</span><span class="nav-badge" id="pocketCount">0</span></button>
-    <button class="nav-item" id="navFavs" onclick="showFavs()"><span>⭐ Favoritas</span><span class="nav-badge" id="favCount">0</span></button>
+    <div class="nav-group open" id="grpEstudar">
+      <button class="nav-label-btn" onclick="toggleNavGroup('grpEstudar')">
+        <span>Estudar</span>
+        <span class="nav-chevron">›</span>
+      </button>
+      <div class="nav-group-items">
+        <button class="nav-item active" id="navHome" onclick="showHome()"><span>📖 Vade Mecum</span></button>
+        <button class="nav-item" id="navPocket" onclick="showPocket()"><span>📱 Caderno de Bolso</span><span class="nav-badge" id="pocketCount">0</span></button>
+        <button class="nav-item" id="navFavs" onclick="showFavs()"><span>⭐ Favoritas</span><span class="nav-badge" id="favCount">0</span></button>
+      </div>
+    </div>
 
-    <div class="nav-label">Gerenciar</div>
-    <button class="nav-item" onclick="openAddArticleModal()"><span>+ Adicionar Artigo</span></button>
-    <button class="nav-item" onclick="openBulkModal()"><span>📄 Colar Lei Inteira</span></button>
-    <button class="nav-item" onclick="openAddLawModal()"><span>+ Nova Lei</span></button>
-    <button class="nav-item" onclick="openAddPocketModal()"><span>+ Nota Rápida</span></button>
-    <button class="nav-item" onclick="exportBackup()"><span>⬇ Exportar JSON</span></button>
-    <button class="nav-item" onclick="document.getElementById('importFile').click()"><span>⬆ Importar JSON</span></button>
-    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
-    <button class="nav-item" id="themeBtn" onclick="toggleTheme()"><span>🌙 Modo escuro</span></button>
-    <button class="nav-item" onclick="doLogout()" style="color:var(--accent); margin-top:8px;"><span>🚪 Sair</span></button>
+    <div class="nav-group open" id="grpGerenciar">
+      <button class="nav-label-btn" onclick="toggleNavGroup('grpGerenciar')">
+        <span>Gerenciar</span>
+        <span class="nav-chevron">›</span>
+      </button>
+      <div class="nav-group-items">
+        <button class="nav-item" onclick="openAddArticleModal()"><span>+ Adicionar Artigo</span></button>
+        <button class="nav-item" onclick="openBulkModal()"><span>📄 Colar Lei Inteira</span></button>
+        <button class="nav-item" onclick="openAddLawModal()"><span>+ Nova Lei</span></button>
+        <button class="nav-item" onclick="openAddPocketModal()"><span>+ Nota Rápida</span></button>
+        <button class="nav-item" onclick="exportBackup()"><span>⬇ Exportar JSON</span></button>
+        <button class="nav-item" onclick="document.getElementById('importFile').click()"><span>⬆ Importar JSON</span></button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+        <button class="nav-item" id="themeBtn" onclick="toggleTheme()"><span>🌙 Modo escuro</span></button>
+        <button class="nav-item" onclick="doLogout()" style="color:var(--accent); margin-top:4px;"><span>🚪 Sair</span></button>
+      </div>
+    </div>
   </aside>
 
   <div class="main-area">
@@ -498,7 +525,7 @@
           <div class="hero-steps">
             <div class="hero-step"><span class="step-num">1</span> Escolha a disciplina e abra a lei que vai estudar.</div>
             <div class="hero-step"><span class="step-num">2</span> Filtre vários artigos sem espaço: <strong>150-160;165;167;184</strong>.</div>
-            <div class="hero-step"><span class="step-num">3</span> Selecione qualquer trecho para grifar, anotar ou vincular jurisprudência e outras leis.</div>
+            <div class="hero-step"><span class="step-num">3</span> Selecione qualquer trecho para grifar, anotar, criar mnemônico ou vincular jurisprudência e outras leis.</div>
           </div>
           <div class="hero-actions">
             <button class="hero-btn" onclick="openLaw('cf88')">Abrir Constituição Federal</button>
@@ -556,6 +583,7 @@
               <option value="all">Todos os artigos</option>
               <option value="highlighted">Apenas grifados</option>
               <option value="noted">Com anotação</option>
+              <option value="mnemonic">Com mnemônico</option>
               <option value="juris">Com vínculo / juris</option>
               <option value="read">Lidos</option>
               <option value="unread">Não lidos</option>
@@ -566,7 +594,7 @@
             <button class="mini-btn" onclick="clearFocus()">Mostrar lei completa</button>
           </div>
           <div class="hl-hint">
-            💡 <strong>Dica:</strong> selecione qualquer trecho do artigo para abrir o menu rápido de grifos, nota ou vínculo com leis/jurisprudência. Clique em trechos sublinhados para abrir a Winbox.
+            💡 <strong>Dica:</strong> selecione qualquer trecho para abrir o menu rápido. Passe o mouse sobre trechos sublinhados para prévia, 1 clique para ver ou 2 cliques para editar na Winbox.
           </div>
           <div id="articlesList"></div>
         </main>
@@ -581,12 +609,12 @@
         <div class="section-heading">
           <div>
             <h2>📱 Caderno de Bolso (por Lei)</h2>
-            <p style="font-size:0.86rem; color:var(--text-muted);">Todos os seus grifos, anotações individuais e vínculos com leis/jurisprudência organizados por lei.</p>
+            <p style="font-size:0.86rem; color:var(--text-muted);">Todos os seus grifos, mnemônicos, anotações individuais e vínculos organizados por lei.</p>
           </div>
           <button class="btn-primary" onclick="openAddPocketModal()">+ Nota Rápida</button>
         </div>
         <div class="filter-bar">
-          <input type="text" class="input-search" id="searchPocket" placeholder="Filtrar bizus, leis, grifos ou palavras-chave..." oninput="renderPocket()">
+          <input type="text" class="input-search" id="searchPocket" placeholder="Filtrar bizus, leis, mnemônicos ou palavras-chave..." oninput="renderPocket()">
         </div>
         <div id="pocketList"></div>
       </div>
@@ -605,7 +633,7 @@
   <button class="sel-btn" title="Limpar grifo" onmousedown="event.preventDefault(); clearHighlightSelection(); hideSelectionToolbar()">🧽</button>
 </div>
 
-<!-- Winbox Flutuante Ampliada -->
+<!-- Winbox Flutuante Ampliada e Arrastável -->
 <div class="winbox" id="infoWinbox">
   <div class="winbox-header">
     <span id="winboxTitle">⚖️ Detalhes</span>
@@ -619,7 +647,7 @@
 <div class="modal-backdrop" id="globalSearchModal" onclick="if(event.target===this) closeModals()">
   <div class="modal" style="max-width:600px;">
     <h3>🔍 Busca Global</h3>
-    <input type="text" id="globalSearchInput" placeholder="Buscar em todas as leis, artigos e notas do Caderno de Bolso..." oninput="renderGlobalSearch()">
+    <input type="text" id="globalSearchInput" placeholder="Buscar em todas as leis, artigos, mnemônicos e notas..." oninput="renderGlobalSearch()">
     <div class="search-results" id="globalSearchResults"></div>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Fechar (Esc)</button>
@@ -645,6 +673,7 @@
     <select id="artLawSelect"></select>
     <input type="text" id="artSection" placeholder="Título / Capítulo">
     <input type="text" id="artNumber" placeholder="Ex: Art. 5º">
+    <input type="text" id="artMnemonic" placeholder="🧠 Mnemônico (opcional, ex: LUTA)">
     <textarea id="artBody" rows="5" placeholder="Texto literal do artigo..."></textarea>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
@@ -658,6 +687,7 @@
     <h3>✏️ Editar Artigo</h3>
     <input type="text" id="editArtSection" placeholder="Título / Capítulo / Seção">
     <input type="text" id="editArtNumber" placeholder="Número (ex: Art. 155)">
+    <input type="text" id="editArtMnemonic" placeholder="🧠 Mnemônico (opcional, ex: LUTA)">
     <textarea id="editArtHtml" rows="8" placeholder="Texto do artigo (mantenha tags <mark> e <span> para preservar destaques)"></textarea>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
@@ -667,13 +697,15 @@
 </div>
 
 <div class="modal-backdrop" id="jurisModal">
-  <div class="modal" style="max-width:540px;">
+  <div class="modal" style="max-width:560px;">
     <h3>🔗 Juris / Lei Relacionada</h3>
     <p style="font-size:0.82rem; color:var(--text-muted);" id="jurisArtLabel"></p>
     <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">1. Escolher entre todas as Leis, Artigos e links salvos no Vade Mecum:</label>
     <select id="existingJurisSelect" onchange="fillExistingJuris()">
       <option value="">-- Selecione para vincular --</option>
     </select>
+    <div id="jurisPreviewBox" style="display:none; background:var(--bg-subtle); border:1px solid var(--border); border-radius:8px; padding:10px; max-height:170px; overflow-y:auto; font-size:0.82rem; white-space:pre-wrap;"></div>
+    <small id="jurisPreviewHint" style="display:none; color:var(--text-muted); font-size:0.74rem;">Selecione um trecho no texto acima para anexar apenas essa parte (ou deixe sem seleção para vincular o artigo inteiro).</small>
     <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-top:4px;">2. Ou adicione um link externo (STF, STJ, Planalto, etc.):</label>
     <input type="text" id="jurisTitle" placeholder="Título (ex: Lei Maria da Penha, Súmula 511 STJ)">
     <input type="text" id="jurisUrl" placeholder="https://... (ou deixe o vínculo interno preenchido acima)">
@@ -712,10 +744,10 @@
 </div>
 
 <div class="modal-backdrop" id="deleteLawModal">
-  <div class="modal" style="max-width:440px;">
-    <h3 style="color:#dc2626;">⚠️ Excluir lei permanentemente?</h3>
-    <p style="font-size:0.9rem;" id="deleteLawMessage"></p>
-    <p style="font-size:0.8rem; color:var(--text-muted);">Essa ação não pode ser desfeita e removerá a lei e todos os seus blocos de artigos da nuvem.</p>
+  <div class="modal">
+    <h3>⚠️ ATENÇÃO: Excluir lei permanentemente?</h3>
+    <p style="font-size:0.95rem;" id="deleteLawMessage"></p>
+    <p style="font-size:0.84rem; color:var(--text-muted);">Essa ação <strong>não pode ser desfeita</strong> e removerá a lei, todos os seus artigos, grifos, mnemônicos, anotações e vínculos da nuvem.</p>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
       <button class="btn-danger" onclick="confirmDeleteLaw()">Excluir permanentemente</button>
@@ -752,6 +784,7 @@
     laws: [{ id: 'cf88', area: 'Direito constitucional', name: 'Constituição Federal', fav: true }],
     articles: [{
       id: 'cf_5', lawId: 'cf88', section: 'TÍTULO II - DIREITOS E GARANTIAS FUNDAMENTAIS', number: 'Art. 5º, XI',
+      mnemonic: 'FDS (Flagrante, Desastre, Socorro = qualquer hora)',
       html: 'XI - a casa é asilo inviolável do indivíduo, ninguém nela podendo penetrar sem consentimento do morador, <mark class="hl-red">salvo em caso de flagrante delito ou desastre, ou para prestar socorro</mark>, ou, <mark class="hl-yellow">durante o dia, por determinação judicial</mark>;',
       read: false, note: 'Flagrante, desastre ou socorro = QUALQUER HORA. Ordem judicial = APENAS DE DIA.', links: [], refs: []
     }],
@@ -774,10 +807,12 @@
   let jumpMatches = [];
   let jumpIndex = 0;
   let saveTimer = null;
+  let clickTimer = null;
 
   let activeWinbox = { artId: null, refId: null };
   window._jurisFlatOptions = [];
 
+  // ===== GRUPOS E ABAS RECOLHÍVEIS =====
   function toggleSidebar() {
     const collapsed = document.getElementById('appRoot').classList.toggle('sidebar-collapsed');
     localStorage.setItem('vm_sidebar_collapsed', collapsed ? '1' : '0');
@@ -786,9 +821,67 @@
     const collapsed = document.getElementById('readerLayout').classList.toggle('toc-collapsed');
     localStorage.setItem('vm_toc_collapsed', collapsed ? '1' : '0');
   }
+  function toggleNavGroup(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isOpen = el.classList.toggle('open');
+    localStorage.setItem('vm_grp_' + id, isOpen ? '1' : '0');
+  }
   function applyPanelState() {
     if (localStorage.getItem('vm_sidebar_collapsed') === '1') document.getElementById('appRoot').classList.add('sidebar-collapsed');
     if (localStorage.getItem('vm_toc_collapsed') === '1') document.getElementById('readerLayout').classList.add('toc-collapsed');
+    ['grpEstudar', 'grpGerenciar'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && localStorage.getItem('vm_grp_' + id) === '0') el.classList.remove('open');
+    });
+  }
+
+  // ===== AUTOCORREÇÃO ESTILO WORD (BACKSPACE DESFAZ) =====
+  const AUTO_CORRECT = {
+    'nao': 'não', 'tb': 'também', 'tmb': 'também', 'vc': 'você', 'qdo': 'quando',
+    'artgo': 'artigo', 'jurisprudencia': 'jurisprudência', 'excecao': 'exceção',
+    'constituicao': 'constituição', 'penalizacao': 'penalização', 'prisao': 'prisão',
+    'legislacao': 'legislação', 'infracao': 'infração', 'sancao': 'sanção', 'competencia': 'competência'
+  };
+  let lastAutoCorrect = null;
+
+  function attachSmartTyping(el) {
+    if (!el || el.dataset.smartTypingAttached) return;
+    el.dataset.smartTypingAttached = '1';
+    el.setAttribute('spellcheck', 'true');
+    el.setAttribute('lang', 'pt-BR');
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && lastAutoCorrect && lastAutoCorrect.el === el) {
+        const pos = el.selectionStart;
+        const { from, to } = lastAutoCorrect;
+        if (el.value.slice(pos - to.length, pos) === to) {
+          e.preventDefault();
+          el.value = el.value.slice(0, pos - to.length) + from + el.value.slice(pos);
+          el.setSelectionRange(pos - to.length + from.length, pos - to.length + from.length);
+          lastAutoCorrect = null;
+          return;
+        }
+      }
+      if (e.key === ' ' || e.key === 'Enter') {
+        const pos = el.selectionStart;
+        const before = el.value.slice(0, pos);
+        const m = before.match(/([a-zA-ZÀ-ÿ]+)$/);
+        if (m) {
+          const word = m[1];
+          const corr = AUTO_CORRECT[word.toLowerCase()];
+          if (corr && corr !== word.toLowerCase()) {
+            const fixed = word[0] === word[0].toUpperCase() ? corr[0].toUpperCase() + corr.slice(1) : corr;
+            el.value = before.slice(0, -word.length) + fixed + el.value.slice(pos);
+            el.setSelectionRange(pos - word.length + fixed.length, pos - word.length + fixed.length);
+            lastAutoCorrect = { el, from: word, to: fixed };
+          }
+        }
+      }
+    });
+  }
+
+  function applySmartTypingAll() {
+    document.querySelectorAll('textarea, input[type="text"]').forEach(attachSmartTyping);
   }
 
   function setSyncStatus(state, text) {
@@ -1015,6 +1108,7 @@
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appRoot').style.display = 'flex';
       applyPanelState();
+      applySmartTypingAll();
       loadAllFromCloud();
     } else {
       document.getElementById('appRoot').style.display = 'none';
@@ -1032,6 +1126,7 @@
 
   function hasBizu(a) {
     return (a.note && a.note.trim()) ||
+      (a.mnemonic && a.mnemonic.trim()) ||
       (a.html && a.html.includes('<mark')) ||
       (Array.isArray(a.links) && a.links.length > 0) ||
       (Array.isArray(a.refs) && a.refs.length > 0);
@@ -1236,14 +1331,16 @@
         <div class="juris-list">
           ${links.map((lk, li) => renderLinkChip(lk, `removeJurisLink('${a.id}', ${li})`)).join('')}
         </div>` : '';
+      const mnemHtml = (a.mnemonic && a.mnemonic.trim()) ? `<div class="mnemonic-badge">🧠 ${a.mnemonic}</div>` : '';
 
       return `${hdr}
         <div class="article-block" id="art-dom-${a.id}">
-          <div class="article-text" data-id="${a.id}" onclick="handleArticleClick(event, '${a.id}')">${a.html}</div>
+          <div class="article-text" data-id="${a.id}" onclick="handleArticleClick(event, '${a.id}')" ondblclick="handleArticleDblClick(event, '${a.id}')">${a.html}</div>
+          ${mnemHtml}
           ${linksHtml}
           <div class="article-meta-bar">
             <button class="mini-btn ${a.read ? 'done' : ''}" onclick="toggleRead('${a.id}')">${a.read ? '✓ Lido' : 'Marcar como lido'}</button>
-            <button class="mini-btn" onclick="openArticleWinbox('${a.id}')" title="Abrir/editar anotação e jurisprudência na Winbox">📝 Anotação ${hasBizu(a) ? '•' : ''}</button>
+            <button class="mini-btn" onclick="openArticleWinbox('${a.id}')" title="Abrir/editar anotação, mnemônico e jurisprudência na Winbox">📝 Anotação ${hasBizu(a) ? '•' : ''}</button>
             <button class="mini-btn" onclick="openEditArticle('${a.id}')" title="Editar texto do artigo">✏️ Editar</button>
             <button class="mini-btn" onclick="openJurisModal('${a.id}')" title="Vincular jurisprudência ou outra lei">🔗 Juris / Lei</button>
             <button class="mini-btn" onclick="deleteArticle('${a.id}')" title="Excluir artigo">🗑️</button>
@@ -1255,7 +1352,7 @@
   function renderLinkChip(lk, delOnClick) {
     const isInternal = !!lk.internalLawId;
     const inner = isInternal
-      ? `<button class="link-like" onclick="openArticleOnly('${lk.internalLawId}', '${lk.internalArtId || ''}')">📚 ${lk.title}</button>`
+      ? `<button class="link-like" onclick="openArticleOnly('${lk.internalLawId}', '${lk.internalArtId || ''}')" title="${(lk.quote || '').replace(/"/g, '&quot;')}">📚 ${lk.title}${lk.quote ? ' (trecho)' : ''}</button>`
       : `<a href="${lk.url}" target="_blank" rel="noopener noreferrer">⚖️ ${lk.title}</a>`;
     const delBtn = delOnClick ? `<button class="juris-del" title="Remover vínculo" onclick="${delOnClick}">✕</button>` : '';
     return `<span class="juris-chip">${inner}${delBtn}</span>`;
@@ -1270,10 +1367,11 @@
       if (cleanJump && !matchesArticleSelection(a.number, cleanJump)) return false;
       if (searchIsArtSelection) {
         if (!matchesArticleSelection(a.number, cleanSearch)) return false;
-      } else if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note || ''}`).toLowerCase().includes(search)) {
+      } else if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note || ''} ${a.mnemonic || ''}`).toLowerCase().includes(search)) {
         return false;
       }
       if (rf === 'highlighted' && !a.html.includes('<mark')) return false;
+      if (rf === 'mnemonic' && !(a.mnemonic && a.mnemonic.trim())) return false;
       if (rf === 'juris' && !(Array.isArray(a.links) && a.links.length > 0) && !(Array.isArray(a.refs) && a.refs.some(r => r.links?.length))) return false;
       if (rf === 'read' && !a.read) return false;
       if (rf === 'unread' && a.read) return false;
@@ -1310,10 +1408,7 @@
     let left = rect.left + rect.width / 2 - tbWidth / 2;
     left = Math.max(10, Math.min(left, window.innerWidth - tbWidth - 10));
     let top = rect.bottom + 14;
-    if (top + tbHeight > window.innerHeight - 10) {
-      top = Math.max(10, rect.top - tbHeight - 14);
-    }
-
+    if (top + tbHeight > window.innerHeight - 10) top = Math.max(10, rect.top - tbHeight - 14);
     tb.style.left = left + 'px';
     tb.style.top = top + 'px';
   }
@@ -1323,14 +1418,16 @@
   document.addEventListener('touchend', () => setTimeout(updateSelectionToolbar, 80));
   window.addEventListener('scroll', hideSelectionToolbar, { passive: true });
 
-  // ===== WINBOX UNIFICADA AMPLIADA =====
+  // ===== WINBOX UNIFICADA, AMPLIADA E ARRASTÁVEL =====
   function handleArticleClick(e, artId) {
     const sel = window.getSelection();
     if (sel && !sel.isCollapsed) return;
-
     const refEl = e.target.closest('.ref-span');
     if (refEl && refEl.dataset.refId) {
-      openRefWinbox(artId, refEl.dataset.refId, refEl.textContent);
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
+        openRefWinbox(artId, refEl.dataset.refId, refEl.textContent, true);
+      }, 220);
       return;
     }
     const markEl = e.target.closest('mark');
@@ -1340,7 +1437,14 @@
     }
   }
 
-  function openRefWinbox(artId, refId, fallbackQuote = '') {
+  function handleArticleDblClick(e, artId) {
+    const refEl = e.target.closest('.ref-span');
+    clearTimeout(clickTimer);
+    if (refEl && refEl.dataset.refId) openRefWinbox(artId, refEl.dataset.refId, refEl.textContent, false);
+    else openArticleWinbox(artId);
+  }
+
+  function openRefWinbox(artId, refId, fallbackQuote = '', viewOnly = false) {
     const a = db.articles.find(x => x.id === artId);
     if (!a) return;
     a.refs = Array.isArray(a.refs) ? a.refs : [];
@@ -1353,7 +1457,9 @@
     document.getElementById('winboxBody').innerHTML = `
       ${ref.quote ? `<div class="winbox-quote">"${ref.quote}"</div>` : ''}
       <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Anotação individual deste trecho:</label>
-      <textarea id="winboxNoteInput" placeholder="Escreva a anotação específica para este trecho...">${ref.note || ''}</textarea>
+      ${viewOnly && ref.note
+        ? `<div style="background:var(--bg-subtle); border:1px solid var(--border); border-radius:8px; padding:10px; white-space:pre-wrap;">${ref.note}</div>`
+        : `<textarea id="winboxNoteInput" placeholder="Escreva a anotação específica para este trecho...">${ref.note || ''}</textarea>`}
       <div>
         <strong style="font-size:0.8rem; color:var(--text-muted);">Jurisprudências / Leis relacionadas a este trecho:</strong>
         <div class="juris-list" style="margin-top:6px;">
@@ -1362,11 +1468,11 @@
         <button class="mini-btn" style="margin-top:8px;" onclick="openJurisModal('${artId}', '${refId}', '${(ref.quote || '').replace(/'/g, "\\'")}')">+ Vincular jurisprudência / lei aqui</button>
       </div>
     `;
-    document.getElementById('winboxFooter').innerHTML = `
-      <button class="mini-btn" onclick="deleteRefFromArticle('${artId}', '${refId}')" style="color:#ef4444;">Remover trecho</button>
-      <button class="btn-primary" onclick="saveWinboxChanges()">💾 Salvar alteração</button>
-    `;
+    document.getElementById('winboxFooter').innerHTML = viewOnly && ref.note
+      ? `<button class="mini-btn" onclick="openRefWinbox('${artId}', '${refId}', '', false)">✏️ Editar anotação</button><button class="mini-btn" onclick="deleteRefFromArticle('${artId}', '${refId}')" style="color:#ef4444;">Remover trecho</button>`
+      : `<button class="mini-btn" onclick="deleteRefFromArticle('${artId}', '${refId}')" style="color:#ef4444;">Remover trecho</button><button class="btn-primary" onclick="saveWinboxChanges()">💾 Salvar alteração</button>`;
     document.getElementById('infoWinbox').classList.add('open');
+    applySmartTypingAll();
   }
 
   function openArticleWinbox(artId, selectedQuote = '') {
@@ -1379,6 +1485,8 @@
     const links = Array.isArray(a.links) ? a.links : [];
     document.getElementById('winboxBody').innerHTML = `
       ${selectedQuote ? `<div class="winbox-quote">"${selectedQuote}"</div>` : ''}
+      <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">🧠 Mnemônico do artigo (opcional):</label>
+      <input type="text" id="winboxMnemonicInput" placeholder="Ex: LUTA — Lugar = Ubiquidade; Tempo = Atividade" value="${(a.mnemonic || '').replace(/"/g, '&quot;')}">
       <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Anotação / Bizu do artigo:</label>
       <textarea id="winboxNoteInput" placeholder="Bizu, exceção ou pegadinha do artigo...">${a.note || ''}</textarea>
       <div>
@@ -1390,10 +1498,11 @@
       </div>
     `;
     document.getElementById('winboxFooter').innerHTML = `
-      <span style="font-size:0.78rem; color:var(--text-muted);">Sem fechar a lei</span>
+      <span style="font-size:0.78rem; color:var(--text-muted);">Arraste pelo topo • Sem fechar a lei</span>
       <button class="btn-primary" onclick="saveWinboxChanges()">💾 Salvar alteração</button>
     `;
     document.getElementById('infoWinbox').classList.add('open');
+    applySmartTypingAll();
   }
 
   async function saveWinboxChanges() {
@@ -1404,9 +1513,21 @@
     if (refId) {
       a.refs = Array.isArray(a.refs) ? a.refs : [];
       const ref = a.refs.find(r => r.id === refId);
-      if (ref) ref.note = val;
+      if (ref) {
+        ref.note = val;
+        // Atualiza a prévia ao passar o mouse (title) no span correspondente
+        const tmp = document.createElement('div');
+        tmp.innerHTML = a.html;
+        const span = tmp.querySelector(`[data-ref-id="${refId}"]`);
+        if (span) {
+          span.setAttribute('title', val.trim() ? val.trim().slice(0, 140) : 'Clique para ver/editar');
+          a.html = tmp.innerHTML;
+        }
+      }
     } else {
       a.note = val;
+      const mn = document.getElementById('winboxMnemonicInput');
+      if (mn) a.mnemonic = normalizeLegalText(mn.value.trim());
     }
     const ok = await saveLawToCloud(a.lawId, true);
     renderCurrentLaw();
@@ -1431,6 +1552,35 @@
 
   function closeWinbox() { document.getElementById('infoWinbox').classList.remove('open'); }
 
+  // Arrastar a Winbox pelo cabeçalho
+  (function makeWinboxDraggable() {
+    const wb = document.getElementById('infoWinbox');
+    const hdr = wb.querySelector('.winbox-header');
+    let dragging = false, offX = 0, offY = 0;
+
+    hdr.addEventListener('mousedown', e => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      const r = wb.getBoundingClientRect();
+      offX = e.clientX - r.left;
+      offY = e.clientY - r.top;
+      wb.style.right = 'auto';
+      wb.style.bottom = 'auto';
+      wb.style.left = r.left + 'px';
+      wb.style.top = r.top + 'px';
+    });
+
+    document.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      const x = Math.max(8, Math.min(e.clientX - offX, window.innerWidth - wb.offsetWidth - 8));
+      const y = Math.max(8, Math.min(e.clientY - offY, window.innerHeight - 60));
+      wb.style.left = x + 'px';
+      wb.style.top = y + 'px';
+    });
+
+    document.addEventListener('mouseup', () => { dragging = false; });
+  })();
+
   function extractMarks(html) {
     const tmp = document.createElement('div'); tmp.innerHTML = html || '';
     const marks = []; tmp.querySelectorAll('mark').forEach(m => marks.push({ cls: m.className, text: m.textContent }));
@@ -1445,7 +1595,7 @@
     db.articles.filter(hasBizu).forEach(a => {
       const plain = a.html.replace(/<[^>]+>/g, '');
       const refsText = (a.refs || []).map(r => `${r.quote} ${r.note} ${(r.links || []).map(l => l.title).join(' ')}`).join(' ');
-      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''} ${refsText} ${(a.links || []).map(l => l.title).join(' ')}`).toLowerCase();
+      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''} ${a.mnemonic || ''} ${refsText} ${(a.links || []).map(l => l.title).join(' ')}`).toLowerCase();
       const law = db.laws.find(l => l.id === a.lawId);
       const lawName = law ? law.name : 'Sem lei';
       if (q && !hay.includes(q) && !normalizeLegalText(lawName).toLowerCase().includes(q)) return;
@@ -1494,6 +1644,7 @@
               <div class="pocket-card">
                 <div class="pocket-tag">${a.section || ''}</div>
                 <div class="pocket-title">${a.number}</div>
+                ${a.mnemonic && a.mnemonic.trim() ? `<div class="mnemonic-badge" style="margin-bottom:6px;">🧠 ${a.mnemonic}</div>` : ''}
                 ${a.note && a.note.trim() ? `<div class="pocket-note">${a.note}</div>` : ''}
                 ${refs.map(r => `<div class="pocket-note"><strong>Trecho:</strong> "${r.quote}"${r.note ? `\n${r.note}` : ''}${(r.links || []).length ? `<div class="juris-list">${r.links.map(lk => renderLinkChip(lk, '')).join('')}</div>` : ''}</div>`).join('')}
                 ${marks.length ? `<div class="pocket-hl"><strong>Grifos:</strong> ${marks.map(m => `<mark class="${m.cls}">${m.text}</mark>`).join(' • ')}</div>` : ''}
@@ -1508,7 +1659,7 @@
       container.appendChild(el);
     }
 
-    if (!totalRendered) container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhum grifo, anotação ou vínculo encontrado.</p>`;
+    if (!totalRendered) container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhum grifo, mnemônico, anotação ou vínculo encontrado.</p>`;
   }
 
   function openEditArticle(id) {
@@ -1517,8 +1668,10 @@
     editingArticleId = id;
     document.getElementById('editArtSection').value = a.section || '';
     document.getElementById('editArtNumber').value = a.number || '';
+    document.getElementById('editArtMnemonic').value = a.mnemonic || '';
     document.getElementById('editArtHtml').value = a.html || '';
     document.getElementById('editArticleModal').classList.add('open');
+    applySmartTypingAll();
   }
 
   async function saveEditedArticle() {
@@ -1526,14 +1679,15 @@
     if (!a) return;
     const sec = normalizeLegalText(document.getElementById('editArtSection').value.trim()) || 'DISPOSIÇÕES GERAIS';
     const num = normalizeLegalText(document.getElementById('editArtNumber').value.trim()) || a.number;
+    const mnem = normalizeLegalText(document.getElementById('editArtMnemonic').value.trim());
     const rawHtml = document.getElementById('editArtHtml').value.trim();
     if (!rawHtml) return;
-    a.section = sec; a.number = num; a.html = rawHtml;
+    a.section = sec; a.number = num; a.mnemonic = mnem; a.html = rawHtml;
     editingArticleId = null; closeModals(); renderCurrentLaw();
     await saveLawToCloud(a.lawId, true);
   }
 
-  // ===== LISTAR TODAS AS LEIS, ARTIGOS E LINKS SALVOS =====
+  // ===== LISTAR TODAS AS LEIS, ARTIGOS E LINKS COM PRÉVIA =====
   function getSavedJurisOptions() {
     const external = [];
     const seen = new Set();
@@ -1579,18 +1733,12 @@
     internalByLaw.forEach(({ law, articles }) => {
       html += `<optgroup label="📚 ${law.name} (${articles.length} art.)">`;
       const lawIdx = flatOptions.push({
-        title: `Lei: ${law.name}`,
-        url: '',
-        internalLawId: law.id,
-        internalArtId: ''
+        title: `Lei: ${law.name}`, url: '', internalLawId: law.id, internalArtId: ''
       }) - 1;
       html += `<option value="${lawIdx}">📖 Lei inteira: ${law.name}</option>`;
       articles.forEach(art => {
         const idx = flatOptions.push({
-          title: `${law.name} - ${art.number}`,
-          url: '',
-          internalLawId: law.id,
-          internalArtId: art.id
+          title: `${law.name} - ${art.number}`, url: '', internalLawId: law.id, internalArtId: art.id
         }) - 1;
         html += `<option value="${idx}">${art.number}</option>`;
       });
@@ -1600,18 +1748,34 @@
     window._jurisFlatOptions = flatOptions;
     const sel = document.getElementById('existingJurisSelect');
     sel.innerHTML = `<option value="">-- Escolha uma lei, artigo ou link (${flatOptions.length} disponível(is)) --</option>` + html;
+    document.getElementById('jurisPreviewBox').style.display = 'none';
+    document.getElementById('jurisPreviewHint').style.display = 'none';
     document.getElementById('jurisTitle').value = '';
     document.getElementById('jurisUrl').value = '';
     document.getElementById('jurisModal').classList.add('open');
+    applySmartTypingAll();
   }
 
   function fillExistingJuris() {
     const idx = document.getElementById('existingJurisSelect').value;
-    if (idx === '' || !window._jurisFlatOptions) return;
+    const box = document.getElementById('jurisPreviewBox');
+    const hint = document.getElementById('jurisPreviewHint');
+    if (idx === '' || !window._jurisFlatOptions) {
+      box.style.display = 'none'; hint.style.display = 'none'; return;
+    }
     const lk = window._jurisFlatOptions[parseInt(idx, 10)];
     if (!lk) return;
     document.getElementById('jurisTitle').value = lk.title;
     document.getElementById('jurisUrl').value = lk.internalLawId ? '[VINCULO_INTERNO]' : lk.url;
+
+    if (lk.internalArtId) {
+      const targetArt = db.articles.find(x => x.id === lk.internalArtId);
+      box.textContent = targetArt ? targetArt.html.replace(/<[^>]+>/g, '') : '';
+      box.style.display = box.textContent ? 'block' : 'none';
+      hint.style.display = box.textContent ? 'block' : 'none';
+    } else {
+      box.style.display = 'none'; hint.style.display = 'none';
+    }
   }
 
   function createRefSpanFromSelection(artId) {
@@ -1625,7 +1789,9 @@
     const quote = sel.toString().trim();
     const refId = 'ref_' + Date.now();
     const span = document.createElement('span');
-    span.className = 'ref-span'; span.dataset.refId = refId;
+    span.className = 'ref-span';
+    span.dataset.refId = refId;
+    span.title = 'Clique para ver/editar';
     try {
       range.surroundContents(span);
       const a = db.articles.find(x => x.id === artId);
@@ -1658,7 +1824,7 @@
     const parent = sel.anchorNode.nodeType === 1 ? sel.anchorNode.closest('.article-text') : sel.anchorNode.parentElement?.closest('.article-text');
     if (!parent) return;
     const created = createRefSpanFromSelection(parent.dataset.id);
-    if (created) openRefWinbox(parent.dataset.id, created.refId, created.quote);
+    if (created) openRefWinbox(parent.dataset.id, created.refId, created.quote, false);
   }
 
   async function saveJurisLink() {
@@ -1670,9 +1836,17 @@
     const title = normalizeLegalText(document.getElementById('jurisTitle').value.trim());
     let url = document.getElementById('jurisUrl').value.trim();
     if (!title || !url) return alert('Escolha uma lei/artigo salvo ou preencha título e link.');
+
+    const previewBox = document.getElementById('jurisPreviewBox');
+    const winSel = window.getSelection();
+    const previewQuote = (winSel && !winSel.isCollapsed && previewBox.contains(winSel.anchorNode))
+      ? winSel.toString().trim()
+      : '';
+
     const linkObj = (chosen && chosen.internalLawId && url === '[VINCULO_INTERNO]')
-      ? { title, url: '', internalLawId: chosen.internalLawId, internalArtId: chosen.internalArtId || '' }
-      : { title, url: /^https?:\/\//i.test(url) ? url : 'https://' + url };
+      ? { title, url: '', internalLawId: chosen.internalLawId, internalArtId: chosen.internalArtId || '', quote: previewQuote }
+      : { title, url: /^https?:\/\//i.test(url) ? url : 'https://' + url, quote: '' };
+
     if (jurisRefId) {
       a.refs = Array.isArray(a.refs) ? a.refs : [];
       let ref = a.refs.find(r => r.id === jurisRefId);
@@ -1687,7 +1861,7 @@
     jurisArticleId = null; jurisRefId = null; jurisSelectedText = '';
     closeModals(); renderCurrentLaw();
     await saveLawToCloud(a.lawId, true);
-    if (rId) openRefWinbox(a.id, rId, rQuote);
+    if (rId) openRefWinbox(a.id, rId, rQuote, false);
     else if (document.getElementById('infoWinbox').classList.contains('open')) openArticleWinbox(a.id);
   }
 
@@ -1706,7 +1880,7 @@
     if (!ref || !Array.isArray(ref.links)) return;
     ref.links.splice(linkIdx, 1);
     await saveLawToCloud(a.lawId, true);
-    openRefWinbox(artId, refId, ref.quote);
+    openRefWinbox(artId, refId, ref.quote, false);
   }
 
   function toggleRead(id) {
@@ -1775,11 +1949,11 @@
   function renderGlobalSearch() {
     const q = normalizeLegalText(document.getElementById('globalSearchInput').value.trim()).toLowerCase();
     const res = document.getElementById('globalSearchResults');
-    if (!q) { res.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 0;">Digite uma palavra, número de artigo (ex: Art. 5º) ou bizu...</p>`; return; }
+    if (!q) { res.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 0;">Digite uma palavra, número de artigo (ex: Art. 5º), mnemônico ou bizu...</p>`; return; }
     const hits = [];
     db.articles.forEach(a => {
       const plain = a.html.replace(/<[^>]+>/g, '');
-      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''}`).toLowerCase();
+      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''} ${a.mnemonic || ''}`).toLowerCase();
       if (hay.includes(q)) {
         const law = db.laws.find(l => l.id === a.lawId);
         hits.push({
@@ -1823,11 +1997,13 @@
     applySettings(); saveMetaToCloud();
   }
 
-  function openAddLawModal() { document.getElementById('lawModal').classList.add('open'); }
-  function openAddPocketModal() { document.getElementById('pocketModal').classList.add('open'); }
+  function openAddLawModal() { document.getElementById('lawModal').classList.add('open'); applySmartTypingAll(); }
+  function openAddPocketModal() { document.getElementById('pocketModal').classList.add('open'); applySmartTypingAll(); }
   function openAddArticleModal() {
     document.getElementById('artLawSelect').innerHTML = db.laws.map(l => `<option value="${l.id}" ${l.id===currentLawId?'selected':''}>${l.name}</option>`).join('');
+    document.getElementById('artMnemonic').value = '';
     document.getElementById('articleModal').classList.add('open');
+    applySmartTypingAll();
   }
   function openBulkModal() {
     document.getElementById('bulkLawSelect').innerHTML = db.laws.map(l => `<option value="${l.id}" ${l.id === currentLawId ? 'selected' : ''}>${l.name}</option>`).join('');
@@ -1869,10 +2045,11 @@
     const lawId = document.getElementById('artLawSelect').value;
     const section = normalizeLegalText(document.getElementById('artSection').value.trim()) || 'DISPOSIÇÕES GERAIS';
     const number = normalizeLegalText(document.getElementById('artNumber').value.trim());
+    const mnemonic = normalizeLegalText(document.getElementById('artMnemonic').value.trim());
     const body = formatLegalLayout(document.getElementById('artBody').value.trim());
     if (!number || !body) return;
-    db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, html: body, read: false, note: '', links: [], refs: [] });
-    document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = '';
+    db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, mnemonic, html: body, read: false, note: '', links: [], refs: [] });
+    document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = ''; document.getElementById('artMnemonic').value = '';
     closeModals(); openLaw(lawId);
     await saveLawToCloud(lawId, true);
   }
@@ -1897,7 +2074,7 @@
       if (!text) return;
       const match = text.match(/^(Art\.\s*\d+[º°a-zA-Z-]*)/i);
       const number = match ? normalizeLegalText(match[1].trim()) : 'Art.';
-      db.articles.push({ id: 'art_' + Date.now() + '_' + added, lawId, section: currentSection, number, html: text, read: false, note: '', links: [], refs: [] });
+      db.articles.push({ id: 'art_' + Date.now() + '_' + added, lawId, section: currentSection, number, mnemonic: '', html: text, read: false, note: '', links: [], refs: [] });
       added++; currentArtLines = [];
     }
 
@@ -1958,6 +2135,7 @@
 
   applySettings();
   applyPanelState();
+  applySmartTypingAll();
   updateCounters();
   renderAreas(false);
 </script>

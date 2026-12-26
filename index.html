@@ -64,6 +64,34 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
     body { background: var(--bg); color: var(--text); line-height: 1.65; }
 
+    /* Spinner moderno dentro dos botões durante load/save */
+    .btn-loading {
+      position: relative;
+      pointer-events: none;
+      opacity: 0.85;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .vm-spinner {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: vmSpin 0.65s linear infinite;
+      flex-shrink: 0;
+    }
+    .icon-btn .vm-spinner,
+    .mini-btn .vm-spinner {
+      border-color: rgba(107, 114, 128, 0.3);
+      border-top-color: currentColor;
+    }
+    @keyframes vmSpin {
+      to { transform: rotate(360deg); }
+    }
+
     #loginScreen {
       position: fixed;
       inset: 0;
@@ -542,7 +570,7 @@
     <input type="email" id="loginEmail" placeholder="Seu e-mail" autocomplete="email">
     <input type="password" id="loginPass" placeholder="Sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter') doLogin()">
     <div class="login-error" id="loginError"></div>
-    <button class="btn-primary" onclick="doLogin()">Entrar com segurança</button>
+    <button class="btn-primary" id="loginSubmitBtn" onclick="doLogin()">Entrar com segurança</button>
     <div class="login-footer-note">Autenticação criptografada via Firebase Auth</div>
   </div>
 </div>
@@ -783,7 +811,7 @@
     <input type="text" id="newLawName" placeholder="Nome da Lei">
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-primary" onclick="saveNewLaw()">Salvar</button>
+      <button class="btn-primary" id="saveLawBtn" onclick="saveNewLaw()">Salvar</button>
     </div>
   </div>
 </div>
@@ -798,7 +826,7 @@
     <textarea id="artBody" rows="5" placeholder="Texto literal do artigo..."></textarea>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-primary" onclick="saveNewArticle()">Salvar</button>
+      <button class="btn-primary" id="saveArtBtn" onclick="saveNewArticle()">Salvar</button>
     </div>
   </div>
 </div>
@@ -812,7 +840,7 @@
     <textarea id="editArtHtml" rows="8" placeholder="Texto do artigo (mantenha tags <mark> e <span> para preservar destaques)"></textarea>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-primary" onclick="saveEditedArticle()">Salvar alterações</button>
+      <button class="btn-primary" id="saveEditArtBtn" onclick="saveEditedArticle()">Salvar alterações</button>
     </div>
   </div>
 </div>
@@ -841,7 +869,7 @@
     </div>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-primary" onclick="saveJurisLink()">Salvar vínculo</button>
+      <button class="btn-primary" id="saveJurisBtn" onclick="saveJurisLink()">Salvar vínculo</button>
     </div>
   </div>
 </div>
@@ -854,7 +882,7 @@
     <textarea id="pkContent" rows="5" placeholder="Escreva o bizu direto ao ponto para leitura rápida..."></textarea>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-primary" onclick="savePocketNote()">Salvar no Caderno</button>
+      <button class="btn-primary" id="savePocketBtn" onclick="savePocketNote()">Salvar no Caderno</button>
     </div>
   </div>
 </div>
@@ -880,7 +908,7 @@
     <p style="font-size:0.84rem; color:var(--text-muted);">Essa ação <strong>não pode ser desfeita</strong> e removerá a lei, todos os seus artigos, grifos, mnemônicos, anotações e vínculos da nuvem.</p>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-danger" onclick="confirmDeleteLaw()">Excluir permanentemente</button>
+      <button class="btn-danger" id="confirmDeleteLawBtn" onclick="confirmDeleteLaw()">Excluir permanentemente</button>
     </div>
   </div>
 </div>
@@ -951,6 +979,42 @@
       .replace(/'/g, '&#39;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
+  }
+
+  // ===== MEMÓRIA DE GUIAS ABERTAS/FECHADAS =====
+  function getOpenSet(storageKey) {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function toggleOpenSetItem(storageKey, itemKey, el) {
+    if (!el) return;
+    const isOpen = el.classList.toggle('open');
+    const set = getOpenSet(storageKey);
+    if (isOpen) set.add(itemKey);
+    else set.delete(itemKey);
+    try { localStorage.setItem(storageKey, JSON.stringify([...set])); } catch {}
+  }
+
+  // ===== INDICADOR MODERNO DE CARREGANDO / ENVIANDO / SALVANDO =====
+  async function withBtnLoading(btn, label, asyncFn) {
+    if (!btn) return await asyncFn();
+    const originalHtml = btn.innerHTML;
+    const originalDisabled = btn.disabled;
+    btn.disabled = true;
+    btn.classList.add('btn-loading');
+    btn.innerHTML = `<span class="vm-spinner"></span><span>${label}</span>`;
+    try {
+      return await asyncFn();
+    } finally {
+      btn.disabled = originalDisabled;
+      btn.classList.remove('btn-loading');
+      btn.innerHTML = originalHtml;
+    }
   }
 
   // ===== HISTÓRICO DE NAVEGAÇÃO (SETA VOLTAR) =====
@@ -1195,7 +1259,7 @@
   }
 
   async function loadAllFromCloud() {
-    setSyncStatus('warn', 'Sincronizando...');
+    setSyncStatus('warn', 'Carregando...');
     try {
       const metaSnap = await metaRef.get();
       if (metaSnap.exists) {
@@ -1222,7 +1286,7 @@
           const leg = legSnap.data();
           db = { laws: leg.laws || [], articles: leg.articles || [], pocketNotes: leg.pocketNotes || [], settings: leg.settings || { theme: 'light', fontSize: 16 } };
         }
-        setSyncStatus('warn', 'Migrando p/ blocos...');
+        setSyncStatus('warn', 'Enviando...');
         await saveAllToCloud();
       }
       if (!db.laws.some(l => l.id === currentLawId)) currentLawId = db.laws[0]?.id || null;
@@ -1256,7 +1320,7 @@
     const law = db.laws.find(l => l.id === lawId);
     if (!law) return false;
     const doWrite = async () => {
-      setSyncStatus('warn', 'Salvando blocos...');
+      setSyncStatus('warn', 'Salvando...');
       try {
         const lawArticles = db.articles.filter(a => a.lawId === lawId);
         const chunks = buildSectionChunks(lawArticles);
@@ -1324,11 +1388,18 @@
     }
   });
 
-  function doLogin() {
+  async function doLogin() {
     const email = document.getElementById('loginEmail').value.trim();
     const pass = document.getElementById('loginPass').value;
+    const btn = document.getElementById('loginSubmitBtn');
     document.getElementById('loginError').textContent = '';
-    auth.signInWithEmailAndPassword(email, pass).catch(() => { document.getElementById('loginError').textContent = 'E-mail ou senha inválidos.'; });
+    await withBtnLoading(btn, 'Carregando...', async () => {
+      try {
+        await auth.signInWithEmailAndPassword(email, pass);
+      } catch {
+        document.getElementById('loginError').textContent = 'E-mail ou senha inválidos.';
+      }
+    });
   }
   function doLogout() { auth.signOut(); }
 
@@ -1385,11 +1456,14 @@
     const grouped = {}; laws.forEach(l => { (grouped[l.area] ||= []).push(l); });
     const keys = Object.keys(grouped);
     if (!keys.length) { grid.innerHTML = `<p style="color:var(--text-muted);">Nenhuma lei cadastrada ainda. Clique em "+ Adicionar Lei".</p>`; return; }
-    keys.forEach((area, i) => {
+    const openAreas = getOpenSet('vm_open_areas');
+    keys.forEach(area => {
       const group = document.createElement('div');
-      group.className = 'area-group' + (onlyFavs || i === 0 ? ' open' : '');
+      const isOpen = onlyFavs || openAreas.has(area);
+      group.className = 'area-group' + (isOpen ? ' open' : '');
+      const safeArea = escAttr(area);
       group.innerHTML = `
-        <button class="area-header" onclick="this.parentElement.classList.toggle('open')">
+        <button class="area-header" onclick="toggleOpenSetItem('vm_open_areas', '${safeArea}', this.parentElement)">
           <span><span class="area-chevron">›</span> ${area}</span>
           <span style="color:var(--text-muted); font-size:0.85rem;">${grouped[area].length}</span>
         </button>
@@ -1633,7 +1707,6 @@
     return `<span class="juris-chip">${inner}${delBtn}</span>`;
   }
 
-  // Delegação de clique segura para abrir Juris/Lei vinculada e prints/PDFs
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-ref-open]');
     if (!btn) return;
@@ -1866,37 +1939,36 @@
   }
 
   async function saveWinboxChanges() {
-    const { artId, refId } = activeWinbox;
-    const a = db.articles.find(x => x.id === artId);
-    if (!a) return;
-    const val = document.getElementById('winboxNoteInput')?.value ?? '';
-    if (refId) {
-      a.refs = Array.isArray(a.refs) ? a.refs : [];
-      const ref = a.refs.find(r => r.id === refId);
-      if (ref) {
-        ref.note = val;
-        const tmp = document.createElement('div');
-        tmp.innerHTML = a.html;
-        const span = tmp.querySelector(`[data-ref-id="${refId}"]`);
-        if (span) {
-          span.setAttribute('title', val.trim() ? val.trim().slice(0, 140) : 'Clique para ver/editar');
-          a.html = tmp.innerHTML;
+    const btn = document.querySelector('#winboxFooter .btn-primary');
+    await withBtnLoading(btn, 'Salvando...', async () => {
+      const { artId, refId } = activeWinbox;
+      const a = db.articles.find(x => x.id === artId);
+      if (!a) return;
+      const val = document.getElementById('winboxNoteInput')?.value ?? '';
+      if (refId) {
+        a.refs = Array.isArray(a.refs) ? a.refs : [];
+        const ref = a.refs.find(r => r.id === refId);
+        if (ref) {
+          ref.note = val;
+          const tmp = document.createElement('div');
+          tmp.innerHTML = a.html;
+          const span = tmp.querySelector(`[data-ref-id="${refId}"]`);
+          if (span) {
+            span.setAttribute('title', val.trim() ? val.trim().slice(0, 140) : 'Clique para ver/editar');
+            a.html = tmp.innerHTML;
+          }
         }
+        winboxOriginalSnapshot = { note: val, mnemonic: '' };
+      } else {
+        a.note = val;
+        const mn = document.getElementById('winboxMnemonicInput');
+        const mnVal = mn ? normalizeLegalText(mn.value.trim()) : (a.mnemonic || '');
+        if (mn) a.mnemonic = mnVal;
+        winboxOriginalSnapshot = { note: val, mnemonic: mnVal };
       }
-      winboxOriginalSnapshot = { note: val, mnemonic: '' };
-    } else {
-      a.note = val;
-      const mn = document.getElementById('winboxMnemonicInput');
-      const mnVal = mn ? normalizeLegalText(mn.value.trim()) : (a.mnemonic || '');
-      if (mn) a.mnemonic = mnVal;
-      winboxOriginalSnapshot = { note: val, mnemonic: mnVal };
-    }
-    const ok = await saveLawToCloud(a.lawId, true);
-    renderCurrentLaw();
-    if (ok) {
-      const btn = document.querySelector('#winboxFooter .btn-primary');
-      if (btn) { btn.textContent = '✓ Salvo!'; setTimeout(() => { btn.textContent = '💾 Salvar alteração'; }, 1200); }
-    }
+      await saveLawToCloud(a.lawId, true);
+      renderCurrentLaw();
+    });
   }
 
   async function deleteRefFromArticle(artId, refId) {
@@ -1959,6 +2031,7 @@
   function renderPocket() {
     const q = normalizeLegalText(document.getElementById('searchPocket').value).toLowerCase();
     const container = document.getElementById('pocketList'); container.innerHTML = '';
+    const openPocket = getOpenSet('vm_open_pocket');
 
     const byLaw = new Map();
     db.articles.filter(hasBizu).forEach(a => {
@@ -1977,9 +2050,10 @@
     if (freeFiltered.length) {
       totalRendered += freeFiltered.length;
       const freeGroup = document.createElement('div');
-      freeGroup.className = 'pocket-law-group open';
+      const isFreeOpen = openPocket.has('__free__') || !!q;
+      freeGroup.className = 'pocket-law-group' + (isFreeOpen ? ' open' : '');
       freeGroup.innerHTML = `
-        <button class="pocket-law-header" onclick="this.parentElement.classList.toggle('open')">
+        <button class="pocket-law-header" onclick="toggleOpenSetItem('vm_open_pocket', '__free__', this.parentElement)">
           <span><span class="area-chevron">›</span> 📌 Notas Rápidas Avulsas</span>
           <span style="color:var(--text-muted); font-size:0.82rem;">${freeFiltered.length}</span>
         </button>
@@ -1998,9 +2072,10 @@
     for (const [lawId, group] of byLaw.entries()) {
       totalRendered += group.items.length;
       const el = document.createElement('div');
-      el.className = 'pocket-law-group open';
+      const isGrpOpen = openPocket.has(lawId) || !!q;
+      el.className = 'pocket-law-group' + (isGrpOpen ? ' open' : '');
       el.innerHTML = `
-        <button class="pocket-law-header" onclick="this.parentElement.classList.toggle('open')">
+        <button class="pocket-law-header" onclick="toggleOpenSetItem('vm_open_pocket', '${escAttr(lawId)}', this.parentElement)">
           <span><span class="area-chevron">›</span> ⚖️ ${group.name}</span>
           <span style="color:var(--text-muted); font-size:0.82rem;">${group.items.length} item(ns)</span>
         </button>
@@ -2051,9 +2126,13 @@
     const mnem = normalizeLegalText(document.getElementById('editArtMnemonic').value.trim());
     const rawHtml = document.getElementById('editArtHtml').value.trim();
     if (!rawHtml) return;
-    a.section = sec; a.number = num; a.mnemonic = mnem; a.html = rawHtml;
-    editingArticleId = null; closeModals(); renderCurrentLaw();
-    await saveLawToCloud(a.lawId, true);
+    const btn = document.getElementById('saveEditArtBtn');
+    await withBtnLoading(btn, 'Salvando...', async () => {
+      a.section = sec; a.number = num; a.mnemonic = mnem; a.html = rawHtml;
+      editingArticleId = null;
+      await saveLawToCloud(a.lawId, true);
+      closeModals(); renderCurrentLaw();
+    });
   }
 
   function clearJurisAttachment() {
@@ -2318,23 +2397,26 @@
       linkObj = { title, url: /^https?:\/\//i.test(url) ? url : 'https://' + url, quote: '' };
     }
 
-    if (jurisRefId) {
-      a.refs = Array.isArray(a.refs) ? a.refs : [];
-      let ref = a.refs.find(r => r.id === jurisRefId);
-      if (!ref) { ref = { id: jurisRefId, quote: jurisSelectedText || '', note: '', links: [] }; a.refs.push(ref); }
-      ref.links = Array.isArray(ref.links) ? ref.links : [];
-      ref.links.push(linkObj);
-    } else {
-      a.links = Array.isArray(a.links) ? a.links : [];
-      a.links.push(linkObj);
-    }
-    const rId = jurisRefId, rQuote = jurisSelectedText;
-    jurisArticleId = null; jurisRefId = null; jurisSelectedText = '';
-    clearJurisAttachment();
-    closeModals(); renderCurrentLaw();
-    await saveLawToCloud(a.lawId, true);
-    if (rId) openRefWinbox(a.id, rId, rQuote);
-    else if (document.getElementById('infoWinbox').classList.contains('open')) openArticleWinbox(a.id);
+    const btn = document.getElementById('saveJurisBtn');
+    await withBtnLoading(btn, 'Enviando...', async () => {
+      if (jurisRefId) {
+        a.refs = Array.isArray(a.refs) ? a.refs : [];
+        let ref = a.refs.find(r => r.id === jurisRefId);
+        if (!ref) { ref = { id: jurisRefId, quote: jurisSelectedText || '', note: '', links: [] }; a.refs.push(ref); }
+        ref.links = Array.isArray(ref.links) ? ref.links : [];
+        ref.links.push(linkObj);
+      } else {
+        a.links = Array.isArray(a.links) ? a.links : [];
+        a.links.push(linkObj);
+      }
+      const rId = jurisRefId, rQuote = jurisSelectedText;
+      jurisArticleId = null; jurisRefId = null; jurisSelectedText = '';
+      clearJurisAttachment();
+      await saveLawToCloud(a.lawId, true);
+      closeModals(); renderCurrentLaw();
+      if (rId) openRefWinbox(a.id, rId, rQuote);
+      else if (document.getElementById('infoWinbox').classList.contains('open')) openArticleWinbox(a.id);
+    });
   }
 
   async function removeJurisLink(artId, linkIdx) {
@@ -2497,14 +2579,17 @@
   }
   async function confirmDeleteLaw() {
     if (!pendingDeleteLawId) return;
-    const id = pendingDeleteLawId; pendingDeleteLawId = null;
-    db.laws = db.laws.filter(l => l.id !== id);
-    db.articles = db.articles.filter(a => a.lawId !== id);
-    if (currentLawId === id) currentLawId = db.laws[0]?.id || null;
-    focusedArticleId = null; focusedSection = null;
-    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {}
-    updateCounters(); closeModals(); showHome();
-    await deleteLawFromCloud(id);
+    const btn = document.getElementById('confirmDeleteLawBtn');
+    await withBtnLoading(btn, 'Excluindo...', async () => {
+      const id = pendingDeleteLawId; pendingDeleteLawId = null;
+      db.laws = db.laws.filter(l => l.id !== id);
+      db.articles = db.articles.filter(a => a.lawId !== id);
+      if (currentLawId === id) currentLawId = db.laws[0]?.id || null;
+      focusedArticleId = null; focusedSection = null;
+      try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (_) {}
+      updateCounters(); closeModals(); showHome();
+      await deleteLawFromCloud(id);
+    });
   }
   function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
 
@@ -2512,11 +2597,14 @@
     const area = normalizeLegalText(document.getElementById('newLawArea').value.trim());
     const name = normalizeLegalText(document.getElementById('newLawName').value.trim());
     if (!area || !name) return;
-    const id = 'law_' + Date.now();
-    db.laws.push({ id, area, name, fav: false });
-    document.getElementById('newLawArea').value = ''; document.getElementById('newLawName').value = '';
-    closeModals(); renderAreas(false);
-    await saveLawToCloud(id, true);
+    const btn = document.getElementById('saveLawBtn');
+    await withBtnLoading(btn, 'Salvando...', async () => {
+      const id = 'law_' + Date.now();
+      db.laws.push({ id, area, name, fav: false });
+      document.getElementById('newLawArea').value = ''; document.getElementById('newLawName').value = '';
+      await saveLawToCloud(id, true);
+      closeModals(); renderAreas(false);
+    });
   }
 
   async function saveNewArticle() {
@@ -2526,10 +2614,13 @@
     const mnemonic = normalizeLegalText(document.getElementById('artMnemonic').value.trim());
     const body = formatLegalLayout(document.getElementById('artBody').value.trim());
     if (!number || !body) return;
-    db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, mnemonic, html: body, read: false, note: '', links: [], refs: [] });
-    document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = ''; document.getElementById('artMnemonic').value = '';
-    closeModals(); openLaw(lawId);
-    await saveLawToCloud(lawId, true);
+    const btn = document.getElementById('saveArtBtn');
+    await withBtnLoading(btn, 'Salvando...', async () => {
+      db.articles.push({ id: 'art_' + Date.now(), lawId, section, number, mnemonic, html: body, read: false, note: '', links: [], refs: [] });
+      document.getElementById('artNumber').value = ''; document.getElementById('artBody').value = ''; document.getElementById('artMnemonic').value = '';
+      await saveLawToCloud(lawId, true);
+      closeModals(); openLaw(lawId);
+    });
   }
 
   async function processBulkImport() {
@@ -2539,54 +2630,56 @@
     if (!raw) return alert('Cole o texto da lei primeiro.');
 
     const btn = document.getElementById('bulkImportBtn');
-    btn.disabled = true; btn.textContent = 'Salvando na nuvem...';
+    await withBtnLoading(btn, 'Enviando...', async () => {
+      const lines = raw.split(/\r?\n/);
+      let currentSection = defaultSection, currentArtLines = [], added = 0;
+      const headingRegex = /^(TÍTULO|CAPÍTULO|SEÇÃO|SUBSEÇÃO|LIVRO|PARTE)\s+([IVXLCDM0-9A-Z-]+.*)?$/i;
+      const artStartRegex = /^\s*Art\.\s*\d+/i;
 
-    const lines = raw.split(/\r?\n/);
-    let currentSection = defaultSection, currentArtLines = [], added = 0;
-    const headingRegex = /^(TÍTULO|CAPÍTULO|SEÇÃO|SUBSEÇÃO|LIVRO|PARTE)\s+([IVXLCDM0-9A-Z-]+.*)?$/i;
-    const artStartRegex = /^\s*Art\.\s*\d+/i;
-
-    function flushArticle() {
-      if (!currentArtLines.length) return;
-      const text = formatLegalLayout(currentArtLines.join('\n').trim());
-      if (!text) return;
-      const match = text.match(/^(Art\.\s*\d+[º°a-zA-Z-]*)/i);
-      const number = match ? normalizeLegalText(match[1].trim()) : 'Art.';
-      db.articles.push({ id: 'art_' + Date.now() + '_' + added, lawId, section: currentSection, number, mnemonic: '', html: text, read: false, note: '', links: [], refs: [] });
-      added++; currentArtLines = [];
-    }
-
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i].trim();
-      if (!line) { if (currentArtLines.length) currentArtLines.push(''); continue; }
-      if (headingRegex.test(line)) {
-        flushArticle();
-        let fullHeading = line;
-        const nextLine = (lines[i + 1] || '').trim();
-        if (nextLine && !artStartRegex.test(nextLine) && !headingRegex.test(nextLine) && nextLine.length <= 90 && !nextLine.endsWith('.') && !nextLine.endsWith(';') && !nextLine.endsWith(':')) {
-          fullHeading += ' - ' + nextLine; i++;
-        }
-        currentSection = fullHeading.toUpperCase(); continue;
+      function flushArticle() {
+        if (!currentArtLines.length) return;
+        const text = formatLegalLayout(currentArtLines.join('\n').trim());
+        if (!text) return;
+        const match = text.match(/^(Art\.\s*\d+[º°a-zA-Z-]*)/i);
+        const number = match ? normalizeLegalText(match[1].trim()) : 'Art.';
+        db.articles.push({ id: 'art_' + Date.now() + '_' + added, lawId, section: currentSection, number, mnemonic: '', html: text, read: false, note: '', links: [], refs: [] });
+        added++; currentArtLines = [];
       }
-      if (artStartRegex.test(line)) { flushArticle(); currentArtLines.push(line); }
-      else if (currentArtLines.length) currentArtLines.push(line);
-    }
-    flushArticle();
 
-    if (!added) { btn.disabled = false; btn.textContent = 'Importar Artigos'; return alert('Não foi possível identificar artigos no texto.'); }
-    const ok = await saveLawToCloud(lawId, true);
-    btn.disabled = false; btn.textContent = 'Importar Artigos';
-    if (ok) { closeModals(); openLaw(lawId); alert(`${added} artigo(s) importado(s) em blocos seguros e salvos na nuvem!`); }
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) { if (currentArtLines.length) currentArtLines.push(''); continue; }
+        if (headingRegex.test(line)) {
+          flushArticle();
+          let fullHeading = line;
+          const nextLine = (lines[i + 1] || '').trim();
+          if (nextLine && !artStartRegex.test(nextLine) && !headingRegex.test(nextLine) && nextLine.length <= 90 && !nextLine.endsWith('.') && !nextLine.endsWith(';') && !nextLine.endsWith(':')) {
+            fullHeading += ' - ' + nextLine; i++;
+          }
+          currentSection = fullHeading.toUpperCase(); continue;
+        }
+        if (artStartRegex.test(line)) { flushArticle(); currentArtLines.push(line); }
+        else if (currentArtLines.length) currentArtLines.push(line);
+      }
+      flushArticle();
+
+      if (!added) { return alert('Não foi possível identificar artigos no texto.'); }
+      const ok = await saveLawToCloud(lawId, true);
+      if (ok) { closeModals(); openLaw(lawId); alert(`${added} artigo(s) importado(s) em blocos seguros e salvos na nuvem!`); }
+    });
   }
 
-  function savePocketNote() {
+  async function savePocketNote() {
     const category = normalizeLegalText(document.getElementById('pkCategory').value.trim()) || 'Geral';
     const title = normalizeLegalText(document.getElementById('pkTitle').value.trim());
     const content = normalizeLegalText(document.getElementById('pkContent').value.trim());
     if (!title || !content) return;
-    db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content });
-    document.getElementById('pkCategory').value = ''; document.getElementById('pkTitle').value = ''; document.getElementById('pkContent').value = '';
-    saveMetaToCloud(); closeModals(); showPocket();
+    const btn = document.getElementById('savePocketBtn');
+    await withBtnLoading(btn, 'Salvando...', async () => {
+      db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content });
+      document.getElementById('pkCategory').value = ''; document.getElementById('pkTitle').value = ''; document.getElementById('pkContent').value = '';
+      await saveMetaToCloud(); closeModals(); showPocket();
+    });
   }
 
   function exportBackup() {

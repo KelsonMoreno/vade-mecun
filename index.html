@@ -452,6 +452,74 @@
       .compare-grid { grid-template-columns: 1fr; }
     }
 
+    /* Estudo Reverso (Pegadinhas de Banca) */
+    .article-text .rev-span {
+      border-bottom: 2px dashed #0d9488;
+      background: rgba(13, 148, 136, 0.13);
+      cursor: pointer;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+    .article-text .rev-span:hover { background: rgba(13, 148, 136, 0.28); }
+    .rev-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid #0d9488;
+      border-radius: 10px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rev-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rev-banca-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(13, 148, 136, 0.15);
+      border: 1px solid rgba(13, 148, 136, 0.45);
+      color: #0f766e;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    body.dark .rev-banca-badge { color: #5eead4; }
+    .rev-trap-tag {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-radius: 6px;
+      padding: 2px 8px;
+    }
+    .rev-question {
+      font-size: 0.93rem;
+      color: var(--text);
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+    .rev-answer-box {
+      display: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid #10b981;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.89rem;
+      white-space: pre-wrap;
+      color: var(--text);
+    }
+    .rev-answer-box.open { display: block; }
+
     .juris-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .juris-chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -718,7 +786,8 @@
       </button>
       <div class="nav-group-items">
         <button class="nav-item active" id="navHome" onclick="showHome()"><span>📖 Vade Mecum</span></button>
-        <button class="nav-item" id="navPocket" onclick="showPocket()"><span>📱 Caderno de Bolso</span><span class="nav-badge" id="pocketCount">0</span></button>
+        <button class="nav-item" id="navPocket" onclick="showPocket('all')"><span>📱 Caderno de Bolso</span><span class="nav-badge" id="pocketCount">0</span></button>
+        <button class="nav-item" id="navReverse" onclick="showPocket('reverse')"><span>🎯 Estudo Reverso</span><span class="nav-badge" id="reverseSideCount">0</span></button>
         <button class="nav-item" id="navFavs" onclick="showFavs()"><span>⭐ Favoritas</span><span class="nav-badge" id="favCount">0</span></button>
       </div>
     </div>
@@ -842,12 +911,16 @@
             <h2>📱 Caderno de Bolso (por Lei)</h2>
             <p style="font-size:0.86rem; color:var(--text-muted);">Todos os seus grifos, mnemônicos, anotações individuais e vínculos organizados por lei.</p>
           </div>
-          <button class="btn-primary" onclick="openAddPocketModal()">+ Nota Rápida</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="icon-btn" onclick="openReverseModal()">+ Pegadinha de Banca</button>
+            <button class="btn-primary" onclick="openAddPocketModal()">+ Nota Rápida</button>
+          </div>
         </div>
         <div class="pocket-tabs">
           <button class="pocket-tab active" id="pkTabAll" onclick="switchPocketTab('all')">📚 Tudo (por Lei)</button>
           <button class="pocket-tab" id="pkTabMnem" onclick="switchPocketTab('mnemonics')">🧠 Mnemônicos (Leitura Rápida) <span class="nav-badge" id="pocketMnemCount">0</span></button>
           <button class="pocket-tab" id="pkTabClf" onclick="switchPocketTab('classifications')">📊 Qualif. x Majorantes <span class="nav-badge" id="pocketClfCount">0</span></button>
+          <button class="pocket-tab" id="pkTabRev" onclick="switchPocketTab('reverse')">🎯 Estudo Reverso <span class="nav-badge" id="pocketRevCount">0</span></button>
         </div>
         <div class="filter-bar">
           <input type="text" class="input-search" id="searchPocket" placeholder="Filtrar bizus, leis, mnemônicos ou palavras-chave..." oninput="renderPocket()">
@@ -867,6 +940,7 @@
   <button class="sel-btn" onmousedown="event.preventDefault(); openNoteFromSelection(); hideSelectionToolbar()">📝 Nota</button>
   <button class="sel-btn" onmousedown="event.preventDefault(); openMnemonicFromSelection(); hideSelectionToolbar()">🧠 Mnemônico</button>
   <button class="sel-btn" onmousedown="event.preventDefault(); openClassifyFromSelection(); hideSelectionToolbar()">⚖️ Classificar</button>
+  <button class="sel-btn" onmousedown="event.preventDefault(); openReverseFromSelection(); hideSelectionToolbar()">🎯 Pegadinha</button>
   <button class="sel-btn" onmousedown="event.preventDefault(); openJurisFromSelection(); hideSelectionToolbar()">🔗 Juris / Lei</button>
   <button class="sel-btn" title="Limpar grifo" onmousedown="event.preventDefault(); clearHighlightSelection(); hideSelectionToolbar()">🧽</button>
 </div>
@@ -1091,6 +1165,52 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="reverseModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal" style="max-width:560px;">
+    <h3>🎯 Estudo Reverso (Pegadinha de Banca)</h3>
+    <p style="font-size:0.8rem; color:var(--text-muted);" id="revArtContextLabel">Salve questões, assertivas ou trechos onde a banca costuma cobrar pegadinhas.</p>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Banca examinadora:</label>
+        <input type="text" id="revBancaInput" list="bancasDatalist" placeholder="Ex: IDIB, FGV, CESPE...">
+        <datalist id="bancasDatalist">
+          <option value="IDIB">
+          <option value="FGV">
+          <option value="CEBRASPE / CESPE">
+          <option value="FCC">
+          <option value="VUNESP">
+          <option value="IBFC">
+          <option value="AOCP">
+          <option value="QUADRIX">
+        </datalist>
+      </div>
+      <div>
+        <label style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Tipo de pegadinha:</label>
+        <select id="revTrapTypeSelect">
+          <option value="Exceção virou regra">Exceção virou regra</option>
+          <option value="Trocou prazo / fração">Trocou prazo / fração</option>
+          <option value="Trocou 'pode' por 'deve'">Trocou "pode" por "deve"</option>
+          <option value="Qualificadora x Majorante">Qualificadora x Majorante</option>
+          <option value="Supressão de palavra-chave">Supressão de palavra-chave</option>
+          <option value="Conceito / competência trocada">Conceito / competência trocada</option>
+          <option value="Jurisprudência / Súmula">Jurisprudência / Súmula</option>
+        </select>
+      </div>
+    </div>
+    <input type="text" id="revSubjectInput" placeholder="Matéria / Lei (ex: Direito Penal - Art. 157, CTB)">
+    <textarea id="revQuestionInput" rows="4" placeholder="Cole a questão, assertiva falsa/verdadeira ou trecho da pegadinha..."></textarea>
+    <textarea id="revAnswerInput" rows="4" placeholder="Gabarito / Correção: explique por que está certo ou errado e o que a lei realmente diz..."></textarea>
+    <label id="revMarkWrapper" style="display:none; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted); cursor:pointer;">
+      <input type="checkbox" id="revMarkText" checked style="width:auto;">
+      <span>Destacar o trecho selecionado no texto do artigo</span>
+    </label>
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
+      <button class="btn-primary" id="saveRevBtn" onclick="saveReverseNote()">Salvar no Estudo Reverso</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="pocketModal" onclick="if(event.target===this) closeModals()">
   <div class="modal">
     <h3>Nova Nota Rápida (Caderno de Bolso)</h3>
@@ -1169,6 +1289,7 @@
 
   let db = JSON.parse(localStorage.getItem(KEY)) || seed;
   db.pocketNotes ||= [];
+  db.reverseNotes ||= [];
   db.settings ||= { theme: localStorage.getItem('vade_mecum_theme') || 'light', fontSize: 16 };
 
   let currentLawId = db.laws[0]?.id || null;
@@ -1194,6 +1315,8 @@
   let pocketClfFilter = 'all';
   let compareArtA = '';
   let compareArtB = '';
+  let pendingRev = { lawId: '', artId: '', quote: '', range: null };
+  let pocketRevBancaFilter = 'all';
 
   const CLF_META = {
     qualificadora: { icon: '🔴', label: 'Qualificadora', plural: 'Qualificadoras' },
@@ -1507,12 +1630,12 @@
             articles.push(...data.articles);
           }
         }
-        db = { laws, articles, pocketNotes: meta.pocketNotes || [], settings: meta.settings || { theme: 'light', fontSize: 16 } };
+        db = { laws, articles, pocketNotes: meta.pocketNotes || [], reverseNotes: meta.reverseNotes || [], settings: meta.settings || { theme: 'light', fontSize: 16 } };
       } else {
         const legSnap = await legacyRef.get();
         if (legSnap.exists) {
           const leg = legSnap.data();
-          db = { laws: leg.laws || [], articles: leg.articles || [], pocketNotes: leg.pocketNotes || [], settings: leg.settings || { theme: 'light', fontSize: 16 } };
+          db = { laws: leg.laws || [], articles: leg.articles || [], pocketNotes: leg.pocketNotes || [], reverseNotes: leg.reverseNotes || [], settings: leg.settings || { theme: 'light', fontSize: 16 } };
         }
         setSyncStatus('warn', 'Enviando...');
         await saveAllToCloud();
@@ -1533,7 +1656,7 @@
     if (!auth.currentUser) return;
     setSyncStatus('warn', 'Salvando...');
     try {
-      await metaRef.set({ pocketNotes: db.pocketNotes || [], settings: db.settings || { theme: 'light', fontSize: 16 }, updatedAt: Date.now() });
+      await metaRef.set({ pocketNotes: db.pocketNotes || [], reverseNotes: db.reverseNotes || [], settings: db.settings || { theme: 'light', fontSize: 16 }, updatedAt: Date.now() });
       setSyncStatus('online', 'Salvo na nuvem');
     } catch (err) {
       console.error('Erro ao salvar meta:', err);
@@ -1636,6 +1759,7 @@
       (a.mnemonic && a.mnemonic.trim()) ||
       (Array.isArray(a.mnemonics) && a.mnemonics.length > 0) ||
       (Array.isArray(a.classifications) && a.classifications.length > 0) ||
+      (db.reverseNotes || []).some(r => r.artId === a.id) ||
       (a.html && a.html.includes('<mark')) ||
       (Array.isArray(a.links) && a.links.length > 0) ||
       (Array.isArray(a.refs) && a.refs.length > 0);
@@ -1654,7 +1778,10 @@
 
   function updateCounters() {
     document.getElementById('favCount').textContent = db.laws.filter(l => l.fav).length;
-    document.getElementById('pocketCount').textContent = db.articles.filter(hasBizu).length + db.pocketNotes.length;
+    const revCount = (db.reverseNotes || []).length;
+    document.getElementById('pocketCount').textContent = db.articles.filter(hasBizu).length + db.pocketNotes.length + revCount;
+    const revSide = document.getElementById('reverseSideCount');
+    if (revSide) revSide.textContent = revCount;
   }
 
   function refreshActiveView() {
@@ -1684,9 +1811,16 @@
     document.getElementById('homeView').classList.add('active');
     renderAreas(true);
   }
-  function showPocket() {
+  function showPocket(tab = null) {
     pushNavHistory();
-    setActiveNav('navPocket');
+    if (tab) {
+      pocketTab = tab;
+      document.getElementById('pkTabAll')?.classList.toggle('active', tab === 'all');
+      document.getElementById('pkTabMnem')?.classList.toggle('active', tab === 'mnemonics');
+      document.getElementById('pkTabClf')?.classList.toggle('active', tab === 'classifications');
+      document.getElementById('pkTabRev')?.classList.toggle('active', tab === 'reverse');
+    }
+    setActiveNav(pocketTab === 'reverse' ? 'navReverse' : 'navPocket');
     document.getElementById('pocketView').classList.add('active');
     renderPocket();
   }
@@ -2285,9 +2419,161 @@
     document.getElementById('readOnlyModal').classList.add('open');
   }
 
+  function openReverseModal(prefill = null) {
+    pendingRev = prefill || { lawId: '', artId: '', quote: '', range: null };
+    const lbl = document.getElementById('revArtContextLabel');
+    const markWrap = document.getElementById('revMarkWrapper');
+    if (pendingRev.artId) {
+      const a = db.articles.find(x => x.id === pendingRev.artId);
+      const law = db.laws.find(l => l.id === pendingRev.lawId);
+      lbl.textContent = `Vinculado a: ${law ? law.name + ' • ' : ''}${a ? a.number : ''}`;
+      document.getElementById('revSubjectInput').value = `${law ? law.name : ''}${a ? ' - ' + a.number : ''}`;
+      document.getElementById('revQuestionInput').value = pendingRev.quote || '';
+      markWrap.style.display = pendingRev.range ? 'flex' : 'none';
+      document.getElementById('revMarkText').checked = true;
+    } else {
+      lbl.textContent = 'Salve questões, assertivas ou trechos onde a banca costuma cobrar pegadinhas.';
+      document.getElementById('revSubjectInput').value = '';
+      document.getElementById('revQuestionInput').value = '';
+      markWrap.style.display = 'none';
+    }
+    document.getElementById('revBancaInput').value = '';
+    document.getElementById('revTrapTypeSelect').value = 'Exceção virou regra';
+    document.getElementById('revAnswerInput').value = '';
+    document.getElementById('reverseModal').classList.add('open');
+    applySmartTypingAll();
+    setTimeout(() => document.getElementById('revBancaInput')?.focus(), 40);
+  }
+
+  function openReverseFromSelection() {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return alert('Selecione um trecho do artigo primeiro.');
+    const range = sel.getRangeAt(0);
+    const parent = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer.closest('.article-text')
+      : range.commonAncestorContainer.parentElement?.closest('.article-text');
+    if (!parent) return;
+    const artId = parent.dataset.id;
+    const a = db.articles.find(x => x.id === artId);
+    const quote = sel.toString().trim();
+    openReverseModal({ lawId: a ? a.lawId : currentLawId, artId, quote, range: range.cloneRange() });
+  }
+
+  async function saveReverseNote() {
+    const banca = normalizeLegalText(document.getElementById('revBancaInput').value.trim()) || 'Geral';
+    const trapType = document.getElementById('revTrapTypeSelect').value || 'Pegadinha';
+    const subject = normalizeLegalText(document.getElementById('revSubjectInput').value.trim()) || 'Geral';
+    const question = normalizeLegalText(document.getElementById('revQuestionInput').value.trim());
+    const answer = normalizeLegalText(document.getElementById('revAnswerInput').value.trim());
+    if (!question) return alert('Digite ou cole a questão / trecho da pegadinha.');
+
+    const revId = 'rev_' + Date.now();
+    const shouldMark = document.getElementById('revMarkText')?.checked;
+    const btn = document.getElementById('saveRevBtn');
+
+    await withBtnLoading(btn, 'Salvando...', async () => {
+      if (pendingRev.artId && shouldMark && pendingRev.range) {
+        try {
+          const span = document.createElement('span');
+          span.className = 'rev-span';
+          span.dataset.revId = revId;
+          span.title = `🎯 Pegadinha (${banca}): ${trapType}`;
+          pendingRev.range.surroundContents(span);
+          const a = db.articles.find(x => x.id === pendingRev.artId);
+          const artEl = document.querySelector(`.article-text[data-id="${pendingRev.artId}"]`);
+          if (a && artEl) {
+            a.html = artEl.innerHTML;
+            await saveLawToCloud(a.lawId, true);
+          }
+        } catch (_) {
+          // Se cruzar outro grifo existente, salva a pegadinha normalmente sem erro
+        }
+      }
+
+      db.reverseNotes = Array.isArray(db.reverseNotes) ? db.reverseNotes : [];
+      db.reverseNotes.unshift({
+        id: revId,
+        banca,
+        trapType,
+        subject,
+        question,
+        answer,
+        lawId: pendingRev.lawId || '',
+        artId: pendingRev.artId || '',
+        createdAt: Date.now()
+      });
+
+      pendingRev = { lawId: '', artId: '', quote: '', range: null };
+      window.getSelection()?.removeAllRanges();
+      await saveMetaToCloud();
+      closeModals();
+      if (document.getElementById('readerView').classList.contains('active')) renderCurrentLaw();
+      if (document.getElementById('pocketView').classList.contains('active')) renderPocket();
+    });
+  }
+
+  async function deleteReverseNote(revId) {
+    if (!confirm('Excluir esta pegadinha do Estudo Reverso?')) return;
+    const item = (db.reverseNotes || []).find(r => r.id === revId);
+    db.reverseNotes = (db.reverseNotes || []).filter(r => r.id !== revId);
+    if (item && item.artId) {
+      const a = db.articles.find(x => x.id === item.artId);
+      if (a && a.html && a.html.includes(`data-rev-id="${revId}"`)) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = a.html;
+        const span = tmp.querySelector(`[data-rev-id="${revId}"]`);
+        if (span) span.replaceWith(document.createTextNode(span.textContent));
+        a.html = tmp.innerHTML;
+        await saveLawToCloud(a.lawId, true);
+      }
+    }
+    await saveMetaToCloud();
+    refreshActiveView();
+  }
+
+  function openReverseReadOnly(revId) {
+    const r = (db.reverseNotes || []).find(x => x.id === revId);
+    if (!r) return;
+    document.getElementById('roTitle').textContent = `🎯 Estudo Reverso • ${r.banca}`;
+    document.getElementById('roBody').innerHTML = `
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span class="rev-banca-badge">🏛️ ${r.banca}</span>
+        ${r.trapType ? `<span class="rev-trap-tag">${r.trapType}</span>` : ''}
+        <span style="font-size:0.8rem; color:var(--text-muted);">${r.subject || ''}</span>
+      </div>
+      <div class="ro-quote">${r.question}</div>
+      ${r.answer ? `<div class="ro-text"><strong>✅ Gabarito / Correção:</strong>\n${r.answer}</div>` : `<p style="color:var(--text-muted); font-size:0.88rem;">Sem explicação cadastrada.</p>`}
+    `;
+    document.getElementById('roEditBtn').onclick = () => {
+      closeReadOnlyModal();
+      showPocket('reverse');
+    };
+    document.getElementById('readOnlyModal').classList.add('open');
+  }
+
+  function setPocketRevBanca(banca) {
+    pocketRevBancaFilter = banca;
+    renderPocket();
+  }
+
+  function toggleRevAnswer(revId, btn) {
+    const box = document.getElementById('rev-ans-' + revId);
+    if (!box) return;
+    const isOpen = box.classList.toggle('open');
+    if (btn) btn.textContent = isOpen ? '🙈 Ocultar gabarito' : '👁️ Ver gabarito';
+  }
+
   function handleArticleClick(e, artId) {
     const sel = window.getSelection();
     if (sel && !sel.isCollapsed) return;
+    const revEl = e.target.closest('.rev-span');
+    if (revEl && revEl.dataset.revId) {
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
+        openReverseReadOnly(revEl.dataset.revId);
+      }, 220);
+      return;
+    }
     const clfEl = e.target.closest('.clf-span');
     if (clfEl && clfEl.dataset.clfId) {
       clearTimeout(clickTimer);
@@ -2489,6 +2775,9 @@
     document.getElementById('pkTabAll')?.classList.toggle('active', tab === 'all');
     document.getElementById('pkTabMnem')?.classList.toggle('active', tab === 'mnemonics');
     document.getElementById('pkTabClf')?.classList.toggle('active', tab === 'classifications');
+    document.getElementById('pkTabRev')?.classList.toggle('active', tab === 'reverse');
+    setActiveNav(tab === 'reverse' ? 'navReverse' : 'navPocket');
+    document.getElementById('pocketView').classList.add('active');
     renderPocket();
   }
 
@@ -2543,6 +2832,63 @@
     if (mnemCountEl) mnemCountEl.textContent = totalMnems;
     const clfCountEl = document.getElementById('pocketClfCount');
     if (clfCountEl) clfCountEl.textContent = totalClfs;
+    const revAll = Array.isArray(db.reverseNotes) ? db.reverseNotes : [];
+    const revCountEl = document.getElementById('pocketRevCount');
+    if (revCountEl) revCountEl.textContent = revAll.length;
+
+    if (pocketTab === 'reverse') {
+      if (!revAll.length) {
+        container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhuma pegadinha salva no Estudo Reverso ainda. Clique em <strong>+ Pegadinha de Banca</strong> acima ou selecione um trecho na lei e clique em <strong>🎯 Pegadinha</strong>.</p>`;
+        return;
+      }
+
+      const bancas = [...new Set(revAll.map(r => (r.banca || 'Geral').trim()))];
+      if (pocketRevBancaFilter !== 'all' && !bancas.includes(pocketRevBancaFilter)) {
+        pocketRevBancaFilter = 'all';
+      }
+
+      const pillsHtml = `
+        <div class="clf-filter-pills">
+          <button class="clf-filter-pill ${pocketRevBancaFilter==='all'?'active':''}" onclick="setPocketRevBanca('all')">Todas as bancas (${revAll.length})</button>
+          ${bancas.map(b => {
+            const cnt = revAll.filter(r => (r.banca || 'Geral').trim() === b).length;
+            const safeB = b.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            return `<button class="clf-filter-pill ${pocketRevBancaFilter===b?'active':''}" onclick="setPocketRevBanca('${safeB}')">🏛️ ${b} (${cnt})</button>`;
+          }).join('')}
+        </div>`;
+
+      const filteredRev = revAll.filter(r => {
+        const b = (r.banca || 'Geral').trim();
+        if (pocketRevBancaFilter !== 'all' && b !== pocketRevBancaFilter) return false;
+        if (!q) return true;
+        return normalizeLegalText(`${b} ${r.trapType || ''} ${r.subject || ''} ${r.question || ''} ${r.answer || ''}`).toLowerCase().includes(q);
+      });
+
+      const cardsHtml = filteredRev.length ? `<div style="display:flex; flex-direction:column; gap:10px;">` + filteredRev.map(r => `
+        <div class="rev-card">
+          <div class="rev-card-top">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="rev-banca-badge">🏛️ ${r.banca || 'Geral'}</span>
+              ${r.trapType ? `<span class="rev-trap-tag">${r.trapType}</span>` : ''}
+            </div>
+            <span style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">${r.subject || ''}</span>
+          </div>
+          <div class="rev-question">${r.question}</div>
+          ${r.answer ? `<div class="rev-answer-box" id="rev-ans-${r.id}"><strong>✅ Gabarito / Correção:</strong>\n${r.answer}</div>` : ''}
+          <div class="pocket-footer" style="margin-top:2px;">
+            <div>
+              ${r.answer ? `<button class="mini-btn" onclick="toggleRevAnswer('${r.id}', this)">👁️ Ver gabarito</button>` : `<span style="font-size:0.74rem; color:var(--text-muted);">Sem gabarito registrado</span>`}
+            </div>
+            <div style="display:flex; gap:6px;">
+              ${r.lawId && r.artId ? `<button class="mini-btn" onclick="openArticleOnly('${r.lawId}', '${r.artId}')">Abrir artigo</button>` : ''}
+              <button class="mini-btn" style="color:#ef4444;" onclick="deleteReverseNote('${r.id}')">Excluir</button>
+            </div>
+          </div>
+        </div>`).join('') + `</div>` : `<p style="color:var(--text-muted); padding:16px 0;">Nenhuma pegadinha encontrada para esse filtro.</p>`;
+
+      container.innerHTML = pillsHtml + cardsHtml;
+      return;
+    }
 
     if (pocketTab === 'classifications') {
       const classifiedArts = db.articles.filter(a => Array.isArray(a.classifications) && a.classifications.length > 0);
@@ -3435,6 +3781,16 @@
         hits.push({ tag: `Caderno • ${p.category}`, title: p.title, snippet: p.content.slice(0, 120), onClick: `closeModals(); showPocket();` });
       }
     });
+    (db.reverseNotes || []).forEach(r => {
+      if (normalizeLegalText(`${r.banca} ${r.trapType || ''} ${r.subject || ''} ${r.question} ${r.answer || ''}`).toLowerCase().includes(q)) {
+        hits.push({
+          tag: `Estudo Reverso • ${r.banca}`,
+          title: `${r.subject || 'Pegadinha'}${r.trapType ? ' (' + r.trapType + ')' : ''}`,
+          snippet: r.question.slice(0, 120) + (r.question.length > 120 ? '...' : ''),
+          onClick: `closeModals(); showPocket('reverse');`
+        });
+      }
+    });
     res.innerHTML = hits.length
       ? hits.slice(0, 30).map(h => `<button class="search-result-item" onclick="${h.onClick}"><div class="sr-tag">${h.tag}</div><div class="sr-title">${h.title}</div><div class="sr-snippet">${h.snippet}</div></button>`).join('')
       : `<p style="font-size:0.84rem; color:var(--text-muted); padding:8px 0;">Nenhum resultado encontrado.</p>`;
@@ -3612,7 +3968,7 @@
       try {
         const d = JSON.parse(ev.target.result);
         if (d.laws && d.articles) {
-          db = d; db.pocketNotes ||= []; db.settings ||= { theme: 'light', fontSize: 16 };
+          db = d; db.pocketNotes ||= []; db.reverseNotes ||= []; db.settings ||= { theme: 'light', fontSize: 16 };
           applySettings(); await saveAllToCloud(); showHome();
           alert('Backup importado e dividido em blocos na nuvem!');
         }

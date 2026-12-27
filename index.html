@@ -344,6 +344,46 @@
       color: #a16207; border-radius: 8px; padding: 4px 10px; font-size: 0.8rem; font-weight: 600;
     }
     body.dark .mnemonic-badge { color: #fde047; }
+    .article-text .mnem-span {
+      border-bottom: 2px solid #eab308;
+      background: rgba(250, 204, 21, 0.16);
+      cursor: pointer;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+    .article-text .mnem-span:hover { background: rgba(250, 204, 21, 0.34); }
+    .mnemonic-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .mnemonic-list .mnemonic-badge { margin-top: 0; }
+    .pocket-tabs {
+      display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .pocket-tab {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--text-muted); border-radius: 999px;
+      padding: 7px 14px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pocket-tab:hover { color: var(--text); border-color: var(--accent); }
+    .pocket-tab.active {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .pocket-tab.active .nav-badge { color: #fde047; }
+    .mnem-quick-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-left: 4px solid #eab308; border-radius: 10px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .mnem-quick-title {
+      font-size: 1.04rem; font-weight: 800; color: #a16207;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    body.dark .mnem-quick-title { color: #fde047; }
+    .mnem-quick-explain { font-size: 0.9rem; color: var(--text); white-space: pre-wrap; }
+    .mnem-quick-quote {
+      font-size: 0.8rem; color: var(--text-muted); font-style: italic;
+      border-left: 2px solid var(--border); padding-left: 8px;
+    }
 
     .juris-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .juris-chip {
@@ -736,6 +776,10 @@
           </div>
           <button class="btn-primary" onclick="openAddPocketModal()">+ Nota Rápida</button>
         </div>
+        <div class="pocket-tabs">
+          <button class="pocket-tab active" id="pkTabAll" onclick="switchPocketTab('all')">📚 Tudo (por Lei)</button>
+          <button class="pocket-tab" id="pkTabMnem" onclick="switchPocketTab('mnemonics')">🧠 Mnemônicos (Leitura Rápida) <span class="nav-badge" id="pocketMnemCount">0</span></button>
+        </div>
         <div class="filter-bar">
           <input type="text" class="input-search" id="searchPocket" placeholder="Filtrar bizus, leis, mnemônicos ou palavras-chave..." oninput="renderPocket()">
         </div>
@@ -752,6 +796,7 @@
   <button class="sel-dot" style="background:#bbf7d0;" title="Grifar Verde (Conceito)" onmousedown="event.preventDefault(); highlightText('hl-green'); hideSelectionToolbar()"></button>
   <button class="sel-dot" style="background:#bfdbfe;" title="Grifar Azul (Dúvida)" onmousedown="event.preventDefault(); highlightText('hl-blue'); hideSelectionToolbar()"></button>
   <button class="sel-btn" onmousedown="event.preventDefault(); openNoteFromSelection(); hideSelectionToolbar()">📝 Nota</button>
+  <button class="sel-btn" onmousedown="event.preventDefault(); openMnemonicFromSelection(); hideSelectionToolbar()">🧠 Mnemônico</button>
   <button class="sel-btn" onmousedown="event.preventDefault(); openJurisFromSelection(); hideSelectionToolbar()">🔗 Juris / Lei</button>
   <button class="sel-btn" title="Limpar grifo" onmousedown="event.preventDefault(); clearHighlightSelection(); hideSelectionToolbar()">🧽</button>
 </div>
@@ -934,6 +979,23 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="mnemonicModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal" style="max-width:520px;">
+    <h3>🧠 Salvar Mnemônico (Leitura Rápida)</h3>
+    <div id="mnemQuotePreview" class="ro-quote" style="display:none;"></div>
+    <input type="text" id="mnemTitleInput" placeholder="Mnemônico / Sigla (ex: LUTA, FDS, LIMPE)" onkeydown="if(event.key==='Enter') saveSelectionMnemonic()">
+    <textarea id="mnemExplainInput" rows="3" placeholder="Significado / Bizu rápido (opcional, ex: Lugar = Ubiquidade; Tempo = Atividade)"></textarea>
+    <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted); cursor:pointer;">
+      <input type="checkbox" id="mnemMarkText" checked style="width:auto;">
+      <span>Destacar o trecho selecionado no texto do artigo</span>
+    </label>
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
+      <button class="btn-primary" id="saveMnemBtn" onclick="saveSelectionMnemonic()">Salvar no Caderno</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="pocketModal" onclick="if(event.target===this) closeModals()">
   <div class="modal">
     <h3>Nova Nota Rápida (Caderno de Bolso)</h3>
@@ -1031,6 +1093,8 @@
   let winboxOriginalSnapshot = { note: '', mnemonic: '' };
   window._jurisFlatOptions = [];
   let pendingJurisAttachment = null;
+  let pocketTab = 'all';
+  let pendingMnem = { artId: null, quote: '', range: null };
 
   function escAttr(str) {
     return String(str ?? '')
@@ -1463,9 +1527,21 @@
   function hasBizu(a) {
     return (a.note && a.note.trim()) ||
       (a.mnemonic && a.mnemonic.trim()) ||
+      (Array.isArray(a.mnemonics) && a.mnemonics.length > 0) ||
       (a.html && a.html.includes('<mark')) ||
       (Array.isArray(a.links) && a.links.length > 0) ||
       (Array.isArray(a.refs) && a.refs.length > 0);
+  }
+
+  function getArticleMnemonicsList(a) {
+    const list = [];
+    if (a.mnemonic && a.mnemonic.trim()) {
+      list.push({ id: '__legacy__', title: a.mnemonic.trim(), explain: '', quote: '', legacy: true });
+    }
+    if (Array.isArray(a.mnemonics)) {
+      a.mnemonics.forEach(m => list.push(m));
+    }
+    return list;
   }
 
   function updateCounters() {
@@ -1694,7 +1770,11 @@
         <div class="juris-list">
           ${links.map((lk, li) => renderLinkChip(lk, `removeJurisLink('${a.id}', ${li})`, { artId: a.id, refId: null, idx: li })).join('')}
         </div>` : '';
-      const mnemHtml = (a.mnemonic && a.mnemonic.trim()) ? `<div class="mnemonic-badge">🧠 ${a.mnemonic}</div>` : '';
+      const mnems = getArticleMnemonicsList(a);
+      const mnemHtml = mnems.length ? `
+        <div class="mnemonic-list">
+          ${mnems.map(m => `<span class="mnemonic-badge" title="${escAttr(m.quote || m.explain || '')}">🧠 <strong>${m.title}</strong>${m.explain ? ` — ${m.explain}` : ''}${!m.legacy ? `<button type="button" class="juris-del" title="Remover mnemônico" onclick="event.stopPropagation(); removeArticleMnemonic('${a.id}', '${m.id}')">✕</button>` : ''}</span>`).join('')}
+        </div>` : '';
 
       return `${hdr}
         <div class="article-block" id="art-dom-${a.id}">
@@ -1785,11 +1865,11 @@
       if (cleanJump && !matchesArticleSelection(a.number, cleanJump)) return false;
       if (searchIsArtSelection) {
         if (!matchesArticleSelection(a.number, cleanSearch)) return false;
-      } else if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note || ''} ${a.mnemonic || ''}`).toLowerCase().includes(search)) {
+      } else if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note || ''} ${a.mnemonic || ''} ${(a.mnemonics || []).map(m => `${m.title} ${m.explain || ''} ${m.quote || ''}`).join(' ')}`).toLowerCase().includes(search)) {
         return false;
       }
       if (rf === 'highlighted' && !a.html.includes('<mark')) return false;
-      if (rf === 'mnemonic' && !(a.mnemonic && a.mnemonic.trim())) return false;
+      if (rf === 'mnemonic' && getArticleMnemonicsList(a).length === 0) return false;
       if (rf === 'juris' && !(Array.isArray(a.links) && a.links.length > 0) && !(Array.isArray(a.refs) && a.refs.some(r => r.links?.length))) return false;
       if (rf === 'read' && !a.read) return false;
       if (rf === 'unread' && a.read) return false;
@@ -1902,9 +1982,106 @@
     document.getElementById('readOnlyModal').classList.add('open');
   }
 
+  function openMnemonicFromSelection() {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return alert('Selecione um trecho do artigo primeiro.');
+    const range = sel.getRangeAt(0);
+    const parent = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer.closest('.article-text')
+      : range.commonAncestorContainer.parentElement?.closest('.article-text');
+    if (!parent) return;
+
+    const quote = sel.toString().trim();
+    pendingMnem = { artId: parent.dataset.id, quote, range: range.cloneRange() };
+    const prev = document.getElementById('mnemQuotePreview');
+    prev.textContent = `"${quote}"`;
+    prev.style.display = quote ? 'block' : 'none';
+    document.getElementById('mnemTitleInput').value = '';
+    document.getElementById('mnemExplainInput').value = '';
+    document.getElementById('mnemMarkText').checked = true;
+    document.getElementById('mnemonicModal').classList.add('open');
+    applySmartTypingAll();
+    setTimeout(() => document.getElementById('mnemTitleInput')?.focus(), 40);
+  }
+
+  async function saveSelectionMnemonic() {
+    const a = db.articles.find(x => x.id === pendingMnem.artId);
+    if (!a) return;
+    const title = normalizeLegalText(document.getElementById('mnemTitleInput').value.trim());
+    const explain = normalizeLegalText(document.getElementById('mnemExplainInput').value.trim());
+    if (!title) return alert('Digite o mnemônico ou sigla.');
+
+    const shouldMark = document.getElementById('mnemMarkText').checked;
+    const mnemId = 'mn_' + Date.now();
+    const btn = document.getElementById('saveMnemBtn');
+
+    await withBtnLoading(btn, 'Salvando...', async () => {
+      if (shouldMark && pendingMnem.range) {
+        try {
+          const span = document.createElement('span');
+          span.className = 'mnem-span';
+          span.dataset.mnemId = mnemId;
+          span.title = `🧠 ${title}${explain ? ' — ' + explain : ''}`;
+          pendingMnem.range.surroundContents(span);
+          const artEl = document.querySelector(`.article-text[data-id="${a.id}"]`);
+          if (artEl) a.html = artEl.innerHTML;
+        } catch (_) {
+          // Se cruzar outro grifo existente, salva o mnemônico normalmente sem erro
+        }
+      }
+      a.mnemonics = Array.isArray(a.mnemonics) ? a.mnemonics : [];
+      a.mnemonics.push({ id: mnemId, title, explain, quote: pendingMnem.quote || '' });
+      pendingMnem = { artId: null, quote: '', range: null };
+      window.getSelection()?.removeAllRanges();
+      await saveLawToCloud(a.lawId, true);
+      closeModals();
+      renderCurrentLaw();
+    });
+  }
+
+  async function removeArticleMnemonic(artId, mnemId) {
+    const a = db.articles.find(x => x.id === artId);
+    if (!a) return;
+    if (!confirm('Remover este mnemônico?')) return;
+    a.mnemonics = (a.mnemonics || []).filter(m => m.id !== mnemId);
+    const tmp = document.createElement('div');
+    tmp.innerHTML = a.html;
+    const span = tmp.querySelector(`[data-mnem-id="${mnemId}"]`);
+    if (span) span.replaceWith(document.createTextNode(span.textContent));
+    a.html = tmp.innerHTML;
+    await saveLawToCloud(a.lawId, true);
+    refreshActiveView();
+  }
+
+  function openMnemonicReadOnly(artId, mnemId) {
+    const a = db.articles.find(x => x.id === artId);
+    const m = a?.mnemonics?.find(x => x.id === mnemId);
+    if (!a || !m) return;
+    const law = db.laws.find(l => l.id === a.lawId);
+    document.getElementById('roTitle').textContent = `🧠 Mnemônico • ${law ? law.name + ' • ' : ''}${a.number}`;
+    document.getElementById('roBody').innerHTML = `
+      <div class="mnemonic-badge" style="font-size:1rem; padding:8px 14px;">🧠 ${m.title}</div>
+      ${m.explain ? `<div class="ro-text">${m.explain}</div>` : ''}
+      ${m.quote ? `<div class="ro-quote">"${m.quote}"</div>` : ''}
+    `;
+    document.getElementById('roEditBtn').onclick = () => {
+      closeReadOnlyModal();
+      openArticleWinbox(artId, m.quote || '');
+    };
+    document.getElementById('readOnlyModal').classList.add('open');
+  }
+
   function handleArticleClick(e, artId) {
     const sel = window.getSelection();
     if (sel && !sel.isCollapsed) return;
+    const mnemEl = e.target.closest('.mnem-span');
+    if (mnemEl && mnemEl.dataset.mnemId) {
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
+        openMnemonicReadOnly(artId, mnemEl.dataset.mnemId);
+      }, 220);
+      return;
+    }
     const refEl = e.target.closest('.ref-span');
     if (refEl && refEl.dataset.refId) {
       clearTimeout(clickTimer);
@@ -2085,16 +2262,80 @@
     return marks;
   }
 
+  function switchPocketTab(tab) {
+    pocketTab = tab;
+    document.getElementById('pkTabAll')?.classList.toggle('active', tab === 'all');
+    document.getElementById('pkTabMnem')?.classList.toggle('active', tab === 'mnemonics');
+    renderPocket();
+  }
+
   function renderPocket() {
     const q = normalizeLegalText(document.getElementById('searchPocket').value).toLowerCase();
     const container = document.getElementById('pocketList'); container.innerHTML = '';
     const openPocket = getOpenSet('vm_open_pocket');
 
+    let totalMnems = 0;
+    db.articles.forEach(a => { totalMnems += getArticleMnemonicsList(a).length; });
+    const mnemCountEl = document.getElementById('pocketMnemCount');
+    if (mnemCountEl) mnemCountEl.textContent = totalMnems;
+
+    if (pocketTab === 'mnemonics') {
+      const byLawMnem = new Map();
+      db.articles.forEach(a => {
+        const list = getArticleMnemonicsList(a);
+        if (!list.length) return;
+        const law = db.laws.find(l => l.id === a.lawId);
+        const lawLabel = law ? `${law.area} • ${law.name}` : 'Sem lei';
+        list.forEach(m => {
+          const hay = normalizeLegalText(`${lawLabel} ${a.number} ${a.section || ''} ${m.title} ${m.explain || ''} ${m.quote || ''}`).toLowerCase();
+          if (q && !hay.includes(q)) return;
+          if (!byLawMnem.has(a.lawId)) byLawMnem.set(a.lawId, { label: lawLabel, items: [] });
+          byLawMnem.get(a.lawId).items.push({ art: a, m });
+        });
+      });
+
+      if (!byLawMnem.size) {
+        container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhum mnemônico salvo ainda. Selecione qualquer trecho de um artigo e clique em <strong>🧠 Mnemônico</strong> no menu flutuante.</p>`;
+        return;
+      }
+
+      for (const [lawId, group] of byLawMnem.entries()) {
+        const el = document.createElement('div');
+        el.className = 'pocket-law-group open';
+        el.innerHTML = `
+          <button class="pocket-law-header" onclick="this.parentElement.classList.toggle('open')">
+            <span><span class="area-chevron">›</span> 🧠 ${group.label}</span>
+            <span style="color:var(--text-muted); font-size:0.82rem;">${group.items.length} mnemônico(s)</span>
+          </button>
+          <div class="pocket-law-body">
+            ${group.items.map(({ art, m }) => `
+              <div class="mnem-quick-card">
+                <div class="mnem-quick-title">
+                  <span>🧠 ${m.title}</span>
+                  <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted);">${art.number}</span>
+                </div>
+                ${m.explain ? `<div class="mnem-quick-explain">${m.explain}</div>` : ''}
+                ${m.quote ? `<div class="mnem-quick-quote">"${m.quote}"</div>` : ''}
+                <div class="pocket-footer" style="margin-top:4px;">
+                  <span>${art.section || ''}</span>
+                  <div style="display:flex; gap:6px;">
+                    ${!m.legacy ? `<button class="mini-btn" style="color:#ef4444;" onclick="removeArticleMnemonic('${art.id}', '${m.id}')">Excluir</button>` : ''}
+                    <button class="mini-btn" onclick="openArticleOnly('${lawId}', '${art.id}')">Abrir artigo</button>
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div>`;
+        container.appendChild(el);
+      }
+      return;
+    }
+
     const byLaw = new Map();
     db.articles.filter(hasBizu).forEach(a => {
       const plain = a.html.replace(/<[^>]+>/g, '');
       const refsText = (a.refs || []).map(r => `${r.quote} ${r.note} ${(r.links || []).map(l => l.title).join(' ')}`).join(' ');
-      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''} ${a.mnemonic || ''} ${refsText} ${(a.links || []).map(l => l.title).join(' ')}`).toLowerCase();
+      const mnemsText = getArticleMnemonicsList(a).map(m => `${m.title} ${m.explain || ''} ${m.quote || ''}`).join(' ');
+      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''} ${mnemsText} ${refsText} ${(a.links || []).map(l => l.title).join(' ')}`).toLowerCase();
       const law = db.laws.find(l => l.id === a.lawId);
       const lawName = law ? law.name : 'Sem lei';
       if (q && !hay.includes(q) && !normalizeLegalText(lawName).toLowerCase().includes(q)) return;
@@ -2141,11 +2382,12 @@
             const marks = extractMarks(a.html);
             const links = Array.isArray(a.links) ? a.links : [];
             const refs = Array.isArray(a.refs) ? a.refs : [];
+            const mnems = getArticleMnemonicsList(a);
             return `
               <div class="pocket-card">
                 <div class="pocket-tag">${a.section || ''}</div>
                 <div class="pocket-title">${a.number}</div>
-                ${a.mnemonic && a.mnemonic.trim() ? `<div class="mnemonic-badge" style="margin-bottom:6px;">🧠 ${a.mnemonic}</div>` : ''}
+                ${mnems.length ? `<div class="mnemonic-list" style="margin-bottom:6px;">${mnems.map(m => `<span class="mnemonic-badge">🧠 <strong>${m.title}</strong>${m.explain ? ` — ${m.explain}` : ''}</span>`).join('')}</div>` : ''}
                 ${a.note && a.note.trim() ? `<div class="pocket-note">${a.note}</div>` : ''}
                 ${refs.map(r => `<div class="pocket-note"><strong>Trecho:</strong> "${r.quote}"${r.note ? `\n${r.note}` : ''}${(r.links || []).length ? `<div class="juris-list">${r.links.map((lk, li) => renderLinkChip(lk, '', { artId: a.id, refId: r.id, idx: li })).join('')}</div>` : ''}</div>`).join('')}
                 ${marks.length ? `<div class="pocket-hl"><strong>Grifos:</strong> ${marks.map(m => `<mark class="${m.cls}">${m.text}</mark>`).join(' • ')}</div>` : ''}
@@ -2822,7 +3064,8 @@
     const hits = [];
     db.articles.forEach(a => {
       const plain = a.html.replace(/<[^>]+>/g, '');
-      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''} ${a.mnemonic || ''}`).toLowerCase();
+      const mnemsText = getArticleMnemonicsList(a).map(m => `${m.title} ${m.explain || ''} ${m.quote || ''}`).join(' ');
+      const hay = normalizeLegalText(`${a.number} ${a.section} ${plain} ${a.note || ''} ${mnemsText}`).toLowerCase();
       if (hay.includes(q)) {
         const law = db.laws.find(l => l.id === a.lawId);
         hits.push({
@@ -3033,3 +3276,4 @@
 </script>
 </body>
 </html>
+```[cite: 8]

@@ -1339,7 +1339,7 @@
   let saveTimer = null;
   let clickTimer = null;
 
-  let activeWinbox = { artId: null, refId: null };
+  let activeWinbox = { artId: null, refId: null, isDraft: false };
   let winboxOriginalSnapshot = { note: '', mnemonic: '' };
   window._jurisFlatOptions = [];
   let pendingJurisAttachment = null;
@@ -2221,14 +2221,41 @@
     return curNote !== winboxOriginalSnapshot.note || (mnEl && curMn !== winboxOriginalSnapshot.mnemonic);
   }
 
+  function unwrapEmptyRef(artId, refId) {
+    if (!artId || !refId) return;
+    const a = db.articles.find(x => x.id === artId);
+    if (!a) return;
+    const ref = (a.refs || []).find(r => r.id === refId);
+    const hasContent = ref && ((ref.note && ref.note.trim()) || (Array.isArray(ref.links) && ref.links.length > 0));
+    if (hasContent) return;
+
+    a.refs = (a.refs || []).filter(r => r.id !== refId);
+    const artEl = document.querySelector(`.article-text[data-id="${artId}"]`);
+    if (artEl) {
+      const domSpan = artEl.querySelector(`[data-ref-id="${refId}"]`);
+      if (domSpan) domSpan.replaceWith(document.createTextNode(domSpan.textContent));
+      a.html = artEl.innerHTML;
+    } else if (a.html && a.html.includes(`data-ref-id="${refId}"`)) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = a.html;
+      const span = tmp.querySelector(`[data-ref-id="${refId}"]`);
+      if (span) span.replaceWith(document.createTextNode(span.textContent));
+      a.html = tmp.innerHTML;
+    }
+  }
+
   async function requestCloseWinbox() {
+    const { artId, refId, isDraft } = activeWinbox;
     if (!isWinboxDirty()) {
+      if (isDraft && refId) unwrapEmptyRef(artId, refId);
       closeWinbox();
       return;
     }
     const wantSave = confirm('Você fez alterações não salvas.\n\nClique em OK para SALVAR antes de fechar, ou em Cancelar para descartar.');
     if (wantSave) {
       await saveWinboxChanges();
+    } else if (isDraft && refId) {
+      unwrapEmptyRef(artId, refId);
     }
     closeWinbox();
   }
@@ -2661,13 +2688,13 @@
     else openArticleWinbox(artId);
   }
 
-  function openRefWinbox(artId, refId, fallbackQuote = '') {
+  function openRefWinbox(artId, refId, fallbackQuote = '', isDraft = false) {
     const a = db.articles.find(x => x.id === artId);
     if (!a) return;
     a.refs = Array.isArray(a.refs) ? a.refs : [];
     let ref = a.refs.find(r => r.id === refId);
     if (!ref) { ref = { id: refId, quote: fallbackQuote, note: '', links: [] }; a.refs.push(ref); }
-    activeWinbox = { artId, refId };
+    activeWinbox = { artId, refId, isDraft };
     document.getElementById('winboxTitle').textContent = `📌 Trecho • ${a.number}`;
 
     const links = Array.isArray(ref.links) ? ref.links : [];
@@ -2695,7 +2722,7 @@
   function openArticleWinbox(artId, selectedQuote = '') {
     const a = db.articles.find(x => x.id === artId);
     if (!a) return;
-    activeWinbox = { artId, refId: null };
+    activeWinbox = { artId, refId: null, isDraft: false };
     const law = db.laws.find(l => l.id === a.lawId);
     document.getElementById('winboxTitle').textContent = `${law ? law.name + ' • ' : ''}${a.number}`;
 
@@ -2743,6 +2770,7 @@
             a.html = tmp.innerHTML;
           }
         }
+        activeWinbox.isDraft = false;
         winboxOriginalSnapshot = { note: val, mnemonic: '' };
       } else {
         a.note = val;
@@ -3637,7 +3665,7 @@
         a.html = parent.innerHTML;
         a.refs = Array.isArray(a.refs) ? a.refs : [];
         a.refs.push({ id: refId, quote, note: '', links: [] });
-        saveLawToCloud(a.lawId, true);
+        // Não salva na nuvem nem deixa marcado permanentemente até o usuário salvar algo
       }
       sel.removeAllRanges();
       return { refId, quote };
@@ -3662,7 +3690,7 @@
     const parent = sel.anchorNode.nodeType === 1 ? sel.anchorNode.closest('.article-text') : sel.anchorNode.parentElement?.closest('.article-text');
     if (!parent) return;
     const created = createRefSpanFromSelection(parent.dataset.id);
-    if (created) openRefWinbox(parent.dataset.id, created.refId, created.quote);
+    if (created) openRefWinbox(parent.dataset.id, created.refId, created.quote, true);
   }
 
   async function saveJurisLink() {
@@ -3907,7 +3935,15 @@
       await deleteLawFromCloud(id);
     });
   }
-  function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
+  function closeModals() {
+    if (document.getElementById('jurisModal')?.classList.contains('open') && jurisArticleId && jurisRefId) {
+      unwrapEmptyRef(jurisArticleId, jurisRefId);
+      jurisArticleId = null;
+      jurisRefId = null;
+      jurisSelectedText = '';
+    }
+    document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+  }
 
   async function saveNewLaw() {
     const area = normalizeLegalText(document.getElementById('newLawArea').value.trim());

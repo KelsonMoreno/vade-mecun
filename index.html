@@ -1097,6 +1097,18 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="editLawModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal">
+    <h3>✏️ Editar Matéria / Lei</h3>
+    <input type="text" id="editLawArea" list="subjectsDatalist" placeholder="Área / Matéria (ex: Direito Penal)">
+    <input type="text" id="editLawName" placeholder="Nome da Lei">
+    <div class="modal-footer">
+      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
+      <button class="btn-primary" id="saveEditLawBtn" onclick="saveEditedLaw()">Salvar alterações</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="articleModal" onclick="if(event.target===this) closeModals()">
   <div class="modal">
     <h3>Adicionar Artigo</h3>
@@ -1432,6 +1444,9 @@
   let currentLawId = db.laws[0]?.id || null;
   let pendingDeleteLawId = null;
   let editingArticleId = null;
+  let editingPocketId = null;
+  let editingReverseId = null;
+  let editingLawId = null;
   let jurisArticleId = null;
   let jurisRefId = null;
   let jurisSelectedText = '';
@@ -2691,6 +2706,8 @@
   }
 
   function openReverseModal(prefill = null) {
+    editingReverseId = null;
+    const revHdr = document.querySelector('#reverseModal h3'); if (revHdr) revHdr.textContent = '🎯 Estudo Reverso (Pegadinha de Banca)';
     populateSubjectsDatalist();
     populateTrapTypesSelect();
     let draft = null;
@@ -2746,8 +2763,9 @@
     const answerArt = normalizeLegalText(document.getElementById('revAnswerArtInput')?.value.trim() || '');
     const answer = normalizeLegalText(document.getElementById('revAnswerInput').value.trim());
     if (!question) return alert('Digite ou cole a questão / trecho da pegadinha.');
+    if (editingReverseId && !confirm('Confirmar alterações nesta pegadinha?')) return;
 
-    const revId = 'rev_' + Date.now();
+    const revId = editingReverseId || ('rev_' + Date.now());
     const shouldMark = document.getElementById('revMarkText')?.checked;
     const btn = document.getElementById('saveRevBtn');
 
@@ -2771,18 +2789,33 @@
       }
 
       db.reverseNotes = Array.isArray(db.reverseNotes) ? db.reverseNotes : [];
-      db.reverseNotes.unshift({
-        id: revId,
-        banca,
-        trapType,
-        subject,
-        question,
-        answerArt,
-        answer,
-        lawId: pendingRev.lawId || '',
-        artId: pendingRev.artId || '',
-        createdAt: Date.now()
-      });
+      if (editingReverseId) {
+        const existing = db.reverseNotes.find(x => x.id === editingReverseId);
+        if (existing) {
+          existing.banca = banca;
+          existing.trapType = trapType;
+          existing.subject = subject;
+          existing.question = question;
+          existing.answerArt = answerArt;
+          existing.answer = answer;
+        }
+        editingReverseId = null;
+        const hdr = document.querySelector('#reverseModal h3');
+        if (hdr) hdr.textContent = '🎯 Estudo Reverso (Pegadinha de Banca)';
+      } else {
+        db.reverseNotes.unshift({
+          id: revId,
+          banca,
+          trapType,
+          subject,
+          question,
+          answerArt,
+          answer,
+          lawId: pendingRev.lawId || '',
+          artId: pendingRev.artId || '',
+          createdAt: Date.now()
+        });
+      }
 
       pendingRev = { lawId: '', artId: '', quote: '', range: null };
       clearReverseDraft(true);
@@ -3116,6 +3149,7 @@
                 <strong>${c.summary || meta.label}</strong>
                 <div style="display:flex; align-items:center; gap:6px;">
                   ${c.penalty ? `<span class="clf-penalty-pill">${c.penalty}</span>` : ''}
+                  <button type="button" class="juris-del" title="Editar" onclick="openEditClassificationInline('${art.id}', '${c.id}')">✏️</button>
                   <button type="button" class="juris-del" title="Remover" onclick="removeArticleClassification('${art.id}', '${c.id}')">✕</button>
                 </div>
               </div>
@@ -3187,6 +3221,7 @@
               ${(r.answer || r.answerArt) ? `<button class="mini-btn" onclick="toggleRevAnswer('${r.id}', this)">👁️ Ver gabarito</button>` : `<span style="font-size:0.74rem; color:var(--text-muted);">Sem gabarito registrado</span>`}
             </div>
             <div style="display:flex; gap:6px;">
+              <button class="mini-btn" onclick="openEditReverseNote('${r.id}')">✏️ Editar</button>
               ${r.lawId && r.artId ? `<button class="mini-btn" onclick="openArticleOnly('${r.lawId}', '${r.artId}')">Abrir artigo</button>` : ''}
               <button class="mini-btn" style="color:#ef4444;" onclick="deleteReverseNote('${r.id}')">Excluir</button>
             </div>
@@ -3325,6 +3360,7 @@
                 <div class="pocket-footer" style="margin-top:4px;">
                   <span>${art.section || ''}</span>
                   <div style="display:flex; gap:6px;">
+                    <button class="mini-btn" onclick="openEditMnemonicInline('${art.id}', '${m.id}')">✏️ Editar</button>
                     ${!m.legacy ? `<button class="mini-btn" style="color:#ef4444;" onclick="removeArticleMnemonic('${art.id}', '${m.id}')">Excluir</button>` : ''}
                     <button class="mini-btn" onclick="openArticleOnly('${lawId}', '${art.id}')">Abrir artigo</button>
                   </div>
@@ -3367,7 +3403,7 @@
               <div class="pocket-tag">${p.category}</div>
               <div class="pocket-title">${p.title}</div>
               <div class="pocket-note">${p.content}</div>
-              <div class="pocket-footer"><span>Nota rápida</span><button class="mini-btn" onclick="deletePocket('${p.id}')">Excluir</button></div>
+              <div class="pocket-footer"><span>Nota rápida</span><div style="display:flex; gap:6px;"><button class="mini-btn" onclick="openEditPocketNote('${p.id}')">✏️ Editar</button><button class="mini-btn" style="color:#ef4444;" onclick="deletePocket('${p.id}')">Excluir</button></div></div>
             </div>`).join('')}
         </div>`;
       container.appendChild(freeGroup);
@@ -3381,7 +3417,10 @@
       el.innerHTML = `
         <button class="pocket-law-header" onclick="toggleOpenSetItem('vm_open_pocket', '${escAttr(lawId)}', this.parentElement)">
           <span><span class="area-chevron">›</span> ⚖️ ${group.name}</span>
-          <span style="color:var(--text-muted); font-size:0.82rem;">${group.items.length} item(ns)</span>
+          <span style="display:inline-flex; align-items:center; gap:8px;">
+            <span class="mini-btn" style="padding:2px 8px; font-size:0.72rem;" onclick="event.stopPropagation(); openEditLawModal('${escAttr(lawId)}')" title="Editar nome ou matéria da lei">✏️ Editar lei</span>
+            <span style="color:var(--text-muted); font-size:0.82rem;">${group.items.length} item(ns)</span>
+          </span>
         </button>
         <div class="pocket-law-body">
           ${group.items.map(a => {
@@ -3401,7 +3440,11 @@
                 ${links.length ? `<div class="juris-list">${links.map((lk, li) => renderLinkChip(lk, '', { artId: a.id, refId: null, idx: li })).join('')}</div>` : ''}
                 <div class="pocket-footer">
                   <span>Vinculado à lei</span>
-                  <button class="mini-btn" onclick="openArticleOnly('${lawId}', '${a.id}')">Abrir artigo</button>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="mini-btn" onclick="openArticleWinbox('${a.id}')" title="Editar nota/mnemônico">✏️ Nota</button>
+                    <button class="mini-btn" onclick="openEditArticle('${a.id}')" title="Editar texto do artigo">✏️ Artigo</button>
+                    <button class="mini-btn" onclick="openArticleOnly('${lawId}', '${a.id}')">Abrir artigo</button>
+                  </div>
                 </div>
               </div>`;
           }).join('')}
@@ -3410,6 +3453,108 @@
     }
 
     if (!totalRendered) container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhum grifo, mnemônico, anotação ou vínculo encontrado.</p>`;
+  }
+
+  function openEditLawModal(lawId) {
+    const law = db.laws.find(l => l.id === lawId);
+    if (!law) return;
+    populateSubjectsDatalist();
+    editingLawId = lawId;
+    document.getElementById('editLawArea').value = law.area || '';
+    document.getElementById('editLawName').value = law.name || '';
+    document.getElementById('editLawModal').classList.add('open');
+    applySmartTypingAll();
+  }
+
+  async function saveEditedLaw() {
+    const law = db.laws.find(l => l.id === editingLawId);
+    if (!law) return;
+    const area = normalizeLegalText(document.getElementById('editLawArea').value.trim());
+    const name = normalizeLegalText(document.getElementById('editLawName').value.trim());
+    if (!area || !name) return alert('Preencha a matéria/área e o nome da lei.');
+    if (!confirm(`Confirmar alterações nesta lei?\n\nMatéria: ${area}\nLei: ${name}`)) return;
+    const btn = document.getElementById('saveEditLawBtn');
+    await withBtnLoading(btn, 'Salvando...', async () => {
+      law.area = area;
+      law.name = name;
+      editingLawId = null;
+      await saveLawToCloud(law.id, true);
+      closeModals();
+      refreshActiveView();
+    });
+  }
+
+  function openEditPocketNote(id) {
+    const p = (db.pocketNotes || []).find(x => x.id === id);
+    if (!p) return;
+    populateSubjectsDatalist();
+    editingPocketId = id;
+    document.getElementById('pkCategory').value = p.category || '';
+    document.getElementById('pkTitle').value = p.title || '';
+    document.getElementById('pkContent').value = p.content || '';
+    const hdr = document.querySelector('#pocketModal h3');
+    if (hdr) hdr.textContent = '✏️ Editar Nota Rápida (Caderno de Bolso)';
+    document.getElementById('pocketModal').classList.add('open');
+    applySmartTypingAll();
+  }
+
+  function openEditReverseNote(id) {
+    const r = (db.reverseNotes || []).find(x => x.id === id);
+    if (!r) return;
+    populateSubjectsDatalist();
+    populateTrapTypesSelect(r.trapType || '');
+    editingReverseId = id;
+    document.getElementById('revBancaInput').value = r.banca || '';
+    document.getElementById('revSubjectInput').value = r.subject || '';
+    document.getElementById('revQuestionInput').value = r.question || '';
+    document.getElementById('revAnswerArtInput').value = r.answerArt || '';
+    document.getElementById('revAnswerInput').value = r.answer || '';
+    document.getElementById('revMarkWrapper').style.display = 'none';
+    const hdr = document.querySelector('#reverseModal h3');
+    if (hdr) hdr.textContent = '✏️ Editar Pegadinha (Estudo Reverso)';
+    document.getElementById('reverseModal').classList.add('open');
+    applySmartTypingAll();
+  }
+
+  async function openEditMnemonicInline(artId, mnemId) {
+    const a = db.articles.find(x => x.id === artId);
+    if (!a) return;
+    if (mnemId === '__legacy__') {
+      const newVal = prompt('Editar mnemônico do artigo:', a.mnemonic || '');
+      if (newVal === null) return;
+      const clean = normalizeLegalText(newVal.trim());
+      if (!confirm('Confirmar alterações neste mnemônico?')) return;
+      a.mnemonic = clean;
+      await saveLawToCloud(a.lawId, true);
+      refreshActiveView();
+      return;
+    }
+    const m = (a.mnemonics || []).find(x => x.id === mnemId);
+    if (!m) return;
+    const newTitle = prompt('Editar sigla / título do mnemônico:', m.title || '');
+    if (newTitle === null || !newTitle.trim()) return;
+    const newExplain = prompt('Editar significado / explicação:', m.explain || '');
+    if (newExplain === null) return;
+    if (!confirm('Confirmar alterações neste mnemônico?')) return;
+    m.title = normalizeLegalText(newTitle.trim());
+    m.explain = normalizeLegalText(newExplain.trim());
+    await saveLawToCloud(a.lawId, true);
+    refreshActiveView();
+  }
+
+  async function openEditClassificationInline(artId, clfId) {
+    const a = db.articles.find(x => x.id === artId);
+    const c = (a?.classifications || []).find(x => x.id === clfId);
+    if (!a || !c) return;
+    const newSummary = prompt('Editar resumo da classificação:', c.summary || '');
+    if (newSummary === null) return;
+    const newPenalty = prompt('Editar pena, fração ou regra:', c.penalty || '');
+    if (newPenalty === null) return;
+    if (!confirm('Confirmar alterações nesta classificação?')) return;
+    c.summary = normalizeLegalText(newSummary.trim()) || c.summary;
+    c.penalty = normalizeLegalText(newPenalty.trim());
+    await saveLawToCloud(a.lawId, true);
+    refreshActiveView();
   }
 
   function openEditArticle(id) {
@@ -3432,6 +3577,7 @@
     const mnem = normalizeLegalText(document.getElementById('editArtMnemonic').value.trim());
     const rawHtml = document.getElementById('editArtHtml').value.trim();
     if (!rawHtml) return;
+    if (!confirm('Confirmar alterações neste artigo?')) return;
     const btn = document.getElementById('saveEditArtBtn');
     await withBtnLoading(btn, 'Salvando...', async () => {
       a.section = sec; a.number = num; a.mnemonic = mnem; a.html = rawHtml;
@@ -4139,6 +4285,8 @@
 
   function openAddLawModal() { document.getElementById('lawModal').classList.add('open'); applySmartTypingAll(); }
   function openAddPocketModal() {
+    editingPocketId = null;
+    const pkHdr = document.querySelector('#pocketModal h3'); if (pkHdr) pkHdr.textContent = 'Nova Nota Rápida (Caderno de Bolso)';
     populateSubjectsDatalist();
     let draft = null;
     try { draft = JSON.parse(localStorage.getItem('vm_draft_pocket') || 'null'); } catch (_) {}
@@ -4273,9 +4421,18 @@
     const title = normalizeLegalText(document.getElementById('pkTitle').value.trim());
     const content = normalizeLegalText(document.getElementById('pkContent').value.trim());
     if (!title || !content) return;
+    if (editingPocketId && !confirm('Confirmar alterações nesta nota rápida?')) return;
     const btn = document.getElementById('savePocketBtn');
     await withBtnLoading(btn, 'Salvando...', async () => {
-      db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content });
+      if (editingPocketId) {
+        const p = db.pocketNotes.find(x => x.id === editingPocketId);
+        if (p) { p.category = category; p.title = title; p.content = content; }
+        editingPocketId = null;
+        const hdr = document.querySelector('#pocketModal h3');
+        if (hdr) hdr.textContent = 'Nova Nota Rápida (Caderno de Bolso)';
+      } else {
+        db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content });
+      }
       clearPocketDraft(true);
       await saveMetaToCloud(); closeModals(); showPocket();
     });

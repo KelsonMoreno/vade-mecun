@@ -832,6 +832,7 @@
         <button class="nav-item active" id="navHome" onclick="showHome()"><span>📖 Vade Mecum</span></button>
         <button class="nav-item" id="navPocket" onclick="showPocket('all')"><span>📱 Caderno de Bolso</span><span class="nav-badge" id="pocketCount">0</span></button>
         <button class="nav-item" id="navReverse" onclick="showPocket('reverse')"><span>🎯 Estudo Reverso</span><span class="nav-badge" id="reverseSideCount">0</span></button>
+        <button class="nav-item" id="navImportant" onclick="showPocket('important')"><span>⭐ Importantes</span><span class="nav-badge" id="importantSideCount">0</span></button>
         <button class="nav-item" id="navFavs" onclick="showFavs()"><span>⭐ Favoritas</span><span class="nav-badge" id="favCount">0</span></button>
       </div>
     </div>
@@ -965,6 +966,7 @@
           <button class="pocket-tab" id="pkTabMnem" onclick="switchPocketTab('mnemonics')">🧠 Mnemônicos (Leitura Rápida) <span class="nav-badge" id="pocketMnemCount">0</span></button>
           <button class="pocket-tab" id="pkTabClf" onclick="switchPocketTab('classifications')">📊 Qualif. x Majorantes <span class="nav-badge" id="pocketClfCount">0</span></button>
           <button class="pocket-tab" id="pkTabRev" onclick="switchPocketTab('reverse')">🎯 Estudo Reverso <span class="nav-badge" id="pocketRevCount">0</span></button>
+          <button class="pocket-tab" id="pkTabImp" onclick="switchPocketTab('important')">⭐ Importantes <span class="nav-badge" id="pocketImpCount">0</span></button>
         </div>
         <div class="filter-bar">
           <input type="text" class="input-search" id="searchPocket" placeholder="Filtrar bizus, leis, mnemônicos ou palavras-chave..." oninput="renderPocket()">
@@ -2047,6 +2049,9 @@
     document.getElementById('pocketCount').textContent = db.articles.filter(hasBizu).length + db.pocketNotes.length + revCount;
     const revSide = document.getElementById('reverseSideCount');
     if (revSide) revSide.textContent = revCount;
+    const impCount = (db.pocketNotes || []).filter(p => p.important).length;
+    const impSide = document.getElementById('importantSideCount');
+    if (impSide) impSide.textContent = impCount;
   }
 
   function refreshActiveView() {
@@ -2084,8 +2089,9 @@
       document.getElementById('pkTabMnem')?.classList.toggle('active', tab === 'mnemonics');
       document.getElementById('pkTabClf')?.classList.toggle('active', tab === 'classifications');
       document.getElementById('pkTabRev')?.classList.toggle('active', tab === 'reverse');
+      document.getElementById('pkTabImp')?.classList.toggle('active', tab === 'important');
     }
-    setActiveNav(pocketTab === 'reverse' ? 'navReverse' : 'navPocket');
+    setActiveNav(pocketTab === 'reverse' ? 'navReverse' : (pocketTab === 'important' ? 'navImportant' : 'navPocket'));
     document.getElementById('pocketView').classList.add('active');
     renderPocket();
   }
@@ -3130,7 +3136,8 @@
     document.getElementById('pkTabMnem')?.classList.toggle('active', tab === 'mnemonics');
     document.getElementById('pkTabClf')?.classList.toggle('active', tab === 'classifications');
     document.getElementById('pkTabRev')?.classList.toggle('active', tab === 'reverse');
-    setActiveNav(tab === 'reverse' ? 'navReverse' : 'navPocket');
+    document.getElementById('pkTabImp')?.classList.toggle('active', tab === 'important');
+    setActiveNav(tab === 'reverse' ? 'navReverse' : (tab === 'important' ? 'navImportant' : 'navPocket'));
     document.getElementById('pocketView').classList.add('active');
     renderPocket();
   }
@@ -3190,6 +3197,48 @@
     const revAll = Array.isArray(db.reverseNotes) ? db.reverseNotes : [];
     const revCountEl = document.getElementById('pocketRevCount');
     if (revCountEl) revCountEl.textContent = revAll.length;
+    const impAll = (db.pocketNotes || []).filter(p => p.important);
+    const impCountEl = document.getElementById('pocketImpCount');
+    if (impCountEl) impCountEl.textContent = impAll.length;
+
+    if (pocketTab === 'important') {
+      if (!impAll.length) {
+        container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhum item marcado como importante ainda. Clique em <strong>☆ Importante</strong> em qualquer Nota Rápida para destacá-la aqui.</p>`;
+        return;
+      }
+
+      const filteredImp = impAll.filter(p => {
+        if (!q) return true;
+        const matchedLaw = findMatchingLawForCategory(p.category, p.lawId || '');
+        return normalizeLegalText(`${p.category || ''} ${p.title || ''} ${p.content || ''} ${matchedLaw ? matchedLaw.name : ''}`).toLowerCase().includes(q);
+      });
+
+      if (!filteredImp.length) {
+        container.innerHTML = `<p style="color:var(--text-muted); padding:16px 0;">Nenhum item importante encontrado para esse filtro.</p>`;
+        return;
+      }
+
+      container.innerHTML = `<div style="display:flex; flex-direction:column; gap:10px;">` + filteredImp.map(p => {
+        const matchedLaw = findMatchingLawForCategory(p.category, p.lawId || '');
+        const label = matchedLaw ? `⚖️ ${matchedLaw.name}` : 'Nota rápida';
+        return `
+          <div class="pocket-card is-important">
+            <div class="pocket-tag">${p.category}<span class="important-badge">⭐ Importante</span></div>
+            <div class="pocket-title">${p.title}</div>
+            <div class="pocket-note">${p.content}</div>
+            <div class="pocket-footer">
+              <span>${label}</span>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="mini-btn" onclick="togglePocketImportant('${p.id}')" title="Remover destaque de importante">⭐ Importante</button>
+                <button class="mini-btn" onclick="openEditPocketNote('${p.id}')">✏️ Editar</button>
+                ${matchedLaw ? `<button class="mini-btn" onclick="openLaw('${matchedLaw.id}')">Abrir lei</button>` : ''}
+                <button class="mini-btn" style="color:#ef4444;" onclick="deletePocket('${p.id}')">Excluir</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('') + `</div>`;
+      return;
+    }
 
     if (pocketTab === 'reverse') {
       if (!revAll.length) {

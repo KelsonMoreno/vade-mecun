@@ -2964,10 +2964,17 @@
 
   async function saveWinboxChanges() {
     const btn = document.querySelector('#winboxFooter .btn-primary');
+    let savedOk = false;
+    let savedArtId = null;
+    let savedRefId = null;
+
     await withBtnLoading(btn, 'Salvando...', async () => {
       const { artId, refId } = activeWinbox;
       const a = db.articles.find(x => x.id === artId);
       if (!a) return;
+      savedArtId = artId;
+      savedRefId = refId;
+
       const val = document.getElementById('winboxNoteInput')?.value ?? '';
       if (refId) {
         a.refs = Array.isArray(a.refs) ? a.refs : [];
@@ -2991,9 +2998,26 @@
         if (mn) a.mnemonic = mnVal;
         winboxOriginalSnapshot = { note: val, mnemonic: mnVal };
       }
-      await saveLawToCloud(a.lawId, true);
+      savedOk = await saveLawToCloud(a.lawId, true);
       renderCurrentLaw();
     });
+
+    if (savedOk && savedArtId) {
+      if (btn) {
+        const oldText = btn.innerHTML;
+        btn.innerHTML = '✓ Salvo!';
+        btn.style.background = '#10b981';
+        setTimeout(() => {
+          btn.style.background = '';
+          btn.innerHTML = oldText;
+          closeWinbox();
+          openReadOnlyModal(savedArtId, savedRefId);
+        }, 450);
+      } else {
+        closeWinbox();
+        openReadOnlyModal(savedArtId, savedRefId);
+      }
+    }
   }
 
   async function deleteRefFromArticle(artId, refId) {

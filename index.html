@@ -616,7 +616,8 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 900; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 560px; padding: 20px; display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto; }
+    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 560px; padding: 20px; display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto; position: relative; }
+    .modal > h3, .modal .ro-header { cursor: move; user-select: none; }
     .modal input, .modal select, .modal textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
     .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
@@ -910,7 +911,7 @@
               <span class="jump-count" id="jumpCount" style="display:none;">0/0</span>
               <button class="icon-btn" id="jumpNextBtn" title="Próximo" onclick="stepJump(1)" style="display:none; padding:6px 8px;">›</button>
             </div>
-            <input type="text" class="input-search" id="searchLaw" placeholder="Buscar nesta lei ou artigos (ex: 150-160;165)..." oninput="renderCurrentLaw()">
+            <input type="text" class="input-search" id="searchLaw" placeholder="Buscar trecho de texto, palavra-chave ou artigos (ex: flagrante delito, 150-160;165)..." oninput="renderCurrentLaw()">
             <select id="filterRead" onchange="renderCurrentLaw()">
               <option value="all">Todos os artigos</option>
               <option value="highlighted">Apenas grifados</option>
@@ -1175,19 +1176,24 @@
 </div>
 
 <div class="modal-backdrop" id="classifyModal" onclick="if(event.target===this) closeModals()">
-  <div class="modal" style="max-width:540px;">
-    <h3>⚖️ Classificar Trecho (Qualificadora / Majorante / Etc.)</h3>
+  <div class="modal" style="max-width:560px;">
+    <h3>⚖️ Classificar Trecho (por Matéria)</h3>
     <div id="clfQuotePreview" class="ro-quote" style="display:none;"></div>
-    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">Categoria:</label>
-    <select id="clfTypeSelect">
-      <option value="qualificadora">🔴 Qualificadora (altera a faixa de pena)</option>
-      <option value="majorante">🟠 Majorante / Causa de Aumento (+1/3, +2/3, dobro)</option>
-      <option value="privilegio">🟢 Privilégio / Minorante (redução de pena)</option>
-      <option value="hediondo">🟣 Crime Hediondo / Equiparado (Lei 8.072/90)</option>
-      <option value="acao_penal">🔵 Ação Penal (Incondicionada, Representação, Privada)</option>
-    </select>
-    <input type="text" id="clfPenaltyInput" placeholder="Pena, fração ou regra (ex: Recl. 2 a 8 anos | +1/3 | +2/3 | Dobro | Pública condicionada)">
-    <input type="text" id="clfSummaryInput" placeholder="Resumo curto para leitura rápida (ex: Concurso de pessoas, Repouso noturno, Arma de fogo)" onkeydown="if(event.key==='Enter') saveSelectionClassification()">
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Matéria / Ramo do Direito:</label>
+        <select id="clfSubjectSelect" onchange="populateClfCategoriesForSubject(this.value)"></select>
+      </div>
+      <div>
+        <label style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Categoria (selecione ou adicione):</label>
+        <div style="display:flex; gap:4px;">
+          <select id="clfTypeSelect" style="flex:1;"></select>
+          <button type="button" class="icon-btn" title="Adicionar nova categoria nesta matéria" onclick="addCustomClfCategory()" style="padding:6px 10px; flex-shrink:0;">+</button>
+        </div>
+      </div>
+    </div>
+    <input type="text" id="clfPenaltyInput" placeholder="Pena, fração, prazo ou regra (ex: Recl. 2 a 8 anos | +1/3 | +2/3 | 5 dias | Gravíssima)">
+    <input type="text" id="clfSummaryInput" placeholder="Resumo curto para leitura rápida (ex: Concurso de pessoas, Repouso noturno, Súmula)" onkeydown="if(event.key==='Enter') saveSelectionClassification()">
     <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted); cursor:pointer;">
       <input type="checkbox" id="clfMarkText" checked style="width:auto;">
       <span>Destacar o trecho selecionado no texto do artigo</span>
@@ -1200,13 +1206,13 @@
 </div>
 
 <div class="modal-backdrop" id="reverseModal" onclick="if(event.target===this) closeModals()">
-  <div class="modal" style="max-width:560px;">
+  <div class="modal" style="max-width:580px;">
     <h3>🎯 Estudo Reverso (Pegadinha de Banca)</h3>
-    <p style="font-size:0.8rem; color:var(--text-muted);" id="revArtContextLabel">Salve questões, assertivas ou trechos onde a banca costuma cobrar pegadinhas.</p>
+    <p style="font-size:0.8rem; color:var(--text-muted);" id="revArtContextLabel">Rascunho salvo automaticamente se clicar fora da janela.</p>
     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
       <div>
         <label style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Banca examinadora:</label>
-        <input type="text" id="revBancaInput" list="bancasDatalist" placeholder="Ex: IDIB, FGV, CESPE...">
+        <input type="text" id="revBancaInput" list="bancasDatalist" placeholder="Ex: IDIB, FGV, CESPE..." oninput="saveReverseDraft()">
         <datalist id="bancasDatalist">
           <option value="IDIB">
           <option value="FGV">
@@ -1220,27 +1226,32 @@
       </div>
       <div>
         <label style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Tipo de pegadinha:</label>
-        <select id="revTrapTypeSelect">
-          <option value="Exceção virou regra">Exceção virou regra</option>
-          <option value="Trocou prazo / fração">Trocou prazo / fração</option>
-          <option value="Trocou 'pode' por 'deve'">Trocou "pode" por "deve"</option>
-          <option value="Qualificadora x Majorante">Qualificadora x Majorante</option>
-          <option value="Supressão de palavra-chave">Supressão de palavra-chave</option>
-          <option value="Conceito / competência trocada">Conceito / competência trocada</option>
-          <option value="Jurisprudência / Súmula">Jurisprudência / Súmula</option>
-        </select>
+        <div style="display:flex; gap:4px;">
+          <select id="revTrapTypeSelect" style="flex:1;" onchange="saveReverseDraft()"></select>
+          <button type="button" class="icon-btn" title="Adicionar novo tipo de pegadinha" onclick="addCustomTrapType()" style="padding:6px 10px; flex-shrink:0;">+</button>
+        </div>
       </div>
     </div>
-    <input type="text" id="revSubjectInput" placeholder="Matéria / Lei (ex: Direito Penal - Art. 157, CTB)">
-    <textarea id="revQuestionInput" rows="4" placeholder="Cole a questão, assertiva falsa/verdadeira ou trecho da pegadinha..."></textarea>
-    <textarea id="revAnswerInput" rows="4" placeholder="Gabarito / Correção: explique por que está certo ou errado e o que a lei realmente diz..."></textarea>
+    <div>
+      <label style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">Matéria / Lei (escolha da lista ou digite uma nova):</label>
+      <input type="text" id="revSubjectInput" list="subjectsDatalist" placeholder="Escolha uma lei/matéria do app ou digite..." oninput="saveReverseDraft()">
+      <datalist id="subjectsDatalist"></datalist>
+    </div>
+    <textarea id="revQuestionInput" rows="4" placeholder="Cole a questão, assertiva falsa/verdadeira ou trecho da pegadinha..." oninput="saveReverseDraft()"></textarea>
+    <div style="display:grid; grid-template-columns: 1fr; gap:6px;">
+      <input type="text" id="revAnswerArtInput" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 5º, XI da CF/88 | Art. 301 do CPP)" oninput="saveReverseDraft()">
+      <textarea id="revAnswerInput" rows="4" placeholder="Gabarito / Correção: explique por que está certo ou errado e o que a lei realmente diz..." oninput="saveReverseDraft()"></textarea>
+    </div>
     <label id="revMarkWrapper" style="display:none; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted); cursor:pointer;">
       <input type="checkbox" id="revMarkText" checked style="width:auto;">
       <span>Destacar o trecho selecionado no texto do artigo</span>
     </label>
-    <div class="modal-footer">
-      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-primary" id="saveRevBtn" onclick="saveReverseNote()">Salvar no Estudo Reverso</button>
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button type="button" class="mini-btn" style="color:var(--text-muted);" onclick="clearReverseDraft()">Limpar rascunho</button>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" onclick="closeModals()">Fechar</button>
+        <button class="btn-primary" id="saveRevBtn" onclick="saveReverseNote()">Salvar no Estudo Reverso</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1248,12 +1259,16 @@
 <div class="modal-backdrop" id="pocketModal" onclick="if(event.target===this) closeModals()">
   <div class="modal">
     <h3>Nova Nota Rápida (Caderno de Bolso)</h3>
-    <input type="text" id="pkCategory" placeholder="Matéria / Tag (ex: GCM - Trânsito, CF/88)">
-    <input type="text" id="pkTitle" placeholder="Título curto (ex: Prazos de prisão em flagrante)">
-    <textarea id="pkContent" rows="5" placeholder="Escreva o bizu direto ao ponto para leitura rápida..."></textarea>
-    <div class="modal-footer">
-      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-primary" id="savePocketBtn" onclick="savePocketNote()">Salvar no Caderno</button>
+    <p style="font-size:0.78rem; color:var(--text-muted);">Rascunho preservado automaticamente se clicar fora da janela.</p>
+    <input type="text" id="pkCategory" list="subjectsDatalist" placeholder="Escolha uma matéria/lei do app ou digite uma nova..." oninput="savePocketDraft()">
+    <input type="text" id="pkTitle" placeholder="Título curto (ex: Prazos de prisão em flagrante)" oninput="savePocketDraft()">
+    <textarea id="pkContent" rows="5" placeholder="Escreva o bizu direto ao ponto para leitura rápida..." oninput="savePocketDraft()"></textarea>
+    <div class="modal-footer" style="justify-content:space-between;">
+      <button type="button" class="mini-btn" style="color:var(--text-muted);" onclick="clearPocketDraft()">Limpar rascunho</button>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" onclick="closeModals()">Fechar</button>
+        <button class="btn-primary" id="savePocketBtn" onclick="savePocketNote()">Salvar no Caderno</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1322,9 +1337,97 @@
   };
 
   let db = JSON.parse(localStorage.getItem(KEY)) || seed;
+  const DEFAULT_TRAP_TYPES = [
+    'Exceção virou regra',
+    'Trocou prazo / fração',
+    "Trocou 'pode' por 'deve'",
+    'Qualificadora x Majorante',
+    'Supressão de palavra-chave',
+    'Conceito / competência trocada',
+    'Jurisprudência / Súmula'
+  ];
   db.pocketNotes ||= [];
   db.reverseNotes ||= [];
+  db.customTrapTypes ||= [];
+  db.customClfCategories ||= {};
   db.settings ||= { theme: localStorage.getItem('vade_mecum_theme') || 'light', fontSize: 16 };
+
+  function populateSubjectsDatalist() {
+    const dl = document.getElementById('subjectsDatalist');
+    if (!dl) return;
+    const items = new Set();
+    (db.laws || []).forEach(l => {
+      if (l.area) items.add(l.area.trim());
+      if (l.name) items.add(l.name.trim());
+      if (l.area && l.name) items.add(`${l.area.trim()} - ${l.name.trim()}`);
+    });
+    dl.innerHTML = [...items].sort((a, b) => a.localeCompare(b, 'pt-BR')).map(v => `<option value="${escAttr(v)}">`).join('');
+  }
+
+  function populateTrapTypesSelect(selectedVal = '') {
+    const sel = document.getElementById('revTrapTypeSelect');
+    if (!sel) return;
+    const all = [...DEFAULT_TRAP_TYPES, ...(db.customTrapTypes || []).filter(t => !DEFAULT_TRAP_TYPES.includes(t))];
+    sel.innerHTML = all.map(t => `<option value="${escAttr(t)}" ${t === selectedVal ? 'selected' : ''}>${t}</option>`).join('');
+  }
+
+  async function addCustomTrapType() {
+    const name = prompt('Digite o novo tipo de pegadinha:');
+    if (!name || !name.trim()) return;
+    const clean = normalizeLegalText(name.trim());
+    db.customTrapTypes = Array.isArray(db.customTrapTypes) ? db.customTrapTypes : [];
+    if (!DEFAULT_TRAP_TYPES.includes(clean) && !db.customTrapTypes.includes(clean)) {
+      db.customTrapTypes.push(clean);
+      await saveMetaToCloud();
+    }
+    populateTrapTypesSelect(clean);
+    saveReverseDraft();
+  }
+
+  function saveReverseDraft() {
+    try {
+      const draft = {
+        banca: document.getElementById('revBancaInput')?.value || '',
+        trapType: document.getElementById('revTrapTypeSelect')?.value || '',
+        subject: document.getElementById('revSubjectInput')?.value || '',
+        question: document.getElementById('revQuestionInput')?.value || '',
+        answerArt: document.getElementById('revAnswerArtInput')?.value || '',
+        answer: document.getElementById('revAnswerInput')?.value || ''
+      };
+      localStorage.setItem('vm_draft_reverse', JSON.stringify(draft));
+    } catch (_) {}
+  }
+
+  function clearReverseDraft(resetInputs = true) {
+    try { localStorage.removeItem('vm_draft_reverse'); } catch (_) {}
+    if (resetInputs) {
+      if (document.getElementById('revBancaInput')) document.getElementById('revBancaInput').value = '';
+      if (document.getElementById('revSubjectInput')) document.getElementById('revSubjectInput').value = '';
+      if (document.getElementById('revQuestionInput')) document.getElementById('revQuestionInput').value = '';
+      if (document.getElementById('revAnswerArtInput')) document.getElementById('revAnswerArtInput').value = '';
+      if (document.getElementById('revAnswerInput')) document.getElementById('revAnswerInput').value = '';
+    }
+  }
+
+  function savePocketDraft() {
+    try {
+      const draft = {
+        category: document.getElementById('pkCategory')?.value || '',
+        title: document.getElementById('pkTitle')?.value || '',
+        content: document.getElementById('pkContent')?.value || ''
+      };
+      localStorage.setItem('vm_draft_pocket', JSON.stringify(draft));
+    } catch (_) {}
+  }
+
+  function clearPocketDraft(resetInputs = true) {
+    try { localStorage.removeItem('vm_draft_pocket'); } catch (_) {}
+    if (resetInputs) {
+      if (document.getElementById('pkCategory')) document.getElementById('pkCategory').value = '';
+      if (document.getElementById('pkTitle')) document.getElementById('pkTitle').value = '';
+      if (document.getElementById('pkContent')) document.getElementById('pkContent').value = '';
+    }
+  }
 
   let currentLawId = db.laws[0]?.id || null;
   let pendingDeleteLawId = null;
@@ -1359,6 +1462,100 @@
     hediondo: { icon: '🟣', label: 'Hediondo / Equiparado', plural: 'Hediondos / Equiparados' },
     acao_penal: { icon: '🔵', label: 'Ação Penal', plural: 'Ação Penal' }
   };
+
+  const DEFAULT_CLF_BY_SUBJECT = {
+    'Direito Penal': [
+      { key: 'qualificadora', label: '🔴 Qualificadora (altera faixa de pena)' },
+      { key: 'majorante', label: '🟠 Majorante / Causa de Aumento' },
+      { key: 'privilegio', label: '🟢 Privilégio / Minorante (redução)' },
+      { key: 'hediondo', label: '🟣 Crime Hediondo / Equiparado' },
+      { key: 'acao_penal', label: '🔵 Ação Penal' },
+      { key: 'agravante', label: '🔺 Agravante' },
+      { key: 'atenuante', label: '🔻 Atenuante' },
+      { key: 'excludente_ilicitude', label: '🛡️ Excludente de Ilicitude' },
+      { key: 'consumacao_tentativa', label: '⚡ Consumação / Tentativa' }
+    ],
+    'Direito Processual Penal': [
+      { key: 'acao_penal', label: '🔵 Ação Penal / Iniciativa' },
+      { key: 'prazo_proc', label: '⏱️ Prazo Processual' },
+      { key: 'competencia', label: '🏛️ Competência' },
+      { key: 'flagrante_prisao', label: '🚨 Flagrante / Prisão' },
+      { key: 'nulidade', label: '❌ Nulidade' },
+      { key: 'recurso', label: '📄 Recurso' }
+    ],
+    'Direito Constitucional': [
+      { key: 'regra_geral', label: '📘 Regra Geral / Princípio' },
+      { key: 'excecao', label: '🚫 Exceção / Restrição' },
+      { key: 'competencia', label: '🏛️ Competência' },
+      { key: 'direito_fundamental', label: '⚖️ Direito / Garantia Fundamental' },
+      { key: 'prazo_const', label: '⏱️ Prazo / Quórum' }
+    ],
+    'Direito Administrativo': [
+      { key: 'principio_adm', label: '📘 Princípio (LIMPE / Outros)' },
+      { key: 'ato_adm', label: '📋 Ato Administrativo / Atributo' },
+      { key: 'poder_adm', label: '🏛️ Poder Administrativo' },
+      { key: 'improbidade', label: '🚨 Improbidade / Sanção' },
+      { key: 'prazo_adm', label: '⏱️ Prazo' }
+    ],
+    'Direito de Trânsito (CTB)': [
+      { key: 'gravissima', label: '🔴 Infração Gravíssima (7 pts)' },
+      { key: 'grave', label: '🟠 Infração Grave (5 pts)' },
+      { key: 'media', label: '🟡 Infração Média (4 pts)' },
+      { key: 'leve', label: '🟢 Infração Leve (3 pts)' },
+      { key: 'medida_adm', label: '🚧 Medida Administrativa' },
+      { key: 'crime_transito', label: '🚨 Crime de Trânsito' }
+    ],
+    'Geral': [
+      { key: 'conceito', label: '💡 Conceito' },
+      { key: 'excecao', label: '🚫 Exceção / Pegadinha' },
+      { key: 'prazo', label: '⏱️ Prazo / Número' },
+      { key: 'jurisprudencia', label: '⚖️ Jurisprudência / Súmula' }
+    ]
+  };
+
+  function getSubjectFromLaw(law) {
+    if (!law || !law.area) return 'Geral';
+    const area = law.area.toLowerCase();
+    if (area.includes('processual penal') || area.includes('cpp')) return 'Direito Processual Penal';
+    if (area.includes('penal')) return 'Direito Penal';
+    if (area.includes('constitucion')) return 'Direito Constitucional';
+    if (area.includes('administrativ')) return 'Direito Administrativo';
+    if (area.includes('trânsito') || area.includes('transito') || area.includes('ctb')) return 'Direito de Trânsito (CTB)';
+    return law.area;
+  }
+
+  function populateClfSubjectsSelect(selectedSubject = 'Direito Penal') {
+    const sel = document.getElementById('clfSubjectSelect');
+    if (!sel) return;
+    const subjects = new Set(Object.keys(DEFAULT_CLF_BY_SUBJECT));
+    (db.laws || []).forEach(l => { if (l.area) subjects.add(getSubjectFromLaw(l)); });
+    if (db.customClfCategories) Object.keys(db.customClfCategories).forEach(s => subjects.add(s));
+    const sorted = [...subjects].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    sel.innerHTML = sorted.map(s => `<option value="${escAttr(s)}" ${s === selectedSubject ? 'selected' : ''}>${s}</option>`).join('');
+    populateClfCategoriesForSubject(sel.value);
+  }
+
+  function populateClfCategoriesForSubject(subject, selectedKey = '') {
+    const sel = document.getElementById('clfTypeSelect');
+    if (!sel) return;
+    const defaults = DEFAULT_CLF_BY_SUBJECT[subject] || DEFAULT_CLF_BY_SUBJECT['Geral'];
+    const customs = (db.customClfCategories && db.customClfCategories[subject]) || [];
+    const all = [...defaults, ...customs];
+    sel.innerHTML = all.map(item => `<option value="${escAttr(item.key)}" ${item.key === selectedKey ? 'selected' : ''}>${item.label}</option>`).join('');
+  }
+
+  async function addCustomClfCategory() {
+    const subject = document.getElementById('clfSubjectSelect')?.value || 'Geral';
+    const name = prompt(`Nova categoria/conceito para "${subject}":`);
+    if (!name || !name.trim()) return;
+    const clean = normalizeLegalText(name.trim());
+    const key = clean.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('cat_' + Date.now());
+    db.customClfCategories = db.customClfCategories || {};
+    db.customClfCategories[subject] = db.customClfCategories[subject] || [];
+    db.customClfCategories[subject].push({ key, label: `🏷️ ${clean}` });
+    await saveMetaToCloud();
+    populateClfCategoriesForSubject(subject, key);
+  }
 
   function escAttr(str) {
     return String(str ?? '')
@@ -1669,7 +1866,7 @@
             articles.push(...data.articles);
           }
         }
-        db = { laws, articles, pocketNotes: meta.pocketNotes || [], reverseNotes: meta.reverseNotes || [], settings: meta.settings || { theme: 'light', fontSize: 16 } };
+        db = { laws, articles, pocketNotes: meta.pocketNotes || [], reverseNotes: meta.reverseNotes || [], customTrapTypes: meta.customTrapTypes || [], customClfCategories: meta.customClfCategories || {}, settings: meta.settings || { theme: 'light', fontSize: 16 } };
       } else {
         const legSnap = await legacyRef.get();
         if (legSnap.exists) {
@@ -1695,7 +1892,7 @@
     if (!auth.currentUser) return;
     setSyncStatus('warn', 'Salvando...');
     try {
-      await metaRef.set({ pocketNotes: db.pocketNotes || [], reverseNotes: db.reverseNotes || [], settings: db.settings || { theme: 'light', fontSize: 16 }, updatedAt: Date.now() });
+      await metaRef.set({ pocketNotes: db.pocketNotes || [], reverseNotes: db.reverseNotes || [], customTrapTypes: db.customTrapTypes || [], customClfCategories: db.customClfCategories || {}, settings: db.settings || { theme: 'light', fontSize: 16 }, updatedAt: Date.now() });
       setSyncStatus('online', 'Salvo na nuvem');
     } catch (err) {
       console.error('Erro ao salvar meta:', err);
@@ -2159,8 +2356,10 @@
       if (cleanJump && !matchesArticleSelection(a.number, cleanJump)) return false;
       if (searchIsArtSelection) {
         if (!matchesArticleSelection(a.number, cleanSearch)) return false;
-      } else if (search && !normalizeLegalText(`${a.number} ${a.html} ${a.note || ''} ${a.mnemonic || ''} ${(a.mnemonics || []).map(m => `${m.title} ${m.explain || ''} ${m.quote || ''}`).join(' ')} ${(a.classifications || []).map(c => `${c.type} ${c.penalty || ''} ${c.summary || ''} ${c.quote || ''}`).join(' ')}`).toLowerCase().includes(search)) {
-        return false;
+      } else if (search) {
+        const plainText = (a.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        const hay = normalizeLegalText(`${a.number} ${a.section || ''} ${plainText} ${a.note || ''} ${a.mnemonic || ''} ${(a.mnemonics || []).map(m => `${m.title} ${m.explain || ''} ${m.quote || ''}`).join(' ')} ${(a.classifications || []).map(c => `${c.type} ${c.penalty || ''} ${c.summary || ''} ${c.quote || ''}`).join(' ')}`).toLowerCase();
+        if (!hay.includes(search)) return false;
       }
       if (rf === 'highlighted' && !a.html.includes('<mark')) return false;
       if (rf === 'mnemonic' && getArticleMnemonicsList(a).length === 0) return false;
@@ -2408,7 +2607,9 @@
     const prev = document.getElementById('clfQuotePreview');
     prev.textContent = `"${quote}"`;
     prev.style.display = quote ? 'block' : 'none';
-    document.getElementById('clfTypeSelect').value = 'qualificadora';
+    const curArt = db.articles.find(x => x.id === parent.dataset.id);
+    const curLaw = curArt ? db.laws.find(l => l.id === curArt.lawId) : null;
+    populateClfSubjectsSelect(getSubjectFromLaw(curLaw));
     document.getElementById('clfPenaltyInput').value = '';
     document.getElementById('clfSummaryInput').value = quote.length <= 70 ? quote : '';
     document.getElementById('clfMarkText').checked = true;
@@ -2490,26 +2691,34 @@
   }
 
   function openReverseModal(prefill = null) {
+    populateSubjectsDatalist();
+    populateTrapTypesSelect();
+    let draft = null;
+    try { draft = JSON.parse(localStorage.getItem('vm_draft_reverse') || 'null'); } catch (_) {}
+
     pendingRev = prefill || { lawId: '', artId: '', quote: '', range: null };
     const lbl = document.getElementById('revArtContextLabel');
     const markWrap = document.getElementById('revMarkWrapper');
+
     if (pendingRev.artId) {
       const a = db.articles.find(x => x.id === pendingRev.artId);
       const law = db.laws.find(l => l.id === pendingRev.lawId);
       lbl.textContent = `Vinculado a: ${law ? law.name + ' • ' : ''}${a ? a.number : ''}`;
       document.getElementById('revSubjectInput').value = `${law ? law.name : ''}${a ? ' - ' + a.number : ''}`;
       document.getElementById('revQuestionInput').value = pendingRev.quote || '';
+      document.getElementById('revAnswerArtInput').value = a ? a.number : '';
       markWrap.style.display = pendingRev.range ? 'flex' : 'none';
       document.getElementById('revMarkText').checked = true;
     } else {
-      lbl.textContent = 'Salve questões, assertivas ou trechos onde a banca costuma cobrar pegadinhas.';
-      document.getElementById('revSubjectInput').value = '';
-      document.getElementById('revQuestionInput').value = '';
+      lbl.textContent = 'Rascunho salvo automaticamente se clicar fora da janela.';
       markWrap.style.display = 'none';
+      document.getElementById('revBancaInput').value = draft?.banca || '';
+      if (draft?.trapType) populateTrapTypesSelect(draft.trapType);
+      document.getElementById('revSubjectInput').value = draft?.subject || '';
+      document.getElementById('revQuestionInput').value = draft?.question || '';
+      document.getElementById('revAnswerArtInput').value = draft?.answerArt || '';
+      document.getElementById('revAnswerInput').value = draft?.answer || '';
     }
-    document.getElementById('revBancaInput').value = '';
-    document.getElementById('revTrapTypeSelect').value = 'Exceção virou regra';
-    document.getElementById('revAnswerInput').value = '';
     document.getElementById('reverseModal').classList.add('open');
     applySmartTypingAll();
     setTimeout(() => document.getElementById('revBancaInput')?.focus(), 40);
@@ -2534,6 +2743,7 @@
     const trapType = document.getElementById('revTrapTypeSelect').value || 'Pegadinha';
     const subject = normalizeLegalText(document.getElementById('revSubjectInput').value.trim()) || 'Geral';
     const question = normalizeLegalText(document.getElementById('revQuestionInput').value.trim());
+    const answerArt = normalizeLegalText(document.getElementById('revAnswerArtInput')?.value.trim() || '');
     const answer = normalizeLegalText(document.getElementById('revAnswerInput').value.trim());
     if (!question) return alert('Digite ou cole a questão / trecho da pegadinha.');
 
@@ -2567,6 +2777,7 @@
         trapType,
         subject,
         question,
+        answerArt,
         answer,
         lawId: pendingRev.lawId || '',
         artId: pendingRev.artId || '',
@@ -2574,6 +2785,7 @@
       });
 
       pendingRev = { lawId: '', artId: '', quote: '', range: null };
+      clearReverseDraft(true);
       window.getSelection()?.removeAllRanges();
       await saveMetaToCloud();
       closeModals();
@@ -2612,7 +2824,7 @@
         <span style="font-size:0.8rem; color:var(--text-muted);">${r.subject || ''}</span>
       </div>
       <div class="ro-quote">${r.question}</div>
-      ${r.answer ? `<div class="ro-text"><strong>✅ Gabarito / Correção:</strong>\n${r.answer}</div>` : `<p style="color:var(--text-muted); font-size:0.88rem;">Sem explicação cadastrada.</p>`}
+      ${(r.answer || r.answerArt) ? `<div class="ro-text"><strong>✅ Gabarito / Correção${r.answerArt ? ` (${r.answerArt})` : ''}:</strong>\n${r.answer || ''}</div>` : `<p style="color:var(--text-muted); font-size:0.88rem;">Sem explicação cadastrada.</p>`}
     `;
     document.getElementById('roEditBtn').onclick = () => {
       closeReadOnlyModal();
@@ -2945,10 +3157,10 @@
             <span style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">${r.subject || ''}</span>
           </div>
           <div class="rev-question">${r.question}</div>
-          ${r.answer ? `<div class="rev-answer-box" id="rev-ans-${r.id}"><strong>✅ Gabarito / Correção:</strong>\n${r.answer}</div>` : ''}
+          ${(r.answer || r.answerArt) ? `<div class="rev-answer-box" id="rev-ans-${r.id}"><strong>✅ Gabarito / Correção${r.answerArt ? ` (${r.answerArt})` : ''}:</strong>\n${r.answer || ''}</div>` : ''}
           <div class="pocket-footer" style="margin-top:2px;">
             <div>
-              ${r.answer ? `<button class="mini-btn" onclick="toggleRevAnswer('${r.id}', this)">👁️ Ver gabarito</button>` : `<span style="font-size:0.74rem; color:var(--text-muted);">Sem gabarito registrado</span>`}
+              ${(r.answer || r.answerArt) ? `<button class="mini-btn" onclick="toggleRevAnswer('${r.id}', this)">👁️ Ver gabarito</button>` : `<span style="font-size:0.74rem; color:var(--text-muted);">Sem gabarito registrado</span>`}
             </div>
             <div style="display:flex; gap:6px;">
               ${r.lawId && r.artId ? `<button class="mini-btn" onclick="openArticleOnly('${r.lawId}', '${r.artId}')">Abrir artigo</button>` : ''}
@@ -3902,7 +4114,18 @@
   }
 
   function openAddLawModal() { document.getElementById('lawModal').classList.add('open'); applySmartTypingAll(); }
-  function openAddPocketModal() { document.getElementById('pocketModal').classList.add('open'); applySmartTypingAll(); }
+  function openAddPocketModal() {
+    populateSubjectsDatalist();
+    let draft = null;
+    try { draft = JSON.parse(localStorage.getItem('vm_draft_pocket') || 'null'); } catch (_) {}
+    if (draft) {
+      document.getElementById('pkCategory').value = draft.category || '';
+      document.getElementById('pkTitle').value = draft.title || '';
+      document.getElementById('pkContent').value = draft.content || '';
+    }
+    document.getElementById('pocketModal').classList.add('open');
+    applySmartTypingAll();
+  }
   function openAddArticleModal() {
     document.getElementById('artLawSelect').innerHTML = db.laws.map(l => `<option value="${l.id}" ${l.id===currentLawId?'selected':''}>${l.name}</option>`).join('');
     document.getElementById('artMnemonic').value = '';
@@ -4029,7 +4252,7 @@
     const btn = document.getElementById('savePocketBtn');
     await withBtnLoading(btn, 'Salvando...', async () => {
       db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content });
-      document.getElementById('pkCategory').value = ''; document.getElementById('pkTitle').value = ''; document.getElementById('pkContent').value = '';
+      clearPocketDraft(true);
       await saveMetaToCloud(); closeModals(); showPocket();
     });
   }
@@ -4059,6 +4282,40 @@
   applySettings();
   applyPanelState();
   applySmartTypingAll();
+  (function makeModalsDraggable() {
+    let activeModal = null, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+    document.addEventListener('mousedown', e => {
+      const handle = e.target.closest('.modal > h3, .modal .ro-header');
+      if (!handle || e.target.closest('button, a, input, select')) return;
+      const modal = handle.closest('.modal');
+      if (!modal) return;
+      activeModal = modal;
+      const rect = modal.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      modal.style.position = 'fixed';
+      modal.style.margin = '0';
+      modal.style.left = rect.left + 'px';
+      modal.style.top = rect.top + 'px';
+      modal.style.zIndex = '10';
+    });
+
+    document.addEventListener('mousemove', e => {
+      if (!activeModal) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const maxLeft = Math.max(8, window.innerWidth - activeModal.offsetWidth - 8);
+      const maxTop = Math.max(8, window.innerHeight - 60);
+      activeModal.style.left = Math.max(8, Math.min(origLeft + dx, maxLeft)) + 'px';
+      activeModal.style.top = Math.max(8, Math.min(origTop + dy, maxTop)) + 'px';
+    });
+
+    document.addEventListener('mouseup', () => { activeModal = null; });
+  })();
+
   bindImgEditorEvents();
   updateCounters();
   updateBackButtons();

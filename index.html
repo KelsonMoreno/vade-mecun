@@ -603,6 +603,15 @@
     .pocket-law-group.open .pocket-law-body { display: flex; }
     .pocket-law-group.open .area-chevron { transform: rotate(90deg); }
     .pocket-card { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
+    .pocket-card.is-important { border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.06); }
+    body.dark .pocket-card.is-important { background: rgba(245, 158, 11, 0.11); border-color: rgba(245, 158, 11, 0.4); }
+    .important-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #b45309; border-radius: 999px; padding: 1px 8px;
+      font-size: 0.7rem; font-weight: 800; text-transform: uppercase; margin-left: 6px;
+    }
+    body.dark .important-badge { color: #fde047; }
     .pocket-tag { font-size: 0.72rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 2px; }
     .pocket-title { font-size: 0.96rem; font-weight: 700; margin-bottom: 6px; }
     .pocket-note { font-size: 0.9rem; color: var(--text); white-space: pre-wrap; background: var(--bg-subtle); padding: 9px 11px; border-radius: 8px; margin-bottom: 6px; }
@@ -1275,6 +1284,10 @@
     <input type="text" id="pkCategory" list="subjectsDatalist" placeholder="Escolha uma matéria/lei do app ou digite uma nova..." oninput="savePocketDraft()">
     <input type="text" id="pkTitle" placeholder="Título curto (ex: Prazos de prisão em flagrante)" oninput="savePocketDraft()">
     <textarea id="pkContent" rows="5" placeholder="Escreva o bizu direto ao ponto para leitura rápida..." oninput="savePocketDraft()"></textarea>
+    <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:var(--text); cursor:pointer;">
+      <input type="checkbox" id="pkImportant" style="width:auto;" onchange="savePocketDraft()">
+      <span>⭐ Marcar como <strong>Importante</strong> (destaca e fixa no topo da lei)</span>
+    </label>
     <div class="modal-footer" style="justify-content:space-between;">
       <button type="button" class="mini-btn" style="color:var(--text-muted);" onclick="clearPocketDraft()">Limpar rascunho</button>
       <div style="display:flex; gap:8px;">
@@ -1426,7 +1439,8 @@
       const draft = {
         category: document.getElementById('pkCategory')?.value || '',
         title: document.getElementById('pkTitle')?.value || '',
-        content: document.getElementById('pkContent')?.value || ''
+        content: document.getElementById('pkContent')?.value || '',
+        important: !!document.getElementById('pkImportant')?.checked
       };
       localStorage.setItem('vm_draft_pocket', JSON.stringify(draft));
     } catch (_) {}
@@ -3381,12 +3395,40 @@
       const law = db.laws.find(l => l.id === a.lawId);
       const lawName = law ? law.name : 'Sem lei';
       if (q && !hay.includes(q) && !normalizeLegalText(lawName).toLowerCase().includes(q)) return;
-      if (!byLaw.has(a.lawId)) byLaw.set(a.lawId, { name: lawName, items: [] });
+      if (!byLaw.has(a.lawId)) byLaw.set(a.lawId, { name: lawName, items: [], pocketItems: [] });
       byLaw.get(a.lawId).items.push(a);
     });
 
+    const freeFiltered = [];
+    (db.pocketNotes || []).forEach(p => {
+      const matchedLaw = findMatchingLawForCategory(p.category, p.lawId || '');
+      const hay = normalizeLegalText(`${p.category} ${p.title} ${p.content} ${matchedLaw ? matchedLaw.name : ''}`).toLowerCase();
+      if (q && !hay.includes(q)) return;
+      if (matchedLaw) {
+        if (!byLaw.has(matchedLaw.id)) byLaw.set(matchedLaw.id, { name: matchedLaw.name, items: [], pocketItems: [] });
+        byLaw.get(matchedLaw.id).pocketItems.push(p);
+      } else {
+        freeFiltered.push(p);
+      }
+    });
+    freeFiltered.sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0));
+
+    const renderPocketNoteCard = (p, label = 'Nota rápida') => `
+            <div class="pocket-card ${p.important ? 'is-important' : ''}">
+              <div class="pocket-tag">${p.category}${p.important ? '<span class="important-badge">⭐ Importante</span>' : ''}</div>
+              <div class="pocket-title">${p.title}</div>
+              <div class="pocket-note">${p.content}</div>
+              <div class="pocket-footer">
+                <span>${label}</span>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="mini-btn" onclick="togglePocketImportant('${p.id}')" title="Marcar/desmarcar como importante">${p.important ? '⭐ Importante' : '☆ Importante'}</button>
+                  <button class="mini-btn" onclick="openEditPocketNote('${p.id}')">✏️ Editar</button>
+                  <button class="mini-btn" style="color:#ef4444;" onclick="deletePocket('${p.id}')">Excluir</button>
+                </div>
+              </div>
+            </div>`;
+
     let totalRendered = 0;
-    const freeFiltered = db.pocketNotes.filter(p => !q || normalizeLegalText(`${p.category} ${p.title} ${p.content}`).toLowerCase().includes(q));
     if (freeFiltered.length) {
       totalRendered += freeFiltered.length;
       const freeGroup = document.createElement('div');
@@ -3398,19 +3440,15 @@
           <span style="color:var(--text-muted); font-size:0.82rem;">${freeFiltered.length}</span>
         </button>
         <div class="pocket-law-body">
-          ${freeFiltered.map(p => `
-            <div class="pocket-card">
-              <div class="pocket-tag">${p.category}</div>
-              <div class="pocket-title">${p.title}</div>
-              <div class="pocket-note">${p.content}</div>
-              <div class="pocket-footer"><span>Nota rápida</span><div style="display:flex; gap:6px;"><button class="mini-btn" onclick="openEditPocketNote('${p.id}')">✏️ Editar</button><button class="mini-btn" style="color:#ef4444;" onclick="deletePocket('${p.id}')">Excluir</button></div></div>
-            </div>`).join('')}
+          ${freeFiltered.map(p => renderPocketNoteCard(p, 'Nota rápida')).join('')}
         </div>`;
       container.appendChild(freeGroup);
     }
 
     for (const [lawId, group] of byLaw.entries()) {
-      totalRendered += group.items.length;
+      const pItems = (group.pocketItems || []).sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0));
+      const countInGroup = group.items.length + pItems.length;
+      totalRendered += countInGroup;
       const el = document.createElement('div');
       const isGrpOpen = openPocket.has(lawId) || !!q;
       el.className = 'pocket-law-group' + (isGrpOpen ? ' open' : '');
@@ -3419,10 +3457,11 @@
           <span><span class="area-chevron">›</span> ⚖️ ${group.name}</span>
           <span style="display:inline-flex; align-items:center; gap:8px;">
             <span class="mini-btn" style="padding:2px 8px; font-size:0.72rem;" onclick="event.stopPropagation(); openEditLawModal('${escAttr(lawId)}')" title="Editar nome ou matéria da lei">✏️ Editar lei</span>
-            <span style="color:var(--text-muted); font-size:0.82rem;">${group.items.length} item(ns)</span>
+            <span style="color:var(--text-muted); font-size:0.82rem;">${countInGroup} item(ns)</span>
           </span>
         </button>
         <div class="pocket-law-body">
+          ${pItems.map(p => renderPocketNoteCard(p, 'Nota vinculada à lei')).join('')}
           ${group.items.map(a => {
             const marks = extractMarks(a.html);
             const links = Array.isArray(a.links) ? a.links : [];
@@ -3484,6 +3523,32 @@
     });
   }
 
+  function findMatchingLawForCategory(catStr, explicitLawId = '') {
+    if (explicitLawId) {
+      const byId = db.laws.find(l => l.id === explicitLawId);
+      if (byId) return byId;
+    }
+    const clean = normalizeLegalText(catStr || '').trim().toLowerCase();
+    if (!clean) return null;
+    for (const l of db.laws) {
+      const lName = normalizeLegalText(l.name || '').trim().toLowerCase();
+      const lArea = normalizeLegalText(l.area || '').trim().toLowerCase();
+      const combined = `${lArea} - ${lName}`;
+      if (clean === lName || clean === combined || (lName && clean.includes(lName)) || (lName && lName.includes(clean) && clean.length >= 4)) {
+        return l;
+      }
+    }
+    return null;
+  }
+
+  async function togglePocketImportant(id) {
+    const p = (db.pocketNotes || []).find(x => x.id === id);
+    if (!p) return;
+    p.important = !p.important;
+    await saveMetaToCloud();
+    renderPocket();
+  }
+
   function openEditPocketNote(id) {
     const p = (db.pocketNotes || []).find(x => x.id === id);
     if (!p) return;
@@ -3492,6 +3557,7 @@
     document.getElementById('pkCategory').value = p.category || '';
     document.getElementById('pkTitle').value = p.title || '';
     document.getElementById('pkContent').value = p.content || '';
+    if (document.getElementById('pkImportant')) document.getElementById('pkImportant').checked = !!p.important;
     const hdr = document.querySelector('#pocketModal h3');
     if (hdr) hdr.textContent = '✏️ Editar Nota Rápida (Caderno de Bolso)';
     document.getElementById('pocketModal').classList.add('open');
@@ -4294,6 +4360,9 @@
       document.getElementById('pkCategory').value = draft.category || '';
       document.getElementById('pkTitle').value = draft.title || '';
       document.getElementById('pkContent').value = draft.content || '';
+      if (document.getElementById('pkImportant')) document.getElementById('pkImportant').checked = !!draft.important;
+    } else if (document.getElementById('pkImportant')) {
+      document.getElementById('pkImportant').checked = false;
     }
     document.getElementById('pocketModal').classList.add('open');
     applySmartTypingAll();
@@ -4420,20 +4489,24 @@
     const category = normalizeLegalText(document.getElementById('pkCategory').value.trim()) || 'Geral';
     const title = normalizeLegalText(document.getElementById('pkTitle').value.trim());
     const content = normalizeLegalText(document.getElementById('pkContent').value.trim());
+    const important = !!document.getElementById('pkImportant')?.checked;
+    const matchedLaw = findMatchingLawForCategory(category);
+    const lawId = matchedLaw ? matchedLaw.id : '';
     if (!title || !content) return;
     if (editingPocketId && !confirm('Confirmar alterações nesta nota rápida?')) return;
     const btn = document.getElementById('savePocketBtn');
     await withBtnLoading(btn, 'Salvando...', async () => {
       if (editingPocketId) {
         const p = db.pocketNotes.find(x => x.id === editingPocketId);
-        if (p) { p.category = category; p.title = title; p.content = content; }
+        if (p) { p.category = category; p.title = title; p.content = content; p.important = important; p.lawId = lawId; }
         editingPocketId = null;
         const hdr = document.querySelector('#pocketModal h3');
         if (hdr) hdr.textContent = 'Nova Nota Rápida (Caderno de Bolso)';
       } else {
-        db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content });
+        db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content, important, lawId });
       }
       clearPocketDraft(true);
+      if (document.getElementById('pkImportant')) document.getElementById('pkImportant').checked = false;
       await saveMetaToCloud(); closeModals(); showPocket();
     });
   }

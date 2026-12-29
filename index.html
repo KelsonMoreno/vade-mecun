@@ -605,6 +605,50 @@
     .pocket-card { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
     .pocket-card.is-important { border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.06); }
     body.dark .pocket-card.is-important { background: rgba(245, 158, 11, 0.11); border-color: rgba(245, 158, 11, 0.4); }
+    .insert-link-row {
+      display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: -4px; margin-bottom: -2px;
+    }
+    .insert-link-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.38);
+      color: #2563eb; border-radius: 999px; padding: 3px 10px;
+      font-size: 0.74rem; font-weight: 700; cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .insert-link-btn:hover { background: rgba(59, 130, 246, 0.22); transform: translateY(-1px); }
+    body.dark .insert-link-btn { color: #93c5fd; border-color: rgba(147, 197, 253, 0.38); background: rgba(59, 130, 246, 0.16); }
+
+    .inline-law-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #2563eb; border-radius: 6px; padding: 0 7px; margin: 0 2px;
+      font-size: 0.84em; font-weight: 700; cursor: pointer; vertical-align: baseline;
+      text-decoration: none; line-height: 1.5;
+    }
+    .inline-law-link:hover { background: rgba(59, 130, 246, 0.24); }
+    body.dark .inline-law-link { color: #93c5fd; }
+
+    #linkPickerModal .modal {
+      max-width: 660px; width: 96vw; border-top: 5px solid #3b82f6;
+      border-radius: 14px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.5);
+    }
+    .lp-list {
+      max-height: 185px; overflow-y: auto; border: 1px solid var(--border);
+      border-radius: 9px; padding: 6px; display: flex; flex-direction: column; gap: 4px;
+      background: var(--bg-subtle);
+    }
+    .lp-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 7px;
+      padding: 7px 10px; text-align: left; font-size: 0.83rem; color: var(--text);
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .lp-item:hover, .lp-item.active { border-color: #3b82f6; background: rgba(59, 130, 246, 0.12); }
+    .lp-item-sub { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+    .lp-preview {
+      background: var(--bg-subtle); border: 1px solid var(--border); border-left: 3px solid #3b82f6;
+      border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; line-height: 1.6;
+      max-height: 150px; overflow-y: auto; white-space: pre-wrap; color: var(--text);
+    }
     .ref-art-pill {
       display: inline-flex; align-items: center; gap: 4px;
       background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
@@ -1140,6 +1184,32 @@
   </div>
 </div>
 
+<!-- Seletor Moderno de Link Interno (Leis / Artigos / Trechos) -->
+<div class="modal-backdrop" id="linkPickerModal" style="z-index: 980;" onclick="if(event.target===this) closeLinkPicker()">
+  <div class="modal">
+    <div class="ro-header">
+      <span class="ro-title">🔗 Inserir Link do Vade Mecum</span>
+      <button class="collapse-btn" onclick="closeLinkPicker()" title="Fechar">✕</button>
+    </div>
+    <input type="text" id="lpSearchInput" placeholder="Buscar lei, artigo ou trecho de texto..." oninput="renderLinkPickerList()">
+    <div class="lp-list" id="lpResultsList"></div>
+    <div id="lpPreviewWrap" style="display:none; flex-direction:column; gap:6px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <strong style="font-size:0.8rem; color:var(--text-muted);" id="lpPreviewTitle">Prévia do artigo</strong>
+        <span style="font-size:0.72rem; color:var(--text-muted);">Selecione um trecho abaixo se quiser citar só essa parte</span>
+      </div>
+      <div class="lp-preview" id="lpPreviewBox"></div>
+    </div>
+    <div class="ro-footer">
+      <button type="button" class="icon-btn" onclick="closeLinkPicker()">Cancelar</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="icon-btn" id="lpInsertLinkOnlyBtn" disabled onclick="insertPickedLink(false)">🔗 Inserir link</button>
+        <button type="button" class="btn-primary" id="lpInsertQuoteBtn" disabled onclick="insertPickedLink(true)">📌 Inserir link + trecho</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modais -->
 <div class="modal-backdrop" id="globalSearchModal" onclick="if(event.target===this) closeModals()">
   <div class="modal" style="max-width:600px;">
@@ -1242,6 +1312,7 @@
     <h3>🧠 Salvar Mnemônico (Leitura Rápida)</h3>
     <div id="mnemQuotePreview" class="ro-quote" style="display:none;"></div>
     <input type="text" id="mnemTitleInput" placeholder="Mnemônico / Sigla (ex: LUTA, FDS, LIMPE)" onkeydown="if(event.key==='Enter') saveSelectionMnemonic()">
+    <div class="insert-link-row"><button type="button" class="insert-link-btn" onclick="openLinkPicker('mnemExplainInput')">🔗 Linkar Lei / Trecho</button></div>
     <textarea id="mnemExplainInput" rows="3" placeholder="Significado / Bizu rápido (opcional, ex: Lugar = Ubiquidade; Tempo = Atividade)"></textarea>
     <input type="text" id="mnemRefArtInput" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 4º e 6º do CP)">
     <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted); cursor:pointer;">
@@ -1321,6 +1392,7 @@
     <textarea id="revQuestionInput" rows="4" placeholder="Cole a questão, assertiva falsa/verdadeira ou trecho da pegadinha..." oninput="saveReverseDraft()"></textarea>
     <div style="display:grid; grid-template-columns: 1fr; gap:6px;">
       <input type="text" id="revAnswerArtInput" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 5º, XI da CF/88 | Art. 301 do CPP)" oninput="saveReverseDraft()">
+      <div class="insert-link-row"><button type="button" class="insert-link-btn" onclick="openLinkPicker('revAnswerInput')">🔗 Linkar Lei / Trecho</button></div>
       <textarea id="revAnswerInput" rows="4" placeholder="Gabarito / Correção: explique por que está certo ou errado e o que a lei realmente diz..." oninput="saveReverseDraft()"></textarea>
     </div>
     <label id="revMarkWrapper" style="display:none; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted); cursor:pointer;">
@@ -1344,6 +1416,7 @@
     <input type="text" id="pkCategory" list="subjectsDatalist" placeholder="Escolha uma matéria/lei do app ou digite uma nova..." oninput="savePocketDraft()">
     <input type="text" id="pkTitle" placeholder="Título curto (ex: Prazos de prisão em flagrante)" oninput="savePocketDraft()">
     <input type="text" id="pkRefArt" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 163, Art. 167 do CP)" oninput="savePocketDraft()">
+    <div class="insert-link-row"><button type="button" class="insert-link-btn" onclick="openLinkPicker('pkContent')">🔗 Linkar Lei / Trecho</button></div>
     <textarea id="pkContent" rows="5" placeholder="Escreva o bizu direto ao ponto para leitura rápida..." oninput="savePocketDraft()"></textarea>
     <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:var(--text); cursor:pointer;">
       <input type="checkbox" id="pkImportant" style="width:auto;" onchange="savePocketDraft()">
@@ -2417,6 +2490,137 @@
     }).join('') : `<p style="color:var(--text-muted); padding:20px 0;">Nenhum artigo encontrado.</p>`;
   }
 
+  let lpState = { targetId: null, selStart: 0, selEnd: 0, chosen: null };
+
+  function openLinkPicker(targetTextareaId) {
+    const el = document.getElementById(targetTextareaId);
+    lpState = {
+      targetId: targetTextareaId,
+      selStart: el ? (el.selectionStart ?? el.value.length) : 0,
+      selEnd: el ? (el.selectionEnd ?? el.value.length) : 0,
+      chosen: null
+    };
+    const inp = document.getElementById('lpSearchInput');
+    if (inp) inp.value = '';
+    document.getElementById('lpPreviewWrap').style.display = 'none';
+    document.getElementById('lpInsertLinkOnlyBtn').disabled = true;
+    document.getElementById('lpInsertQuoteBtn').disabled = true;
+    renderLinkPickerList();
+    document.getElementById('linkPickerModal').classList.add('open');
+    setTimeout(() => inp?.focus(), 40);
+  }
+
+  function closeLinkPicker() {
+    document.getElementById('linkPickerModal')?.classList.remove('open');
+  }
+
+  function renderLinkPickerList() {
+    const q = normalizeLegalText(document.getElementById('lpSearchInput')?.value || '').trim().toLowerCase();
+    const listEl = document.getElementById('lpResultsList');
+    if (!listEl) return;
+
+    const hits = [];
+    (db.laws || []).forEach(law => {
+      const label = `${law.name}`;
+      const hay = normalizeLegalText(`${law.area || ''} ${law.name || ''}`).toLowerCase();
+      if (!q || hay.includes(q)) {
+        hits.push({ kind: 'law', lawId: law.id, artId: '', title: label, sub: law.area || 'Lei completa' });
+      }
+      if (q || db.articles.length <= 200) {
+        db.articles.filter(a => a.lawId === law.id).forEach(a => {
+          const plain = (a.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          const aHay = normalizeLegalText(`${law.name} ${a.number} ${a.section || ''} ${plain}`).toLowerCase();
+          if (!q || aHay.includes(q)) {
+            hits.push({
+              kind: 'art',
+              lawId: law.id,
+              artId: a.id,
+              title: `${law.name} • ${a.number}`,
+              sub: plain.slice(0, 48) + (plain.length > 48 ? '...' : '')
+            });
+          }
+        });
+      }
+    });
+
+    window._lpHits = hits.slice(0, 50);
+    if (!window._lpHits.length) {
+      listEl.innerHTML = `<div style="padding:10px; font-size:0.82rem; color:var(--text-muted); text-align:center;">Nenhuma lei ou artigo encontrado.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = window._lpHits.map((h, i) => `
+      <button type="button" class="lp-item ${lpState.chosen && lpState.chosen.lawId === h.lawId && lpState.chosen.artId === h.artId ? 'active' : ''}" onclick="selectLinkPickerItem(${i})">
+        <span>${h.kind === 'law' ? '📖' : '📜'} <strong>${h.title}</strong></span>
+        <span class="lp-item-sub">${escAttr(h.sub)}</span>
+      </button>`).join('');
+  }
+
+  function selectLinkPickerItem(idx) {
+    const item = (window._lpHits || [])[idx];
+    if (!item) return;
+    lpState.chosen = item;
+    document.querySelectorAll('#lpResultsList .lp-item').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.getElementById('lpInsertLinkOnlyBtn').disabled = false;
+
+    const wrap = document.getElementById('lpPreviewWrap');
+    const box = document.getElementById('lpPreviewBox');
+    const titleEl = document.getElementById('lpPreviewTitle');
+    const qBtn = document.getElementById('lpInsertQuoteBtn');
+
+    if (item.artId) {
+      const art = db.articles.find(x => x.id === item.artId);
+      const plain = art ? (art.html || '').replace(/<[^>]+>/g, '').trim() : '';
+      titleEl.textContent = item.title;
+      box.textContent = plain || '(Sem texto cadastrado)';
+      wrap.style.display = 'flex';
+      qBtn.disabled = !plain;
+    } else {
+      titleEl.textContent = item.title + ' (Lei inteira)';
+      box.textContent = 'Ao clicar nesse link, a janela de referência exibirá os artigos desta lei.';
+      wrap.style.display = 'flex';
+      qBtn.disabled = true;
+    }
+  }
+
+  function insertPickedLink(includeQuote) {
+    const item = lpState.chosen;
+    const el = lpState.targetId ? document.getElementById(lpState.targetId) : null;
+    if (!item || !el) return closeLinkPicker();
+
+    const token = `[[${item.title}|${item.lawId}|${item.artId || ''}]]`;
+    let insertText = token;
+
+    if (includeQuote && item.artId) {
+      const box = document.getElementById('lpPreviewBox');
+      const winSel = window.getSelection();
+      const selected = (winSel && !winSel.isCollapsed && box.contains(winSel.anchorNode))
+        ? winSel.toString().trim()
+        : box.textContent.trim();
+      const snippet = selected.length > 320 ? selected.slice(0, 320) + '...' : selected;
+      insertText = `${token} — "${snippet}"`;
+    }
+
+    const before = el.value.slice(0, lpState.selStart);
+    const after = el.value.slice(lpState.selEnd);
+    el.value = before + insertText + after;
+    const newPos = before.length + insertText.length;
+    el.focus();
+    el.setSelectionRange(newPos, newPos);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    closeLinkPicker();
+  }
+
+  function formatRichLinks(text) {
+    const safe = String(text ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    return safe.replace(/\[\[([^|\]]+)\|([^|\]]+)\|([^\]]*)\]\]/g, (_, label, lawId, artId) => {
+      return `<button type="button" class="inline-law-link" data-ref-open="internal" data-law-id="${escAttr(lawId)}" data-art-id="${escAttr(artId)}" title="Abrir referência">🔗 ${label}</button>`;
+    });
+  }
+
   function closeRefViewerModal() {
     document.getElementById('refViewerModal')?.classList.remove('open');
   }
@@ -2622,7 +2826,7 @@
       ${quote ? `<div class="ro-quote">"${quote}"</div>` : ''}
       ${mnemonic ? `<div class="mnemonic-badge">🧠 ${mnemonic}</div>` : ''}
       ${note.trim()
-        ? `<div class="ro-text">${note}</div>`
+        ? `<div class="ro-text">${formatRichLinks(note)}</div>`
         : `<p style="color:var(--text-muted); font-size:0.9rem;">Nenhuma anotação escrita ainda. Clique em <strong>✏️ Editar</strong> para adicionar.</p>`}
       ${links.length
         ? `<div><strong style="font-size:0.8rem; color:var(--text-muted);">Jurisprudências / Leis relacionadas:</strong><div class="juris-list" style="margin-top:6px;">${links.map((lk, li) => renderLinkChip(lk, '', { artId, refId, idx: li })).join('')}</div></div>`
@@ -2719,7 +2923,7 @@
     document.getElementById('roTitle').textContent = `🧠 Mnemônico • ${law ? law.name + ' • ' : ''}${a.number}`;
     document.getElementById('roBody').innerHTML = `
       <div class="mnemonic-badge" style="font-size:1rem; padding:8px 14px;">🧠 ${m.title}</div>
-      ${m.explain ? `<div class="ro-text">${m.explain}</div>` : ''}
+      ${m.explain ? `<div class="ro-text">${formatRichLinks(m.explain)}</div>` : ''}
       ${m.quote ? `<div class="ro-quote">"${m.quote}"</div>` : ''}
     `;
     document.getElementById('roEditBtn').onclick = () => {
@@ -2980,7 +3184,7 @@
         <span style="font-size:0.8rem; color:var(--text-muted);">${r.subject || ''}</span>
       </div>
       <div class="ro-quote">${r.question}</div>
-      ${(r.answer || r.answerArt) ? `<div class="ro-text"><strong>✅ Gabarito / Correção${r.answerArt ? ` (${r.answerArt})` : ''}:</strong>\n${r.answer || ''}</div>` : `<p style="color:var(--text-muted); font-size:0.88rem;">Sem explicação cadastrada.</p>`}
+      ${(r.answer || r.answerArt) ? `<div class="ro-text"><strong>✅ Gabarito / Correção${r.answerArt ? ` (${r.answerArt})` : ''}:</strong>\n${formatRichLinks(r.answer || '')}</div>` : `<p style="color:var(--text-muted); font-size:0.88rem;">Sem explicação cadastrada.</p>`}
     `;
     document.getElementById('roEditBtn').onclick = () => {
       closeReadOnlyModal();
@@ -3080,6 +3284,7 @@
       ${ref.quote ? `<div class="winbox-quote">"${ref.quote}"</div>` : ''}
       <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Anotação individual deste trecho:</label>
       <input type="text" id="winboxRefArtInput" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 163 do CP)" value="${escAttr(ref.refArt || '')}">
+      <div class="insert-link-row"><button type="button" class="insert-link-btn" onclick="openLinkPicker('winboxNoteInput')">🔗 Linkar Lei / Trecho</button></div>
       <textarea id="winboxNoteInput" placeholder="Escreva a anotação específica para este trecho...">${ref.note || ''}</textarea>
       <div>
         <strong style="font-size:0.8rem; color:var(--text-muted);">Jurisprudências / Leis relacionadas a este trecho:</strong>
@@ -3112,6 +3317,7 @@
       <input type="text" id="winboxMnemonicInput" placeholder="Ex: LUTA — Lugar = Ubiquidade; Tempo = Atividade" value="${escAttr(a.mnemonic || '')}">
       <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Anotação / Bizu do artigo:</label>
       <input type="text" id="winboxRefArtInput" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 163 do CP)" value="${escAttr(a.refArt || '')}">
+      <div class="insert-link-row"><button type="button" class="insert-link-btn" onclick="openLinkPicker('winboxNoteInput')">🔗 Linkar Lei / Trecho</button></div>
       <textarea id="winboxNoteInput" placeholder="Bizu, exceção ou pegadinha do artigo...">${a.note || ''}</textarea>
       <div>
         <strong style="font-size:0.8rem; color:var(--text-muted);">Jurisprudências / Leis relacionadas:</strong>
@@ -3366,7 +3572,7 @@
           <div class="pocket-card is-important">
             <div class="pocket-tag">${p.category}<span class="important-badge">⭐ Importante</span></div>
             <div class="pocket-title">${p.title}${p.refArt ? `<span class="ref-art-pill">📜 ${p.refArt}</span>` : ''}</div>
-            <div class="pocket-note">${p.content}</div>
+            <div class="pocket-note">${formatRichLinks(p.content)}</div>
             <div class="pocket-footer">
               <span>${label}</span>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -3419,7 +3625,7 @@
             <span style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">${r.subject || ''}</span>
           </div>
           <div class="rev-question">${r.question}</div>
-          ${(r.answer || r.answerArt) ? `<div class="rev-answer-box" id="rev-ans-${r.id}"><strong>✅ Gabarito / Correção${r.answerArt ? ` (${r.answerArt})` : ''}:</strong>\n${r.answer || ''}</div>` : ''}
+          ${(r.answer || r.answerArt) ? `<div class="rev-answer-box" id="rev-ans-${r.id}"><strong>✅ Gabarito / Correção${r.answerArt ? ` (${r.answerArt})` : ''}:</strong>\n${formatRichLinks(r.answer || '')}</div>` : ''}
           <div class="pocket-footer" style="margin-top:2px;">
             <div>
               ${(r.answer || r.answerArt) ? `<button class="mini-btn" onclick="toggleRevAnswer('${r.id}', this)">👁️ Ver gabarito</button>` : `<span style="font-size:0.74rem; color:var(--text-muted);">Sem gabarito registrado</span>`}
@@ -3559,7 +3765,7 @@
                   <span>🧠 ${m.title}</span>
                   <span style="font-size:0.75rem; font-weight:600; color:var(--text-muted);">${art.number}</span>
                 </div>
-                ${m.explain ? `<div class="mnem-quick-explain">${m.explain}</div>` : ''}
+                ${m.explain ? `<div class="mnem-quick-explain">${formatRichLinks(m.explain)}</div>` : ''}
                 ${m.quote ? `<div class="mnem-quick-quote">"${m.quote}"</div>` : ''}
                 <div class="pocket-footer" style="margin-top:4px;">
                   <span>${art.section || ''}</span>
@@ -3607,7 +3813,7 @@
             <div class="pocket-card ${p.important ? 'is-important' : ''}">
               <div class="pocket-tag">${p.category}${p.important ? '<span class="important-badge">⭐ Importante</span>' : ''}</div>
               <div class="pocket-title">${p.title}${p.refArt ? `<span class="ref-art-pill">📜 ${p.refArt}</span>` : ''}</div>
-              <div class="pocket-note">${p.content}</div>
+              <div class="pocket-note">${formatRichLinks(p.content)}</div>
               <div class="pocket-footer">
                 <span>${label}</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -3698,7 +3904,7 @@
                 <div class="pocket-title">${a.number}</div>
                 ${mnems.length ? `<div class="mnemonic-list" style="margin-bottom:6px;">${mnems.map(m => `<span class="mnemonic-badge">🧠 <strong>${m.title}</strong>${m.explain ? ` — ${m.explain}` : ''}</span>`).join('')}</div>` : ''}
                 ${(a.classifications || []).length ? `<div class="clf-list" style="margin-bottom:6px;">${a.classifications.map(c => { const meta = CLF_META[c.type] || CLF_META.qualificadora; return `<span class="clf-badge clf-${escAttr(c.type)}">${meta.icon} <strong>${c.summary || meta.label}</strong>${c.penalty ? ` <span class="clf-penalty-pill">${c.penalty}</span>` : ''}</span>`; }).join('')}</div>` : ''}
-                ${a.note && a.note.trim() ? `<div class="pocket-note">${a.note}</div>` : ''}
+                ${a.note && a.note.trim() ? `<div class="pocket-note">${formatRichLinks(a.note)}</div>` : ''}
                 ${refs.map(r => `<div class="pocket-note"><strong>Trecho:</strong> "${r.quote}"${r.note ? `\n${r.note}` : ''}${(r.links || []).length ? `<div class="juris-list">${r.links.map((lk, li) => renderLinkChip(lk, '', { artId: a.id, refId: r.id, idx: li })).join('')}</div>` : ''}</div>`).join('')}
                 ${marks.length ? `<div class="pocket-hl"><strong>Grifos:</strong> ${marks.map(m => `<mark class="${m.cls}">${m.text}</mark>`).join(' • ')}</div>` : ''}
                 ${links.length ? `<div class="juris-list">${links.map((lk, li) => renderLinkChip(lk, '', { artId: a.id, refId: null, idx: li })).join('')}</div>` : ''}

@@ -1232,15 +1232,19 @@
 <div class="modal-backdrop" id="linkPickerModal" style="z-index: 980;" onclick="if(event.target===this) closeLinkPicker()">
   <div class="modal">
     <div class="ro-header">
-      <span class="ro-title">🔗 Inserir Link do Vade Mecum</span>
+      <span class="ro-title" id="lpModalTitle">🔗 Inserir Link do Vade Mecum</span>
       <button class="collapse-btn" onclick="closeLinkPicker()" title="Fechar">✕</button>
+    </div>
+    <div id="lpLawNavBar" style="display:none; align-items:center; gap:8px; flex-wrap:wrap;">
+      <button type="button" class="mini-btn" onclick="backToLinkPickerLaws()">← Leis</button>
+      <input type="text" id="lpArtJumpInput" style="flex:1; min-width:140px;" placeholder="Ir direto ao art. (ex: 155, 163, 121-125)..." oninput="renderLinkPickerList()">
     </div>
     <input type="text" id="lpSearchInput" placeholder="Buscar lei, artigo ou trecho de texto..." oninput="renderLinkPickerList()">
     <div class="lp-list" id="lpResultsList"></div>
     <div id="lpPreviewWrap" style="display:none; flex-direction:column; gap:6px;">
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
         <strong style="font-size:0.8rem; color:var(--text-muted);" id="lpPreviewTitle">Prévia do artigo</strong>
-        <span style="font-size:0.72rem; color:var(--text-muted);">Selecione um trecho abaixo se quiser citar só essa parte</span>
+        <span style="font-size:0.72rem; color:var(--text-muted);">Selecione um trecho abaixo para citar só essa parte</span>
       </div>
       <div class="lp-preview" id="lpPreviewBox"></div>
     </div>
@@ -2568,7 +2572,7 @@
     }).join('') : `<p style="color:var(--text-muted); padding:20px 0;">Nenhum artigo encontrado.</p>`;
   }
 
-  let lpState = { targetId: null, selStart: 0, selEnd: 0, chosen: null };
+  let lpState = { targetId: null, selStart: 0, selEnd: 0, chosen: null, openLawId: '' };
 
   function openLinkPicker(targetTextareaId) {
     const el = document.getElementById(targetTextareaId);
@@ -2576,10 +2580,17 @@
       targetId: targetTextareaId,
       selStart: el ? (el.selectionStart ?? el.value.length) : 0,
       selEnd: el ? (el.selectionEnd ?? el.value.length) : 0,
-      chosen: null
+      chosen: null,
+      openLawId: ''
     };
     const inp = document.getElementById('lpSearchInput');
-    if (inp) inp.value = '';
+    if (inp) { inp.value = ''; inp.style.display = ''; }
+    const jumpInp = document.getElementById('lpArtJumpInput');
+    if (jumpInp) jumpInp.value = '';
+    const navBar = document.getElementById('lpLawNavBar');
+    if (navBar) navBar.style.display = 'none';
+    const titleEl = document.getElementById('lpModalTitle');
+    if (titleEl) titleEl.textContent = '🔗 Inserir Link do Vade Mecum';
     document.getElementById('lpPreviewWrap').style.display = 'none';
     document.getElementById('lpInsertLinkOnlyBtn').disabled = true;
     document.getElementById('lpInsertQuoteBtn').disabled = true;
@@ -2588,27 +2599,77 @@
     setTimeout(() => inp?.focus(), 40);
   }
 
+  function backToLinkPickerLaws() {
+    lpState.openLawId = '';
+    lpState.chosen = null;
+    const navBar = document.getElementById('lpLawNavBar');
+    if (navBar) navBar.style.display = 'none';
+    const inp = document.getElementById('lpSearchInput');
+    if (inp) inp.style.display = '';
+    const jumpInp = document.getElementById('lpArtJumpInput');
+    if (jumpInp) jumpInp.value = '';
+    const titleEl = document.getElementById('lpModalTitle');
+    if (titleEl) titleEl.textContent = '🔗 Inserir Link do Vade Mecum';
+    document.getElementById('lpPreviewWrap').style.display = 'none';
+    document.getElementById('lpInsertLinkOnlyBtn').disabled = true;
+    document.getElementById('lpInsertQuoteBtn').disabled = true;
+    renderLinkPickerList();
+    setTimeout(() => inp?.focus(), 30);
+  }
+
   function closeLinkPicker() {
     document.getElementById('linkPickerModal')?.classList.remove('open');
   }
 
   function renderLinkPickerList() {
-    const q = normalizeLegalText(document.getElementById('lpSearchInput')?.value || '').trim().toLowerCase();
     const listEl = document.getElementById('lpResultsList');
     if (!listEl) return;
 
     const hits = [];
+    if (lpState.openLawId) {
+      const law = (db.laws || []).find(l => l.id === lpState.openLawId);
+      const jumpQ = normalizeLegalText(document.getElementById('lpArtJumpInput')?.value || '').trim();
+      const jumpLow = jumpQ.toLowerCase();
+      if (law) {
+        db.articles.filter(a => a.lawId === law.id).forEach(a => {
+          const plain = (a.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          const numMatch = !jumpQ || matchesArticleSelection(a.number, jumpQ) || normalizeLegalText(`${a.number} ${a.section || ''} ${plain}`).toLowerCase().includes(jumpLow);
+          if (numMatch) {
+            hits.push({
+              kind: 'art',
+              lawId: law.id,
+              artId: a.id,
+              title: `${law.name} • ${a.number}`,
+              sub: plain.slice(0, 56) + (plain.length > 56 ? '...' : '')
+            });
+          }
+        });
+      }
+      window._lpHits = hits.slice(0, 80);
+      if (!window._lpHits.length) {
+        listEl.innerHTML = `<div style="padding:10px; font-size:0.82rem; color:var(--text-muted); text-align:center;">Nenhum artigo encontrado nessa lei.</div>`;
+        return;
+      }
+      listEl.innerHTML = window._lpHits.map((h, i) => `
+        <button type="button" class="lp-item ${lpState.chosen && lpState.chosen.artId === h.artId ? 'active' : ''}" onclick="selectLinkPickerItem(${i})">
+          <span>📜 <strong>${h.title}</strong></span>
+          <span class="lp-item-sub">${escAttr(h.sub)}</span>
+        </button>`).join('');
+      return;
+    }
+
+    const q = normalizeLegalText(document.getElementById('lpSearchInput')?.value || '').trim().toLowerCase();
     (db.laws || []).forEach(law => {
-      const label = `${law.name}`;
+      const artCnt = db.articles.filter(a => a.lawId === law.id).length;
       const hay = normalizeLegalText(`${law.area || ''} ${law.name || ''}`).toLowerCase();
       if (!q || hay.includes(q)) {
-        hits.push({ kind: 'law', lawId: law.id, artId: '', title: label, sub: law.area || 'Lei completa' });
+        hits.push({ kind: 'law', lawId: law.id, artId: '', title: law.name, sub: `${law.area || 'Lei'} • ${artCnt} art.` });
       }
-      if (q || db.articles.length <= 200) {
+      if (q) {
         db.articles.filter(a => a.lawId === law.id).forEach(a => {
           const plain = (a.html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
           const aHay = normalizeLegalText(`${law.name} ${a.number} ${a.section || ''} ${plain}`).toLowerCase();
-          if (!q || aHay.includes(q)) {
+          if (aHay.includes(q)) {
             hits.push({
               kind: 'art',
               lawId: law.id,
@@ -2621,7 +2682,7 @@
       }
     });
 
-    window._lpHits = hits.slice(0, 50);
+    window._lpHits = hits.slice(0, 60);
     if (!window._lpHits.length) {
       listEl.innerHTML = `<div style="padding:10px; font-size:0.82rem; color:var(--text-muted); text-align:center;">Nenhuma lei ou artigo encontrado.</div>`;
       return;
@@ -2637,6 +2698,27 @@
   function selectLinkPickerItem(idx) {
     const item = (window._lpHits || [])[idx];
     if (!item) return;
+
+    // Se clicou em uma lei inteira, abre imediatamente a lista de artigos dela com busca direta por art.
+    if (item.kind === 'law') {
+      lpState.openLawId = item.lawId;
+      lpState.chosen = item;
+      const navBar = document.getElementById('lpLawNavBar');
+      if (navBar) navBar.style.display = 'flex';
+      const inp = document.getElementById('lpSearchInput');
+      if (inp) inp.style.display = 'none';
+      const jumpInp = document.getElementById('lpArtJumpInput');
+      if (jumpInp) jumpInp.value = '';
+      const titleEl = document.getElementById('lpModalTitle');
+      if (titleEl) titleEl.textContent = `📖 ${item.title}`;
+      document.getElementById('lpInsertLinkOnlyBtn').disabled = false;
+      document.getElementById('lpInsertQuoteBtn').disabled = true;
+      document.getElementById('lpPreviewWrap').style.display = 'none';
+      renderLinkPickerList();
+      setTimeout(() => jumpInp?.focus(), 30);
+      return;
+    }
+
     lpState.chosen = item;
     document.querySelectorAll('#lpResultsList .lp-item').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.getElementById('lpInsertLinkOnlyBtn').disabled = false;
@@ -2646,19 +2728,12 @@
     const titleEl = document.getElementById('lpPreviewTitle');
     const qBtn = document.getElementById('lpInsertQuoteBtn');
 
-    if (item.artId) {
-      const art = db.articles.find(x => x.id === item.artId);
-      const plain = art ? (art.html || '').replace(/<[^>]+>/g, '').trim() : '';
-      titleEl.textContent = item.title;
-      box.textContent = plain || '(Sem texto cadastrado)';
-      wrap.style.display = 'flex';
-      qBtn.disabled = !plain;
-    } else {
-      titleEl.textContent = item.title + ' (Lei inteira)';
-      box.textContent = 'Ao clicar nesse link, a janela de referência exibirá os artigos desta lei.';
-      wrap.style.display = 'flex';
-      qBtn.disabled = true;
-    }
+    const art = db.articles.find(x => x.id === item.artId);
+    const plain = art ? (art.html || '').replace(/<[^>]+>/g, '').trim() : '';
+    titleEl.textContent = item.title;
+    box.textContent = plain || '(Sem texto cadastrado)';
+    wrap.style.display = 'flex';
+    qBtn.disabled = !plain;
   }
 
   function insertPickedLink(includeQuote) {
@@ -2679,10 +2754,11 @@
       insertText = `${token} — "${snippet}"`;
     }
 
-    const before = el.value.slice(0, lpState.selStart);
-    const after = el.value.slice(lpState.selEnd);
-    el.value = before + insertText + after;
-    const newPos = before.length + insertText.length;
+    // Coloca sempre no final da linha / texto atual do espaço de digitação
+    const current = el.value;
+    const sep = current.length === 0 ? '' : (/\s$/.test(current) ? '' : ' ');
+    el.value = current + sep + insertText;
+    const newPos = el.value.length;
     el.focus();
     el.setSelectionRange(newPos, newPos);
     el.dispatchEvent(new Event('input', { bubbles: true }));

@@ -649,6 +649,42 @@
       border-radius: 8px; padding: 10px 12px; font-size: 0.84rem; line-height: 1.6;
       max-height: 150px; overflow-y: auto; white-space: pre-wrap; color: var(--text);
     }
+    .acao-select {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 195px;
+    }
+    .acao-select:hover { border-color: #2563eb; color: var(--text); }
+    .acao-select.has-acao {
+      border-color: rgba(37, 99, 235, 0.55);
+      background: rgba(37, 99, 235, 0.12);
+      color: #1d4ed8;
+    }
+    body.dark .acao-select.has-acao { color: #93c5fd; }
+    .acao-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      border-radius: 6px; padding: 2px 8px; font-size: 0.73rem; font-weight: 800;
+      margin-left: 6px; vertical-align: middle;
+      background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(37, 99, 235, 0.4); color: #1d4ed8;
+    }
+    .acao-badge.acao-incondicionada { background: rgba(220, 38, 38, 0.13); border-color: rgba(220, 38, 38, 0.4); color: #b91c1c; }
+    .acao-badge.acao-cond_rep { background: rgba(234, 88, 12, 0.13); border-color: rgba(234, 88, 12, 0.4); color: #c2410c; }
+    .acao-badge.acao-cond_req { background: rgba(217, 119, 6, 0.13); border-color: rgba(217, 119, 6, 0.4); color: #b45309; }
+    .acao-badge.acao-privada { background: rgba(147, 51, 234, 0.13); border-color: rgba(147, 51, 234, 0.4); color: #7e22ce; }
+    .acao-badge.acao-privada_personalissima { background: rgba(190, 24, 93, 0.13); border-color: rgba(190, 24, 93, 0.4); color: #be185d; }
+    .acao-badge.acao-privada_subsidiaria { background: rgba(13, 148, 136, 0.13); border-color: rgba(13, 148, 136, 0.4); color: #0f766e; }
+    body.dark .acao-badge.acao-incondicionada { color: #fca5a5; }
+    body.dark .acao-badge.acao-cond_rep { color: #fdba74; }
+    body.dark .acao-badge.acao-cond_req { color: #fde047; }
+    body.dark .acao-badge.acao-privada { color: #d8b4fe; }
+    body.dark .acao-badge.acao-privada_personalissima { color: #f9a8d4; }
+    body.dark .acao-badge.acao-privada_subsidiaria { color: #5eead4; }
     .ref-art-pill {
       display: inline-flex; align-items: center; gap: 4px;
       background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
@@ -1028,6 +1064,13 @@
               <option value="noted">Com anotação</option>
               <option value="mnemonic">Com mnemônico</option>
               <option value="classified">Qualif. / Majorantes</option>
+              <option value="acao_any">Com Ação Penal</option>
+              <option value="acao_incondicionada">⚖️ AP Pública Incondicionada</option>
+              <option value="acao_cond_rep">⚖️ AP Condicionada (Representação)</option>
+              <option value="acao_cond_req">⚖️ AP Condicionada (Requisição MJ)</option>
+              <option value="acao_privada">⚖️ AP Privada (Queixa)</option>
+              <option value="acao_privada_personalissima">⚖️ AP Privada Personalíssima</option>
+              <option value="acao_privada_subsidiaria">⚖️ AP Privada Subsidiária da Pública</option>
               <option value="juris">Com vínculo / juris</option>
               <option value="read">Lidos</option>
               <option value="unread">Não lidos</option>
@@ -1067,6 +1110,7 @@
           <button class="pocket-tab" id="pkTabClf" onclick="switchPocketTab('classifications')">📊 Qualif. x Majorantes <span class="nav-badge" id="pocketClfCount">0</span></button>
           <button class="pocket-tab" id="pkTabRev" onclick="switchPocketTab('reverse')">🎯 Estudo Reverso <span class="nav-badge" id="pocketRevCount">0</span></button>
           <button class="pocket-tab" id="pkTabImp" onclick="switchPocketTab('important')">⭐ Importantes <span class="nav-badge" id="pocketImpCount">0</span></button>
+          <button class="pocket-tab" id="pkTabAcao" onclick="switchPocketTab('acao')">⚖️ Ação Penal <span class="nav-badge" id="pocketAcaoCount">0</span></button>
         </div>
         <div class="filter-bar">
           <input type="text" class="input-search" id="searchPocket" placeholder="Filtrar bizus, leis, mnemônicos ou palavras-chave..." oninput="renderPocket()">
@@ -1621,6 +1665,34 @@
   let pocketRevBancaFilter = 'all';
   let pocketImpSubjectFilter = 'all';
   let pocketLawSubFilter = {};
+  let pocketAcaoFilter = 'all';
+
+  const ACAO_PENAL_OPTIONS = [
+    { key: '', label: '⚖️ Ação Penal...' },
+    { key: 'incondicionada', label: 'Pública Incondicionada', short: 'APP Incond.' },
+    { key: 'cond_rep', label: 'Pública Condic. à Representação', short: 'APP Cond. (Rep.)' },
+    { key: 'cond_req', label: 'Pública Condic. à Requisição MJ', short: 'APP Cond. (Req.)' },
+    { key: 'privada', label: 'Privada (Queixa)', short: 'AP Privada' },
+    { key: 'privada_personalissima', label: 'Privada Personalíssima', short: 'AP Personalíssima' },
+    { key: 'privada_subsidiaria', label: 'Privada Subsidiária da Pública', short: 'AP Subsidiária' }
+  ];
+
+  function getAcaoMeta(key) {
+    return ACAO_PENAL_OPTIONS.find(o => o.key === key) || null;
+  }
+
+  async function setArticleAcaoPenal(artId, val) {
+    const a = db.articles.find(x => x.id === artId);
+    if (!a) return;
+    a.acaoPenal = val || '';
+    await saveLawToCloud(a.lawId, true);
+    refreshActiveView();
+  }
+
+  function setPocketAcaoFilter(key) {
+    pocketAcaoFilter = key;
+    renderPocket();
+  }
 
   const CLF_META = {
     qualificadora: { icon: '🔴', label: 'Qualificadora', plural: 'Qualificadoras' },
@@ -2198,6 +2270,7 @@
       (a.mnemonic && a.mnemonic.trim()) ||
       (Array.isArray(a.mnemonics) && a.mnemonics.length > 0) ||
       (Array.isArray(a.classifications) && a.classifications.length > 0) ||
+      (a.acaoPenal && a.acaoPenal.trim()) ||
       (db.reverseNotes || []).some(r => r.artId === a.id) ||
       (a.html && a.html.includes('<mark')) ||
       (Array.isArray(a.links) && a.links.length > 0) ||
@@ -2262,6 +2335,8 @@
       document.getElementById('pkTabClf')?.classList.toggle('active', tab === 'classifications');
       document.getElementById('pkTabRev')?.classList.toggle('active', tab === 'reverse');
       document.getElementById('pkTabImp')?.classList.toggle('active', tab === 'important');
+    document.getElementById('pkTabAcao')?.classList.toggle('active', tab === 'acao');
+      document.getElementById('pkTabAcao')?.classList.toggle('active', tab === 'acao');
     }
     setActiveNav(pocketTab === 'reverse' ? 'navReverse' : (pocketTab === 'important' ? 'navImportant' : 'navPocket'));
     document.getElementById('pocketView').classList.add('active');
@@ -2484,6 +2559,9 @@
             <button class="mini-btn" onclick="openArticleWinbox('${a.id}')" title="Abrir/editar anotação, mnemônico e jurisprudência na Winbox">📝 Anotação ${hasBizu(a) ? '•' : ''}</button>
             <button class="mini-btn" onclick="openEditArticle('${a.id}')" title="Editar texto do artigo">✏️ Editar</button>
             <button class="mini-btn" onclick="openJurisModal('${a.id}')" title="Vincular jurisprudência ou outra lei">🔗 Juris / Lei</button>
+            <select class="acao-select ${a.acaoPenal ? 'has-acao' : ''}" title="Definir tipo de Ação Penal deste artigo" onchange="setArticleAcaoPenal('${a.id}', this.value)">
+              ${ACAO_PENAL_OPTIONS.map(o => `<option value="${escAttr(o.key)}" ${(a.acaoPenal || '') === o.key ? 'selected' : ''}>${o.label}</option>`).join('')}
+            </select>
             <button class="mini-btn" onclick="deleteArticle('${a.id}')" title="Excluir artigo">🗑️</button>
           </div>
         </div>`;
@@ -2702,6 +2780,8 @@
       if (rf === 'highlighted' && !a.html.includes('<mark')) return false;
       if (rf === 'mnemonic' && getArticleMnemonicsList(a).length === 0) return false;
       if (rf === 'classified' && !(Array.isArray(a.classifications) && a.classifications.length > 0)) return false;
+      if (rf === 'acao_any' && !a.acaoPenal) return false;
+      if (rf.startsWith('acao_') && rf !== 'acao_any' && a.acaoPenal !== rf.slice(5)) return false;
       if (rf === 'juris' && !(Array.isArray(a.links) && a.links.length > 0) && !(Array.isArray(a.refs) && a.refs.some(r => r.links?.length))) return false;
       if (rf === 'read' && !a.read) return false;
       if (rf === 'unread' && a.read) return false;
@@ -3524,6 +3604,9 @@
     const impAll = (db.pocketNotes || []).filter(p => p.important);
     const impCountEl = document.getElementById('pocketImpCount');
     if (impCountEl) impCountEl.textContent = impAll.length;
+    const acaoAll = db.articles.filter(a => a.acaoPenal && a.acaoPenal.trim());
+    const acaoCountEl = document.getElementById('pocketAcaoCount');
+    if (acaoCountEl) acaoCountEl.textContent = acaoAll.length;
 
     if (pocketTab === 'important') {
       if (!impAll.length) {
@@ -3581,6 +3664,56 @@
                 ${matchedLaw ? `<button class="mini-btn" onclick="openLaw('${matchedLaw.id}')">Abrir lei</button>` : ''}
                 <button class="mini-btn" style="color:#ef4444;" onclick="deletePocket('${p.id}')">Excluir</button>
               </div>
+            </div>
+          </div>`;
+      }).join('') + `</div>`;
+      return;
+    }
+
+    if (pocketTab === 'acao') {
+      if (!acaoAll.length) {
+        container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhum artigo classificado com Ação Penal ainda. Abra qualquer lei e escolha o tipo de ação no seletor <strong>⚖️ Ação Penal...</strong> abaixo do artigo.</p>`;
+        return;
+      }
+
+      const pillsHtml = `
+        <div class="clf-filter-pills">
+          <button type="button" class="clf-filter-pill ${pocketAcaoFilter==='all'?'active':''}" onclick="setPocketAcaoFilter('all')">Todas (${acaoAll.length})</button>
+          ${ACAO_PENAL_OPTIONS.filter(o => o.key).map(o => {
+            const cnt = acaoAll.filter(a => a.acaoPenal === o.key).length;
+            if (!cnt) return '';
+            return `<button type="button" class="clf-filter-pill ${pocketAcaoFilter===o.key?'active':''}" onclick="setPocketAcaoFilter('${escAttr(o.key)}')">⚖️ ${o.label} (${cnt})</button>`;
+          }).join('')}
+        </div>`;
+
+      const filteredAcao = acaoAll.filter(a => {
+        if (pocketAcaoFilter !== 'all' && a.acaoPenal !== pocketAcaoFilter) return false;
+        if (!q) return true;
+        const law = db.laws.find(l => l.id === a.lawId);
+        const meta = getAcaoMeta(a.acaoPenal);
+        const plain = (a.html || '').replace(/<[^>]+>/g, ' ');
+        return normalizeLegalText(`${law ? law.name : ''} ${a.number} ${a.section || ''} ${meta ? meta.label : ''} ${plain}`).toLowerCase().includes(q);
+      });
+
+      if (!filteredAcao.length) {
+        container.innerHTML = pillsHtml + `<p style="color:var(--text-muted); padding:16px 0;">Nenhum artigo encontrado para esse filtro.</p>`;
+        return;
+      }
+
+      container.innerHTML = pillsHtml + `<div style="display:flex; flex-direction:column; gap:10px;">` + filteredAcao.map(a => {
+        const law = db.laws.find(l => l.id === a.lawId);
+        const meta = getAcaoMeta(a.acaoPenal);
+        const plain = (a.html || '').replace(/<[^>]+>/g, '').trim();
+        return `
+          <div class="pocket-card">
+            <div class="pocket-tag">${law ? law.name : ''}${a.section ? ' • ' + a.section : ''}</div>
+            <div class="pocket-title">${a.number}${meta ? `<span class="acao-badge acao-${escAttr(a.acaoPenal)}">⚖️ ${meta.label}</span>` : ''}</div>
+            <div class="pocket-note">${plain.slice(0, 360)}${plain.length > 360 ? '...' : ''}</div>
+            <div class="pocket-footer">
+              <select class="acao-select has-acao" onchange="setArticleAcaoPenal('${a.id}', this.value)">
+                ${ACAO_PENAL_OPTIONS.map(o => `<option value="${escAttr(o.key)}" ${(a.acaoPenal || '') === o.key ? 'selected' : ''}>${o.label}</option>`).join('')}
+              </select>
+              <button class="mini-btn" onclick="openArticleOnly('${a.lawId}', '${a.id}')">Abrir artigo</button>
             </div>
           </div>`;
       }).join('') + `</div>`;
@@ -3901,7 +4034,7 @@
             return `
               <div class="pocket-card">
                 <div class="pocket-tag">${a.section || ''}</div>
-                <div class="pocket-title">${a.number}</div>
+                <div class="pocket-title">${a.number}${a.acaoPenal && getAcaoMeta(a.acaoPenal) ? `<span class="acao-badge acao-${escAttr(a.acaoPenal)}">⚖️ ${getAcaoMeta(a.acaoPenal).short}</span>` : ''}</div>
                 ${mnems.length ? `<div class="mnemonic-list" style="margin-bottom:6px;">${mnems.map(m => `<span class="mnemonic-badge">🧠 <strong>${m.title}</strong>${m.explain ? ` — ${m.explain}` : ''}</span>`).join('')}</div>` : ''}
                 ${(a.classifications || []).length ? `<div class="clf-list" style="margin-bottom:6px;">${a.classifications.map(c => { const meta = CLF_META[c.type] || CLF_META.qualificadora; return `<span class="clf-badge clf-${escAttr(c.type)}">${meta.icon} <strong>${c.summary || meta.label}</strong>${c.penalty ? ` <span class="clf-penalty-pill">${c.penalty}</span>` : ''}</span>`; }).join('')}</div>` : ''}
                 ${a.note && a.note.trim() ? `<div class="pocket-note">${formatRichLinks(a.note)}</div>` : ''}

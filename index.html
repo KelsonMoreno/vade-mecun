@@ -605,6 +605,13 @@
     .pocket-card { background: var(--bg); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 12px 14px; }
     .pocket-card.is-important { border-left: 4px solid #f59e0b; background: rgba(245, 158, 11, 0.06); }
     body.dark .pocket-card.is-important { background: rgba(245, 158, 11, 0.11); border-color: rgba(245, 158, 11, 0.4); }
+    .ref-art-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(59, 130, 246, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #1d4ed8; border-radius: 6px; padding: 1px 7px;
+      font-size: 0.72rem; font-weight: 700; margin-left: 6px;
+    }
+    body.dark .ref-art-pill { color: #93c5fd; }
     .important-badge {
       display: inline-flex; align-items: center; gap: 4px;
       background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.5);
@@ -1236,6 +1243,7 @@
     <div id="mnemQuotePreview" class="ro-quote" style="display:none;"></div>
     <input type="text" id="mnemTitleInput" placeholder="Mnemônico / Sigla (ex: LUTA, FDS, LIMPE)" onkeydown="if(event.key==='Enter') saveSelectionMnemonic()">
     <textarea id="mnemExplainInput" rows="3" placeholder="Significado / Bizu rápido (opcional, ex: Lugar = Ubiquidade; Tempo = Atividade)"></textarea>
+    <input type="text" id="mnemRefArtInput" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 4º e 6º do CP)">
     <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted); cursor:pointer;">
       <input type="checkbox" id="mnemMarkText" checked style="width:auto;">
       <span>Destacar o trecho selecionado no texto do artigo</span>
@@ -1266,6 +1274,7 @@
     </div>
     <input type="text" id="clfPenaltyInput" placeholder="Pena, fração, prazo ou regra (ex: Recl. 2 a 8 anos | +1/3 | +2/3 | 5 dias | Gravíssima)">
     <input type="text" id="clfSummaryInput" placeholder="Resumo curto para leitura rápida (ex: Concurso de pessoas, Repouso noturno, Súmula)" onkeydown="if(event.key==='Enter') saveSelectionClassification()">
+    <input type="text" id="clfRefArtInput" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 155, § 4º do CP)">
     <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted); cursor:pointer;">
       <input type="checkbox" id="clfMarkText" checked style="width:auto;">
       <span>Destacar o trecho selecionado no texto do artigo</span>
@@ -1334,6 +1343,7 @@
     <p style="font-size:0.78rem; color:var(--text-muted);">Rascunho preservado automaticamente se clicar fora da janela.</p>
     <input type="text" id="pkCategory" list="subjectsDatalist" placeholder="Escolha uma matéria/lei do app ou digite uma nova..." oninput="savePocketDraft()">
     <input type="text" id="pkTitle" placeholder="Título curto (ex: Prazos de prisão em flagrante)" oninput="savePocketDraft()">
+    <input type="text" id="pkRefArt" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 163, Art. 167 do CP)" oninput="savePocketDraft()">
     <textarea id="pkContent" rows="5" placeholder="Escreva o bizu direto ao ponto para leitura rápida..." oninput="savePocketDraft()"></textarea>
     <label style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:var(--text); cursor:pointer;">
       <input type="checkbox" id="pkImportant" style="width:auto;" onchange="savePocketDraft()">
@@ -1490,6 +1500,7 @@
       const draft = {
         category: document.getElementById('pkCategory')?.value || '',
         title: document.getElementById('pkTitle')?.value || '',
+        refArt: document.getElementById('pkRefArt')?.value || '',
         content: document.getElementById('pkContent')?.value || '',
         important: !!document.getElementById('pkImportant')?.checked
       };
@@ -1502,6 +1513,7 @@
     if (resetInputs) {
       if (document.getElementById('pkCategory')) document.getElementById('pkCategory').value = '';
       if (document.getElementById('pkTitle')) document.getElementById('pkTitle').value = '';
+      if (document.getElementById('pkRefArt')) document.getElementById('pkRefArt').value = '';
       if (document.getElementById('pkContent')) document.getElementById('pkContent').value = '';
     }
   }
@@ -1534,6 +1546,8 @@
   let compareArtB = '';
   let pendingRev = { lawId: '', artId: '', quote: '', range: null };
   let pocketRevBancaFilter = 'all';
+  let pocketImpSubjectFilter = 'all';
+  let pocketLawSubFilter = {};
 
   const CLF_META = {
     qualificadora: { icon: '🔴', label: 'Qualificadora', plural: 'Qualificadoras' },
@@ -2640,6 +2654,7 @@
     prev.style.display = quote ? 'block' : 'none';
     document.getElementById('mnemTitleInput').value = '';
     document.getElementById('mnemExplainInput').value = '';
+    if (document.getElementById('mnemRefArtInput')) document.getElementById('mnemRefArtInput').value = '';
     document.getElementById('mnemMarkText').checked = true;
     document.getElementById('mnemonicModal').classList.add('open');
     applySmartTypingAll();
@@ -2651,6 +2666,7 @@
     if (!a) return;
     const title = normalizeLegalText(document.getElementById('mnemTitleInput').value.trim());
     const explain = normalizeLegalText(document.getElementById('mnemExplainInput').value.trim());
+    const refArt = normalizeLegalText(document.getElementById('mnemRefArtInput')?.value.trim() || '');
     if (!title) return alert('Digite o mnemônico ou sigla.');
 
     const shouldMark = document.getElementById('mnemMarkText').checked;
@@ -2672,7 +2688,7 @@
         }
       }
       a.mnemonics = Array.isArray(a.mnemonics) ? a.mnemonics : [];
-      a.mnemonics.push({ id: mnemId, title, explain, quote: pendingMnem.quote || '' });
+      a.mnemonics.push({ id: mnemId, title, explain, refArt, quote: pendingMnem.quote || '' });
       pendingMnem = { artId: null, quote: '', range: null };
       window.getSelection()?.removeAllRanges();
       await saveLawToCloud(a.lawId, true);
@@ -2731,6 +2747,7 @@
     const curLaw = curArt ? db.laws.find(l => l.id === curArt.lawId) : null;
     populateClfSubjectsSelect(getSubjectFromLaw(curLaw));
     document.getElementById('clfPenaltyInput').value = '';
+    if (document.getElementById('clfRefArtInput')) document.getElementById('clfRefArtInput').value = '';
     document.getElementById('clfSummaryInput').value = quote.length <= 70 ? quote : '';
     document.getElementById('clfMarkText').checked = true;
     document.getElementById('classifyModal').classList.add('open');
@@ -2744,6 +2761,7 @@
     const type = document.getElementById('clfTypeSelect').value || 'qualificadora';
     const penalty = normalizeLegalText(document.getElementById('clfPenaltyInput').value.trim());
     const summary = normalizeLegalText(document.getElementById('clfSummaryInput').value.trim()) || (pendingClf.quote || '').slice(0, 80);
+    const refArt = normalizeLegalText(document.getElementById('clfRefArtInput')?.value.trim() || '');
     if (!summary && !penalty) return alert('Informe a pena/fração ou um resumo curto.');
 
     const shouldMark = document.getElementById('clfMarkText').checked;
@@ -2766,7 +2784,7 @@
         }
       }
       a.classifications = Array.isArray(a.classifications) ? a.classifications : [];
-      a.classifications.push({ id: clfId, type, penalty, summary, quote: pendingClf.quote || '' });
+      a.classifications.push({ id: clfId, type, penalty, summary, refArt, quote: pendingClf.quote || '' });
       pendingClf = { artId: null, quote: '', range: null };
       window.getSelection()?.removeAllRanges();
       await saveLawToCloud(a.lawId, true);
@@ -2976,6 +2994,16 @@
     renderPocket();
   }
 
+  function setPocketImpSubject(subject) {
+    pocketImpSubjectFilter = subject;
+    renderPocket();
+  }
+
+  function setPocketLawSubFilter(lawId, filterType) {
+    pocketLawSubFilter[lawId] = filterType;
+    renderPocket();
+  }
+
   function toggleRevAnswer(revId, btn) {
     const box = document.getElementById('rev-ans-' + revId);
     if (!box) return;
@@ -3051,6 +3079,7 @@
     document.getElementById('winboxBody').innerHTML = `
       ${ref.quote ? `<div class="winbox-quote">"${ref.quote}"</div>` : ''}
       <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Anotação individual deste trecho:</label>
+      <input type="text" id="winboxRefArtInput" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 163 do CP)" value="${escAttr(ref.refArt || '')}">
       <textarea id="winboxNoteInput" placeholder="Escreva a anotação específica para este trecho...">${ref.note || ''}</textarea>
       <div>
         <strong style="font-size:0.8rem; color:var(--text-muted);">Jurisprudências / Leis relacionadas a este trecho:</strong>
@@ -3082,6 +3111,7 @@
       <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">🧠 Mnemônico do artigo (opcional):</label>
       <input type="text" id="winboxMnemonicInput" placeholder="Ex: LUTA — Lugar = Ubiquidade; Tempo = Atividade" value="${escAttr(a.mnemonic || '')}">
       <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">Anotação / Bizu do artigo:</label>
+      <input type="text" id="winboxRefArtInput" placeholder="Art. / Dispositivo de referência (opcional, ex: Art. 163 do CP)" value="${escAttr(a.refArt || '')}">
       <textarea id="winboxNoteInput" placeholder="Bizu, exceção ou pegadinha do artigo...">${a.note || ''}</textarea>
       <div>
         <strong style="font-size:0.8rem; color:var(--text-muted);">Jurisprudências / Leis relacionadas:</strong>
@@ -3114,11 +3144,13 @@
       savedRefId = refId;
 
       const val = document.getElementById('winboxNoteInput')?.value ?? '';
+      const refArtVal = normalizeLegalText(document.getElementById('winboxRefArtInput')?.value.trim() || '');
       if (refId) {
         a.refs = Array.isArray(a.refs) ? a.refs : [];
         const ref = a.refs.find(r => r.id === refId);
         if (ref) {
           ref.note = val;
+          ref.refArt = refArtVal;
           const tmp = document.createElement('div');
           tmp.innerHTML = a.html;
           const span = tmp.querySelector(`[data-ref-id="${refId}"]`);
@@ -3131,6 +3163,7 @@
         winboxOriginalSnapshot = { note: val, mnemonic: '' };
       } else {
         a.note = val;
+        a.refArt = refArtVal;
         const mn = document.getElementById('winboxMnemonicInput');
         const mnVal = mn ? normalizeLegalText(mn.value.trim()) : (a.mnemonic || '');
         if (mn) a.mnemonic = mnVal;
@@ -3292,24 +3325,47 @@
         return;
       }
 
+      const getImpGroupLabel = (p) => {
+        const matchedLaw = findMatchingLawForCategory(p.category, p.lawId || '');
+        if (matchedLaw) return matchedLaw.name;
+        return (p.category || 'Geral').trim();
+      };
+
+      const subjects = [...new Set(impAll.map(getImpGroupLabel))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      if (pocketImpSubjectFilter !== 'all' && !subjects.includes(pocketImpSubjectFilter)) {
+        pocketImpSubjectFilter = 'all';
+      }
+
+      const impPillsHtml = `
+        <div class="clf-filter-pills">
+          <button class="clf-filter-pill ${pocketImpSubjectFilter==='all'?'active':''}" onclick="setPocketImpSubject('all')">Todas as matérias (${impAll.length})</button>
+          ${subjects.map(s => {
+            const cnt = impAll.filter(p => getImpGroupLabel(p) === s).length;
+            const safeS = s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            return `<button class="clf-filter-pill ${pocketImpSubjectFilter===s?'active':''}" onclick="setPocketImpSubject('${safeS}')">⚖️ ${s} (${cnt})</button>`;
+          }).join('')}
+        </div>`;
+
       const filteredImp = impAll.filter(p => {
+        const grp = getImpGroupLabel(p);
+        if (pocketImpSubjectFilter !== 'all' && grp !== pocketImpSubjectFilter) return false;
         if (!q) return true;
         const matchedLaw = findMatchingLawForCategory(p.category, p.lawId || '');
-        return normalizeLegalText(`${p.category || ''} ${p.title || ''} ${p.content || ''} ${matchedLaw ? matchedLaw.name : ''}`).toLowerCase().includes(q);
+        return normalizeLegalText(`${p.category || ''} ${p.title || ''} ${p.refArt || ''} ${p.content || ''} ${matchedLaw ? (matchedLaw.area + ' ' + matchedLaw.name) : ''}`).toLowerCase().includes(q);
       });
 
       if (!filteredImp.length) {
-        container.innerHTML = `<p style="color:var(--text-muted); padding:16px 0;">Nenhum item importante encontrado para esse filtro.</p>`;
+        container.innerHTML = impPillsHtml + `<p style="color:var(--text-muted); padding:16px 0;">Nenhum item importante encontrado para esse filtro.</p>`;
         return;
       }
 
-      container.innerHTML = `<div style="display:flex; flex-direction:column; gap:10px;">` + filteredImp.map(p => {
+      container.innerHTML = impPillsHtml + `<div style="display:flex; flex-direction:column; gap:10px;">` + filteredImp.map(p => {
         const matchedLaw = findMatchingLawForCategory(p.category, p.lawId || '');
         const label = matchedLaw ? `⚖️ ${matchedLaw.name}` : 'Nota rápida';
         return `
           <div class="pocket-card is-important">
             <div class="pocket-tag">${p.category}<span class="important-badge">⭐ Importante</span></div>
-            <div class="pocket-title">${p.title}</div>
+            <div class="pocket-title">${p.title}${p.refArt ? `<span class="ref-art-pill">📜 ${p.refArt}</span>` : ''}</div>
             <div class="pocket-note">${p.content}</div>
             <div class="pocket-footer">
               <span>${label}</span>
@@ -3536,7 +3592,7 @@
     const freeFiltered = [];
     (db.pocketNotes || []).forEach(p => {
       const matchedLaw = findMatchingLawForCategory(p.category, p.lawId || '');
-      const hay = normalizeLegalText(`${p.category} ${p.title} ${p.content} ${matchedLaw ? matchedLaw.name : ''}`).toLowerCase();
+      const hay = normalizeLegalText(`${p.category} ${p.title} ${p.refArt || ''} ${p.content} ${matchedLaw ? matchedLaw.name : ''}`).toLowerCase();
       if (q && !hay.includes(q)) return;
       if (matchedLaw) {
         if (!byLaw.has(matchedLaw.id)) byLaw.set(matchedLaw.id, { name: matchedLaw.name, items: [], pocketItems: [] });
@@ -3550,7 +3606,7 @@
     const renderPocketNoteCard = (p, label = 'Nota rápida') => `
             <div class="pocket-card ${p.important ? 'is-important' : ''}">
               <div class="pocket-tag">${p.category}${p.important ? '<span class="important-badge">⭐ Importante</span>' : ''}</div>
-              <div class="pocket-title">${p.title}</div>
+              <div class="pocket-title">${p.title}${p.refArt ? `<span class="ref-art-pill">📜 ${p.refArt}</span>` : ''}</div>
               <div class="pocket-note">${p.content}</div>
               <div class="pocket-footer">
                 <span>${label}</span>
@@ -3580,23 +3636,58 @@
     }
 
     for (const [lawId, group] of byLaw.entries()) {
-      const pItems = (group.pocketItems || []).sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0));
-      const countInGroup = group.items.length + pItems.length;
+      const pItemsAll = (group.pocketItems || []).sort((a, b) => (b.important ? 1 : 0) - (a.important ? 1 : 0));
+      const aItemsAll = group.items || [];
+      const countInGroup = aItemsAll.length + pItemsAll.length;
       totalRendered += countInGroup;
+
+      const curSub = pocketLawSubFilter[lawId] || 'all';
+      const cntImp = pItemsAll.filter(p => p.important).length;
+      const cntMnem = aItemsAll.filter(a => getArticleMnemonicsList(a).length > 0).length;
+      const cntClf = aItemsAll.filter(a => Array.isArray(a.classifications) && a.classifications.length > 0).length;
+      const cntNotes = pItemsAll.length + aItemsAll.filter(a => (a.note && a.note.trim()) || (Array.isArray(a.refs) && a.refs.some(r => r.note?.trim()))).length;
+
+      let pItems = pItemsAll;
+      let aItems = aItemsAll;
+      if (curSub === 'important') {
+        pItems = pItemsAll.filter(p => p.important);
+        aItems = [];
+      } else if (curSub === 'mnemonics') {
+        pItems = [];
+        aItems = aItemsAll.filter(a => getArticleMnemonicsList(a).length > 0);
+      } else if (curSub === 'classifications') {
+        pItems = [];
+        aItems = aItemsAll.filter(a => Array.isArray(a.classifications) && a.classifications.length > 0);
+      } else if (curSub === 'notes') {
+        pItems = pItemsAll;
+        aItems = aItemsAll.filter(a => (a.note && a.note.trim()) || (Array.isArray(a.refs) && a.refs.some(r => r.note?.trim())));
+      }
+
+      const safeLawId = escAttr(lawId);
+      const subPillsHtml = `
+        <div class="clf-filter-pills" style="margin-bottom:4px;">
+          <button type="button" class="clf-filter-pill ${curSub==='all'?'active':''}" onclick="setPocketLawSubFilter('${safeLawId}', 'all')">Todos (${countInGroup})</button>
+          ${cntImp ? `<button type="button" class="clf-filter-pill ${curSub==='important'?'active':''}" onclick="setPocketLawSubFilter('${safeLawId}', 'important')">⭐ Importantes (${cntImp})</button>` : ''}
+          ${cntMnem ? `<button type="button" class="clf-filter-pill ${curSub==='mnemonics'?'active':''}" onclick="setPocketLawSubFilter('${safeLawId}', 'mnemonics')">🧠 Mnemônicos (${cntMnem})</button>` : ''}
+          ${cntClf ? `<button type="button" class="clf-filter-pill ${curSub==='classifications'?'active':''}" onclick="setPocketLawSubFilter('${safeLawId}', 'classifications')">⚖️ Qualif./Major. (${cntClf})</button>` : ''}
+          ${cntNotes ? `<button type="button" class="clf-filter-pill ${curSub==='notes'?'active':''}" onclick="setPocketLawSubFilter('${safeLawId}', 'notes')">📝 Notas (${cntNotes})</button>` : ''}
+        </div>`;
+
       const el = document.createElement('div');
       const isGrpOpen = openPocket.has(lawId) || !!q;
       el.className = 'pocket-law-group' + (isGrpOpen ? ' open' : '');
       el.innerHTML = `
-        <button class="pocket-law-header" onclick="toggleOpenSetItem('vm_open_pocket', '${escAttr(lawId)}', this.parentElement)">
+        <button class="pocket-law-header" onclick="toggleOpenSetItem('vm_open_pocket', '${safeLawId}', this.parentElement)">
           <span><span class="area-chevron">›</span> ⚖️ ${group.name}</span>
           <span style="display:inline-flex; align-items:center; gap:8px;">
-            <span class="mini-btn" style="padding:2px 8px; font-size:0.72rem;" onclick="event.stopPropagation(); openEditLawModal('${escAttr(lawId)}')" title="Editar nome ou matéria da lei">✏️ Editar lei</span>
+            <span class="mini-btn" style="padding:2px 8px; font-size:0.72rem;" onclick="event.stopPropagation(); openEditLawModal('${safeLawId}')" title="Editar nome ou matéria da lei">✏️ Editar lei</span>
             <span style="color:var(--text-muted); font-size:0.82rem;">${countInGroup} item(ns)</span>
           </span>
         </button>
         <div class="pocket-law-body">
+          ${subPillsHtml}
           ${pItems.map(p => renderPocketNoteCard(p, 'Nota vinculada à lei')).join('')}
-          ${group.items.map(a => {
+          ${aItems.map(a => {
             const marks = extractMarks(a.html);
             const links = Array.isArray(a.links) ? a.links : [];
             const refs = Array.isArray(a.refs) ? a.refs : [];
@@ -3690,6 +3781,7 @@
     editingPocketId = id;
     document.getElementById('pkCategory').value = p.category || '';
     document.getElementById('pkTitle').value = p.title || '';
+    if (document.getElementById('pkRefArt')) document.getElementById('pkRefArt').value = p.refArt || '';
     document.getElementById('pkContent').value = p.content || '';
     if (document.getElementById('pkImportant')) document.getElementById('pkImportant').checked = !!p.important;
     const hdr = document.querySelector('#pocketModal h3');
@@ -4493,6 +4585,7 @@
     if (draft) {
       document.getElementById('pkCategory').value = draft.category || '';
       document.getElementById('pkTitle').value = draft.title || '';
+      if (document.getElementById('pkRefArt')) document.getElementById('pkRefArt').value = draft.refArt || '';
       document.getElementById('pkContent').value = draft.content || '';
       if (document.getElementById('pkImportant')) document.getElementById('pkImportant').checked = !!draft.important;
     } else if (document.getElementById('pkImportant')) {
@@ -4622,6 +4715,7 @@
   async function savePocketNote() {
     const category = normalizeLegalText(document.getElementById('pkCategory').value.trim()) || 'Geral';
     const title = normalizeLegalText(document.getElementById('pkTitle').value.trim());
+    const refArt = normalizeLegalText(document.getElementById('pkRefArt')?.value.trim() || '');
     const content = normalizeLegalText(document.getElementById('pkContent').value.trim());
     const important = !!document.getElementById('pkImportant')?.checked;
     const matchedLaw = findMatchingLawForCategory(category);
@@ -4632,12 +4726,12 @@
     await withBtnLoading(btn, 'Salvando...', async () => {
       if (editingPocketId) {
         const p = db.pocketNotes.find(x => x.id === editingPocketId);
-        if (p) { p.category = category; p.title = title; p.content = content; p.important = important; p.lawId = lawId; }
+        if (p) { p.category = category; p.title = title; p.refArt = refArt; p.content = content; p.important = important; p.lawId = lawId; }
         editingPocketId = null;
         const hdr = document.querySelector('#pocketModal h3');
         if (hdr) hdr.textContent = 'Nova Nota Rápida (Caderno de Bolso)';
       } else {
-        db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, content, important, lawId });
+        db.pocketNotes.unshift({ id: 'pk_' + Date.now(), category, title, refArt, content, important, lawId });
       }
       clearPocketDraft(true);
       if (document.getElementById('pkImportant')) document.getElementById('pkImportant').checked = false;

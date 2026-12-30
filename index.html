@@ -979,12 +979,9 @@
         <span class="nav-chevron">›</span>
       </button>
       <div class="nav-group-items">
-        <button class="nav-item" onclick="openAddArticleModal()"><span>+ Adicionar Artigo</span></button>
-        <button class="nav-item" onclick="openBulkModal()"><span>📄 Colar Lei Inteira</span></button>
-        <button class="nav-item" onclick="openAddLawModal()"><span>+ Nova Lei</span></button>
-        <button class="nav-item" onclick="openAddPocketModal()"><span>+ Nota Rápida</span></button>
-        <button class="nav-item" onclick="exportBackup()"><span>⬇ Exportar JSON</span></button>
-        <button class="nav-item" onclick="document.getElementById('importFile').click()"><span>⬆ Importar JSON</span></button>
+        <button class="nav-item" onclick="openAddLawModal()" title="Criar lei, importar PDF, colar lei inteira ou adicionar artigo"><span>📚 Leis / Importar PDF</span></button>
+        <button class="nav-item" onclick="openAddPocketModal()" title="Nova nota rápida no Caderno de Bolso"><span>+ Nota Rápida</span></button>
+        <button class="nav-item" onclick="openBackupModal()" title="Exportar ou importar backup em JSON"><span>💾 Backup (JSON)</span></button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
         <button class="nav-item" id="themeBtn" onclick="toggleTheme()"><span>🌙 Modo escuro</span></button>
         <button class="nav-item" onclick="doLogout()" style="color:var(--accent); margin-top:4px;"><span>🚪 Sair</span></button>
@@ -1258,6 +1255,21 @@
   </div>
 </div>
 
+<!-- Modal Unificado de Backup (JSON) -->
+<div class="modal-backdrop" id="backupModal" onclick="if(event.target===this) closeModals()">
+  <div class="modal" style="max-width:440px;">
+    <div class="ro-header">
+      <span class="ro-title">💾 Backup (JSON)</span>
+      <button class="collapse-btn" onclick="closeModals()" title="Fechar">✕</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--text-muted);">Exporte uma cópia de segurança de todas as suas leis, artigos, grifos, anotações e estudo reverso, ou restaure a partir de um arquivo JSON.</p>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="btn-primary" onclick="exportBackup(); closeModals();">⬇ Exportar backup (JSON)</button>
+      <button type="button" class="icon-btn" onclick="closeModals(); document.getElementById('importFile').click();">⬆ Importar backup (JSON)</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modais -->
 <div class="modal-backdrop" id="globalSearchModal" onclick="if(event.target===this) closeModals()">
   <div class="modal" style="max-width:600px;">
@@ -1272,7 +1284,12 @@
 
 <div class="modal-backdrop" id="lawModal" onclick="if(event.target===this) closeModals()">
   <div class="modal" style="max-width:600px;">
-    <h3>📚 Nova Lei / Gerenciar Matéria</h3>
+    <h3>📚 Leis / Importar PDF</h3>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:2px;">
+      <button type="button" class="mini-btn" style="background:var(--accent-soft); border-color:var(--accent); color:var(--accent);" onclick="return false;">+ Nova Lei / Matéria</button>
+      <button type="button" class="mini-btn" onclick="closeModals(); openBulkModal();">📄 Importar PDF / Lei inteira</button>
+      <button type="button" class="mini-btn" onclick="closeModals(); openAddArticleModal();">+ Adicionar Artigo</button>
+    </div>
     <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">1. Escolher uma Área / Matéria já cadastrada (ou digite uma nova abaixo):</label>
     <select id="existingAreaSelect" onchange="onSelectExistingArea()">
       <option value="">-- Criar nova matéria/área --</option>
@@ -5003,6 +5020,10 @@
     db.settings = { ...(db.settings || {}), theme: isDark ? 'dark' : 'light' };
     localStorage.setItem('vade_mecum_theme', db.settings.theme);
     applySettings(); saveMetaToCloud();
+  }
+
+  function openBackupModal() {
+    document.getElementById('backupModal')?.classList.add('open');
   }
 
   function openAddLawModal() {

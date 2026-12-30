@@ -2404,6 +2404,7 @@
                 <div class="law-row-sub">${db.articles.filter(a => a.lawId === l.id).length} artigo(s)</div>
               </div>
               <div class="law-actions">
+                <button class="del-btn" title="Organizar / mover para outra matéria" onclick="event.stopPropagation(); openEditLawModal('${l.id}')">✏️</button>
                 <button class="star-btn ${l.fav ? 'fav' : ''}" title="Favoritar" onclick="event.stopPropagation(); toggleFav('${l.id}')">${l.fav ? '★' : '☆'}</button>
                 <button class="del-btn" title="Excluir lei" onclick="event.stopPropagation(); askDeleteLaw('${l.id}')">🗑️</button>
               </div>
@@ -5102,7 +5103,14 @@
     applySmartTypingAll();
   }
   function openBulkModal() {
-    document.getElementById('bulkLawSelect').innerHTML = db.laws.map(l => `<option value="${l.id}" ${l.id === currentLawId ? 'selected' : ''}>${l.name}</option>`).join('');
+    const sel = document.getElementById('bulkLawSelect');
+    if (sel) {
+      const sorted = [...(db.laws || [])].sort((a, b) => (a.area || '').localeCompare(b.area || '', 'pt-BR') || (a.name || '').localeCompare(b.name || '', 'pt-BR'));
+      sel.innerHTML = `<option value="">-- Selecione a matéria / lei de destino --</option>` +
+        sorted.map(l => `<option value="${l.id}">${l.area ? l.area + ' • ' : ''}${l.name}</option>`).join('');
+      sel.value = '';
+    }
+    document.getElementById('bulkSection').value = '';
     document.getElementById('bulkText').value = '';
     const pdfStatus = document.getElementById('bulkPdfStatus');
     if (pdfStatus) { pdfStatus.style.display = 'none'; pdfStatus.textContent = ''; }
@@ -5234,6 +5242,11 @@
 
   async function processBulkImport() {
     const lawId = document.getElementById('bulkLawSelect').value;
+    if (!lawId) {
+      alert('Selecione primeiro a matéria / lei de destino antes de importar os artigos.');
+      document.getElementById('bulkLawSelect')?.focus();
+      return;
+    }
     const defaultSection = normalizeLegalText(document.getElementById('bulkSection').value.trim()) || 'DISPOSIÇÕES GERAIS';
     const raw = normalizeLegalText(document.getElementById('bulkText').value.trim());
     if (!raw) return alert('Cole o texto da lei primeiro.');

@@ -1271,13 +1271,22 @@
 </div>
 
 <div class="modal-backdrop" id="lawModal" onclick="if(event.target===this) closeModals()">
-  <div class="modal">
-    <h3>Nova Lei</h3>
+  <div class="modal" style="max-width:600px;">
+    <h3>📚 Nova Lei / Gerenciar Matéria</h3>
+    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">1. Escolher uma Área / Matéria já cadastrada (ou digite uma nova abaixo):</label>
+    <select id="existingAreaSelect" onchange="onSelectExistingArea()">
+      <option value="">-- Criar nova matéria/área --</option>
+    </select>
     <input type="text" id="newLawArea" placeholder="Área (ex: Direito Penal, Jurisprudência STF/STJ)">
-    <input type="text" id="newLawName" placeholder="Nome da Lei">
+    <div id="existingLawsInAreaWrap" style="display:none; flex-direction:column; gap:6px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:10px; padding:10px;">
+      <strong style="font-size:0.78rem; color:var(--text-muted);" id="existingLawsInAreaLabel">Leis já dentro desta matéria:</strong>
+      <div id="existingLawsInAreaList" style="display:flex; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto;"></div>
+    </div>
+    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-top:4px;">2. Ou adicione uma nova lei nesta matéria:</label>
+    <input type="text" id="newLawName" placeholder="Nome da nova Lei">
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
-      <button class="btn-primary" id="saveLawBtn" onclick="saveNewLaw()">Salvar</button>
+      <button class="btn-primary" id="saveLawBtn" onclick="saveNewLaw()">Salvar nova lei</button>
     </div>
   </div>
 </div>
@@ -4990,7 +4999,57 @@
     applySettings(); saveMetaToCloud();
   }
 
-  function openAddLawModal() { document.getElementById('lawModal').classList.add('open'); applySmartTypingAll(); }
+  function openAddLawModal() {
+    const sel = document.getElementById('existingAreaSelect');
+    if (sel) {
+      const areas = [...new Set((db.laws || []).map(l => (l.area || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      sel.innerHTML = `<option value="">-- Criar nova matéria/área --</option>` + areas.map(a => {
+        const cnt = db.articles.filter(x => db.laws.find(l => l.id === x.lawId)?.area === a).length;
+        const lCnt = db.laws.filter(l => (l.area || '').trim() === a).length;
+        return `<option value="${escAttr(a)}">📁 ${a} (${lCnt} lei(s) • ${cnt} art.)</option>`;
+      }).join('');
+    }
+    document.getElementById('newLawArea').value = '';
+    document.getElementById('newLawName').value = '';
+    const wrap = document.getElementById('existingLawsInAreaWrap');
+    if (wrap) wrap.style.display = 'none';
+    document.getElementById('lawModal').classList.add('open');
+    applySmartTypingAll();
+  }
+
+  function onSelectExistingArea() {
+    const sel = document.getElementById('existingAreaSelect');
+    const areaInput = document.getElementById('newLawArea');
+    const wrap = document.getElementById('existingLawsInAreaWrap');
+    const listEl = document.getElementById('existingLawsInAreaList');
+    const lblEl = document.getElementById('existingLawsInAreaLabel');
+    const area = sel ? sel.value : '';
+
+    if (areaInput) areaInput.value = area;
+    if (!area || !wrap || !listEl) {
+      if (wrap) wrap.style.display = 'none';
+      return;
+    }
+
+    const lawsInArea = (db.laws || []).filter(l => (l.area || '').trim() === area);
+    if (lblEl) lblEl.textContent = `Leis já cadastradas em "${area}" (${lawsInArea.length}):`;
+    listEl.innerHTML = lawsInArea.map(l => {
+      const artCnt = db.articles.filter(a => a.lawId === l.id).length;
+      return `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px;">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:0.86rem; font-weight:700; color:var(--text);">⚖️ ${l.name}</div>
+            <div style="font-size:0.74rem; color:var(--text-muted);">${artCnt} artigo(s)</div>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" class="mini-btn" onclick="currentLawId='${l.id}'; closeModals(); openBulkModal();" title="Colar lei inteira dentro desta lei">📄 Lei inteira</button>
+            <button type="button" class="mini-btn" onclick="currentLawId='${l.id}'; closeModals(); openAddArticleModal();" title="Incluir novo artigo nesta lei">+ Artigo</button>
+            <button type="button" class="mini-btn" onclick="closeModals(); openEditLawModal('${l.id}');" title="Alterar nome ou matéria desta lei">✏️ Alterar</button>
+          </div>
+        </div>`;
+    }).join('');
+    wrap.style.display = 'flex';
+  }
   function openAddPocketModal() {
     editingPocketId = null;
     const pkHdr = document.querySelector('#pocketModal h3'); if (pkHdr) pkHdr.textContent = 'Nova Nota Rápida (Caderno de Bolso)';

@@ -5340,6 +5340,706 @@
     r.readAsText(f);
   }
 
+
+  /* ============================================================================
+     MÓDULO ALTO DESEMPENHO:
+     1) Modo Prova (Cloze Deletion em grifos amarelos/vermelhos)
+     2) Repetição Espaçada (SRS estilo Anki) + aba "Revisar Hoje"
+     3) Editais Pré-definidos (INSS, Bancos, Polícias, Guardas, Tribunais, Receita, Corregedorias)
+     4) Perfis de Bancas (IDIB, FGV, CEBRASPE, FCC, VUNESP, IBFC, AOCP, QUADRIX)
+     5) Raio-X / Métricas de Retenção e Progresso
+     6) Simulado Rápido (Flash Quiz com cronômetro)
+     7) Lembrete Diário ao abrir o app
+     ============================================================================ */
+
+  const EXAM_PRESETS = {
+    inss: {
+      name: 'INSS (Técnico / Analista)',
+      group: 'Previdenciário',
+      defaultBanca: 'CEBRASPE / CESPE',
+      subjects: [
+        { name: 'Direito Previdenciário (Lei 8.213/91, 8.212/91, Dec. 3.048)', weight: 'high' },
+        { name: 'Língua Portuguesa', weight: 'high' },
+        { name: 'Direito Constitucional (CF/88)', weight: 'med' },
+        { name: 'Direito Administrativo', weight: 'med' },
+        { name: 'Noções de Informática', weight: 'med' },
+        { name: 'Raciocínio Lógico-Matemático', weight: 'med' },
+        { name: 'Ética no Serviço Público', weight: 'low' }
+      ]
+    },
+    bancos: {
+      name: 'Bancos (BB / Caixa / BNB / Banrisul)',
+      group: 'Carreira Bancária',
+      defaultBanca: 'CESGRANRIO',
+      subjects: [
+        { name: 'Conhecimentos Bancários / SFN', weight: 'high' },
+        { name: 'Vendas e Negociação / Atendimento', weight: 'high' },
+        { name: 'Língua Portuguesa', weight: 'med' },
+        { name: 'Matemática Financeira', weight: 'high' },
+        { name: 'Noções de Informática / TI', weight: 'med' },
+        { name: 'Atualidades do Mercado Financeiro', weight: 'low' },
+        { name: 'Língua Inglesa', weight: 'low' }
+      ]
+    },
+    pf: {
+      name: 'Polícia Federal (Agente / Escrivão / Delegado)',
+      group: 'Segurança Pública',
+      defaultBanca: 'CEBRASPE / CESPE',
+      subjects: [
+        { name: 'Tecnologia da Informação / Informática', weight: 'high' },
+        { name: 'Contabilidade Geral', weight: 'high' },
+        { name: 'Direito Penal e Processual Penal', weight: 'high' },
+        { name: 'Legislação Penal Especial', weight: 'high' },
+        { name: 'Direito Constitucional (CF/88)', weight: 'med' },
+        { name: 'Direito Administrativo', weight: 'med' },
+        { name: 'Estatística e Raciocínio Lógico', weight: 'high' },
+        { name: 'Língua Portuguesa', weight: 'med' }
+      ]
+    },
+    prf: {
+      name: 'Polícia Rodoviária Federal (PRF)',
+      group: 'Segurança Pública',
+      defaultBanca: 'CEBRASPE / CESPE',
+      subjects: [
+        { name: 'Legislação de Trânsito (CTB + Resoluções CONTRAN)', weight: 'high' },
+        { name: 'Língua Portuguesa', weight: 'high' },
+        { name: 'Física Aplicada a Acidentes', weight: 'med' },
+        { name: 'Raciocínio Lógico-Matemático', weight: 'med' },
+        { name: 'Direito Penal e Processual Penal', weight: 'med' },
+        { name: 'Direito Constitucional e Administrativo', weight: 'med' },
+        { name: 'Direitos Humanos e Cidadania', weight: 'low' },
+        { name: 'Noções de Informática', weight: 'low' }
+      ]
+    },
+    pc: {
+      name: 'Polícia Civil (Investigador / Escrivão / Inspetor)',
+      group: 'Segurança Pública',
+      defaultBanca: 'FGV',
+      subjects: [
+        { name: 'Direito Penal (CP)', weight: 'high' },
+        { name: 'Direito Processual Penal (CPP)', weight: 'high' },
+        { name: 'Legislação Penal Especial', weight: 'high' },
+        { name: 'Direito Constitucional', weight: 'med' },
+        { name: 'Direito Administrativo', weight: 'med' },
+        { name: 'Língua Portuguesa', weight: 'high' },
+        { name: 'Noções de Informática / RLM', weight: 'med' }
+      ]
+    },
+    pm: {
+      name: 'Polícia Militar (Soldado / Oficial)',
+      group: 'Segurança Pública',
+      defaultBanca: 'VUNESP',
+      subjects: [
+        { name: 'Língua Portuguesa', weight: 'high' },
+        { name: 'Matemática / Raciocínio Lógico', weight: 'high' },
+        { name: 'Direito Penal Militar / Proc. Penal Militar', weight: 'high' },
+        { name: 'Direito Constitucional e Direitos Humanos', weight: 'med' },
+        { name: 'Legislação Institucional da PM', weight: 'med' },
+        { name: 'Noções de Informática', weight: 'low' }
+      ]
+    },
+    pp: {
+      name: 'Polícia Penal (Federal / Estadual)',
+      group: 'Segurança Pública',
+      defaultBanca: 'IBFC',
+      subjects: [
+        { name: 'Lei de Execução Penal (LEP - Lei 7.210/84)', weight: 'high' },
+        { name: 'Direito Penal e Processual Penal', weight: 'high' },
+        { name: 'Direitos Humanos', weight: 'high' },
+        { name: 'Direito Constitucional e Administrativo', weight: 'med' },
+        { name: 'Língua Portuguesa', weight: 'high' },
+        { name: 'Legislação Penal Especial', weight: 'med' }
+      ]
+    },
+    pj: {
+      name: 'Polícia Judicial (Agente de Polícia Judicial - Tribunais)',
+      group: 'Segurança Pública',
+      defaultBanca: 'FGV',
+      subjects: [
+        { name: 'Segurança Institucional e Resoluções CNJ', weight: 'high' },
+        { name: 'Direito Penal e Processual Penal', weight: 'high' },
+        { name: 'Direito Constitucional e Administrativo', weight: 'med' },
+        { name: 'Língua Portuguesa', weight: 'high' },
+        { name: 'Legislação de Trânsito (CTB)', weight: 'med' },
+        { name: 'Direitos Humanos', weight: 'low' }
+      ]
+    },
+    gcm: {
+      name: 'Guarda Civil Municipal (GCM Angra dos Reis / Gerais)',
+      group: 'Segurança Pública',
+      defaultBanca: 'IDIB',
+      subjects: [
+        { name: 'Conhecimentos Específicos (Lei 13.022/14, CP, CPP, CTB, Leis Esparsas)', weight: 'high' },
+        { name: 'Direito Administrativo e Constitucional', weight: 'high' },
+        { name: 'Língua Portuguesa', weight: 'med' },
+        { name: 'Raciocínio Lógico-Matemático', weight: 'low' },
+        { name: 'Noções de Informática', weight: 'low' }
+      ]
+    },
+    tribunais: {
+      name: 'Tribunais (TJs, TRFs, TRTs, TREs, STJ, STF)',
+      group: 'Poder Judiciário',
+      defaultBanca: 'FCC',
+      subjects: [
+        { name: 'Direito Constitucional (CF/88)', weight: 'high' },
+        { name: 'Direito Administrativo', weight: 'high' },
+        { name: 'Direito Processual Civil / Penal / Trabalho', weight: 'high' },
+        { name: 'Direito Civil / Penal / Trabalho', weight: 'high' },
+        { name: 'Língua Portuguesa', weight: 'high' },
+        { name: 'Regimento Interno e Normas de Corregedoria', weight: 'med' },
+        { name: 'Raciocínio Lógico / Informática', weight: 'low' }
+      ]
+    },
+    receita: {
+      name: 'Receita Federal (Auditor-Fiscal / Analista-Tributário)',
+      group: 'Fisco',
+      defaultBanca: 'FGV',
+      subjects: [
+        { name: 'Direito Tributário e Legislação Tributária', weight: 'high' },
+        { name: 'Contabilidade Geral e Avançada', weight: 'high' },
+        { name: 'Auditoria Fiscal', weight: 'high' },
+        { name: 'Direito Constitucional e Administrativo', weight: 'med' },
+        { name: 'Comércio Internacional e Legislação Aduaneira', weight: 'high' },
+        { name: 'Língua Portuguesa e RLM / Estatística', weight: 'med' },
+        { name: 'Fluência em Dados / TI', weight: 'med' }
+      ]
+    },
+    corregedorias: {
+      name: 'Corregedorias / Controladorias (CGU / CGE / CGMs)',
+      group: 'Controle e Correição',
+      defaultBanca: 'FGV',
+      subjects: [
+        { name: 'Direito Administrativo e PAD (Lei 8.112/90 / Lei 14.133/21)', weight: 'high' },
+        { name: 'Auditoria Governamental e Controle Interno', weight: 'high' },
+        { name: 'Direito Constitucional e AFO', weight: 'high' },
+        { name: 'Lei de Improbidade (8.429/92) e Anticorrupção (12.846/13)', weight: 'high' },
+        { name: 'Língua Portuguesa e RLM / TI', weight: 'med' }
+      ]
+    }
+  };
+
+  const BANCA_PROFILES = {
+    'IDIB': {
+      style: 'Letra seca da lei + pegadinhas de prazo, competência e exceções.',
+      focus: 'Memorize redação literal, incisos, parágrafos e diferenças entre crimes/infrações.',
+      tips: 'Atenção a trocas de "pode" por "deve", prazos numéricos e órgãos competentes.'
+    },
+    'FGV': {
+      style: 'Casos concretos longos, interpretação de texto e jurisprudência aplicada.',
+      focus: 'Treine leitura rápida de enunciados, aplicação prática de artigos e súmulas STJ/STF.',
+      tips: 'Descarte alternativas extremas; valide cada detalhe jurídico no caso hipotético.'
+    },
+    'CEBRASPE / CESPE': {
+      style: 'Certo/Errado (1 errada anula 1 certa) + cobrança forte de exceções e jurisprudência.',
+      focus: 'Saiba diferenciar regra geral de exceção. Chutar sem critério reduz sua nota líquida.',
+      tips: 'Cuidado com palavras restritivas ("somente", "apenas", "nunca", "salvo").'
+    },
+    'FCC': {
+      style: 'Literalidade elegante, casos curtos e foco em organização sistemática dos códigos.',
+      focus: 'Excelente retorno revisando artigos-chave, prazos processuais e súmulas.',
+      tips: 'Costuma cobrar exceções previstas em parágrafos únicos e incisos finais.'
+    },
+    'VUNESP': {
+      style: 'Cobrança muito direta da letra de lei e enunciados objetivos.',
+      focus: 'Repetição de lei seca + bater muitas questões anteriores da própria banca.',
+      tips: 'Atenção redobrada a listas, números, idades, penas e prazos.'
+    },
+    'CESGRANRIO': {
+      style: 'Enunciados contextualizados, porém objetivos, com foco em conceitos práticos.',
+      focus: 'Conhecimentos específicos, legislação aplicada e interpretação precisa.',
+      tips: 'Foque nos temas mais recorrentes do edital e revisões curtas e constantes.'
+    },
+    'IBFC': {
+      style: 'Questões literais e diretas, valorizando definições e classificações legais.',
+      focus: 'Lei seca, ação penal, qualificadoras x majorantes e direitos humanos.',
+      tips: 'Evite complicar o enunciado; geralmente a resposta está na literalidade do artigo.'
+    },
+    'AOCP': {
+      style: 'Direta, literal, com cobrança de artigos e tópicos de edital de forma equilibrada.',
+      focus: 'Cobertura ampla do edital com revisão espaçada de prazos e exceções.',
+      tips: 'Leia cada alternativa comparando com o texto literal salvo no app.'
+    },
+    'QUADRIX': {
+      style: 'Muito parecida com Cebraspe (Certo/Errado) em conselhos e carreiras técnicas.',
+      focus: 'Atenção a legislações institucionais, CF/88 e direito administrativo.',
+      tips: 'Não marque na dúvida sem eliminar a pegadinha central da assertiva.'
+    }
+  };
+
+  // Ensure planner & SRS fields exist in db.settings
+  db.settings ||= { theme: 'light', fontSize: 16 };
+  db.settings.examKey ||= 'gcm';
+  db.settings.banca ||= (EXAM_PRESETS[db.settings.examKey]?.defaultBanca || 'IDIB');
+  db.settings.examDate ||= '2027-01-31';
+  db.settings.dailyTarget ||= 45;
+  db.settings.reviewStats ||= { hits: 0, misses: 0, streak: 0, lastStudyDate: '' };
+
+  let examModeActive = false;
+
+  // === 1. MODO PROVA (Cloze Deletion nos grifos) ===
+  function toggleExamMode() {
+    examModeActive = !examModeActive;
+    const btn = document.getElementById('examModeBtn');
+    const bar = document.getElementById('examModeBar');
+    if (btn) {
+      btn.style.background = examModeActive ? 'var(--primary)' : '';
+      btn.style.color = examModeActive ? '#fff' : '';
+      btn.textContent = examModeActive ? '👁️ Sair Modo Prova' : '👁️ Modo Prova';
+    }
+    if (bar) bar.classList.toggle('show', examModeActive);
+    renderCurrentLaw();
+  }
+
+  function revealAllCloze() {
+    document.querySelectorAll('.cloze-blank').forEach(el => el.classList.add('revealed'));
+  }
+
+  // Wrap marks in cloze blanks when Exam Mode is active (post-render hook)
+  const _origRenderCurrentLaw = renderCurrentLaw;
+  renderCurrentLaw = function() {
+    _origRenderCurrentLaw();
+    if (!examModeActive) return;
+    document.querySelectorAll('#articlesList .article-text mark').forEach(m => {
+      m.classList.add('cloze-blank');
+      m.title = 'Clique para revelar';
+      m.addEventListener('click', function(e) {
+        e.stopPropagation();
+        this.classList.toggle('revealed');
+      });
+    });
+  };
+
+  // === 2. REPETIÇÃO ESPAÇADA (SRS) ===
+  function getTodayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function getDueSrsItems() {
+    const today = getTodayISO();
+    const due = [];
+    (db.reverseNotes || []).forEach(r => {
+      if (!r.nextReview || r.nextReview <= today) due.push({ kind: 'reverse', item: r, label: `🎯 ${r.banca || 'Geral'} • ${r.subject || 'Pegadinha'}` });
+    });
+    (db.pocketNotes || []).filter(p => p.important).forEach(p => {
+      if (!p.nextReview || p.nextReview <= today) due.push({ kind: 'pocket', item: p, label: `⭐ ${p.category || 'Nota'} • ${p.title}` });
+    });
+    return due;
+  }
+
+  async function rateSrsItem(kind, id, grade) {
+    const daysMap = { again: 1, hard: 3, good: 7, easy: 15 };
+    const days = daysMap[grade] || 3;
+    const next = new Date();
+    next.setDate(next.getDate() + days);
+    const nextISO = `${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}-${String(next.getDate()).padStart(2,'0')}`;
+
+    const list = kind === 'reverse' ? (db.reverseNotes || []) : (db.pocketNotes || []);
+    const target = list.find(x => x.id === id);
+    if (!target) return;
+    target.nextReview = nextISO;
+    target.reviewCount = (target.reviewCount || 0) + 1;
+
+    db.settings.reviewStats ||= { hits: 0, misses: 0, streak: 0, lastStudyDate: '' };
+    const today = getTodayISO();
+    if (grade === 'again') db.settings.reviewStats.misses++;
+    else db.settings.reviewStats.hits++;
+
+    if (db.settings.reviewStats.lastStudyDate !== today) {
+      db.settings.reviewStats.streak = (db.settings.reviewStats.streak || 0) + 1;
+      db.settings.reviewStats.lastStudyDate = today;
+    }
+
+    await saveMetaToCloud();
+    updateSrsBadges();
+    refreshActiveView();
+  }
+
+  function updateSrsBadges() {
+    const cnt = getDueSrsItems().length;
+    const s1 = document.getElementById('srsSideCount');
+    const s2 = document.getElementById('pocketSrsCount');
+    if (s1) s1.textContent = cnt;
+    if (s2) s2.textContent = cnt;
+  }
+
+  const _origUpdateCounters = updateCounters;
+  updateCounters = function() {
+    _origUpdateCounters();
+    updateSrsBadges();
+  };
+
+  const _origRenderPocket = renderPocket;
+  renderPocket = function() {
+    if (pocketTab === 'srs') {
+      updateSrsBadges();
+      const container = document.getElementById('pocketList');
+      const due = getDueSrsItems();
+      if (!due.length) {
+        container.innerHTML = `<div class="planner-card" style="text-align:center;"><h3>🎉 Tudo revisado por hoje!</h3><p style="color:var(--text-muted); font-size:0.88rem;">Nenhuma pegadinha ou nota importante pendente de revisão hoje.</p></div>`;
+        return;
+      }
+      container.innerHTML = `<div style="display:flex; flex-direction:column; gap:12px;">` + due.map(({ kind, item, label }) => {
+        const bodyText = kind === 'reverse' ? (item.question || '') : (item.content || '');
+        const ansText = kind === 'reverse' ? (item.answer || 'Sem gabarito cadastrado.') : '';
+        return `
+          <div class="rev-card">
+            <div class="rev-card-top">
+              <span class="rev-banca-badge">${label}</span>
+              <span style="font-size:0.74rem; color:var(--text-muted);">Revisões: ${item.reviewCount || 0}</span>
+            </div>
+            <div class="rev-question">${formatRichLinks(bodyText)}</div>
+            ${kind === 'reverse' ? `
+              <div class="rev-answer-box" id="srs-ans-${item.id}">${formatRichLinks(ansText)}</div>
+              <div><button class="mini-btn" onclick="document.getElementById('srs-ans-${item.id}').classList.toggle('open')">👁️ Mostrar / ocultar gabarito</button></div>
+            ` : ''}
+            <div class="srs-btn-row">
+              <button class="srs-btn again" onclick="rateSrsItem('${kind}','${item.id}','again')">Errei<br><small>1 dia</small></button>
+              <button class="srs-btn hard" onclick="rateSrsItem('${kind}','${item.id}','hard')">Difícil<br><small>3 dias</small></button>
+              <button class="srs-btn good" onclick="rateSrsItem('${kind}','${item.id}','good')">Bom<br><small>7 dias</small></button>
+              <button class="srs-btn easy" onclick="rateSrsItem('${kind}','${item.id}','easy')">Fácil<br><small>15 dias</small></button>
+            </div>
+          </div>`;
+      }).join('') + `</div>`;
+      return;
+    }
+    _origRenderPocket();
+  };
+
+  const _origSwitchPocketTab = switchPocketTab;
+  switchPocketTab = function(tab) {
+    _origSwitchPocketTab(tab);
+    document.getElementById('pkTabSrs')?.classList.toggle('active', tab === 'srs');
+    if (tab === 'srs') setActiveNav('navSrs');
+    document.getElementById('pocketView')?.classList.add('active');
+    renderPocket();
+  };
+
+  // === 3. EDITAIS & BANCAS ===
+  function showPlanner() {
+    pushNavHistory();
+    setActiveNav('navPlanner');
+    document.getElementById('plannerView').classList.add('active');
+    renderPlanner();
+  }
+
+  function renderPlanner() {
+    const el = document.getElementById('plannerContent');
+    if (!el) return;
+    const examKey = db.settings.examKey || 'gcm';
+    const preset = EXAM_PRESETS[examKey] || EXAM_PRESETS.gcm;
+    const banca = db.settings.banca || preset.defaultBanca;
+    const bInfo = BANCA_PROFILES[banca] || BANCA_PROFILES['IDIB'];
+
+    const examOptions = Object.entries(EXAM_PRESETS).map(([k, v]) =>
+      `<option value="${k}" ${k === examKey ? 'selected' : ''}>${v.group} — ${v.name}</option>`
+    ).join('');
+
+    const bancaOptions = Object.keys(BANCA_PROFILES).map(b =>
+      `<option value="${escAttr(b)}" ${b === banca ? 'selected' : ''}>${b}</option>`
+    ).join('');
+
+    el.innerHTML = `
+      <div class="planner-card">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+          <div>
+            <label style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">Concurso-alvo:</label>
+            <select id="planExamSelect" onchange="onChangeExamPreset(this.value)" style="width:100%; margin-top:4px;">${examOptions}</select>
+          </div>
+          <div>
+            <label style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">Banca examinadora:</label>
+            <select id="planBancaSelect" onchange="onChangeBanca(this.value)" style="width:100%; margin-top:4px;">${bancaOptions}</select>
+          </div>
+          <div>
+            <label style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">Data prevista da prova:</label>
+            <input type="date" id="planDateInput" value="${escAttr(db.settings.examDate || '')}" onchange="savePlannerDates()" style="width:100%; margin-top:4px;">
+          </div>
+          <div>
+            <label style="font-size:0.78rem; color:var(--text-muted); font-weight:700;">Meta diária (questões/dia):</label>
+            <input type="number" id="planDailyInput" min="5" max="300" value="${db.settings.dailyTarget || 45}" onchange="savePlannerDates()" style="width:100%; margin-top:4px;">
+          </div>
+        </div>
+      </div>
+
+      <div class="planner-card" style="border-left:4px solid #3b82f6;">
+        <h3 style="font-size:1rem;">🏛️ Raio-X da Banca: ${banca}</h3>
+        <p style="font-size:0.88rem;"><strong>Estilo de cobrança:</strong> ${bInfo.style}</p>
+        <p style="font-size:0.88rem;"><strong>Foco recomendado:</strong> ${bInfo.focus}</p>
+        <p style="font-size:0.86rem; color:var(--text-muted);">💡 <em>Dica de prova:</em> ${bInfo.tips}</p>
+      </div>
+
+      <div class="planner-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <h3 style="font-size:1rem;">📚 Matérias Pré-definidas: ${preset.name}</h3>
+          <button class="btn-primary" onclick="applyPresetSubjectsToVadeMecum()">+ Criar matérias faltantes no Vade Mecum</button>
+        </div>
+        <div class="subj-chip-list">
+          ${preset.subjects.map(s => `<span class="subj-chip ${s.weight}">${s.weight==='high'?'🔴':s.weight==='med'?'🟠':'🟢'} ${s.name}</span>`).join('')}
+        </div>
+        <small style="color:var(--text-muted);">🔴 Peso alto (prioridade máxima) • 🟠 Peso médio • 🟢 Peso menor / revisão rápida</small>
+      </div>
+    `;
+  }
+
+  async function onChangeExamPreset(key) {
+    db.settings.examKey = key;
+    if (EXAM_PRESETS[key]) db.settings.banca = EXAM_PRESETS[key].defaultBanca;
+    await saveMetaToCloud();
+    renderPlanner();
+    renderHomeDailyReminder();
+  }
+
+  async function onChangeBanca(banca) {
+    db.settings.banca = banca;
+    await saveMetaToCloud();
+    renderPlanner();
+    renderHomeDailyReminder();
+  }
+
+  async function savePlannerDates() {
+    db.settings.examDate = document.getElementById('planDateInput')?.value || '';
+    db.settings.dailyTarget = parseInt(document.getElementById('planDailyInput')?.value || '45', 10) || 45;
+    await saveMetaToCloud();
+    renderHomeDailyReminder();
+  }
+
+  async function applyPresetSubjectsToVadeMecum() {
+    const preset = EXAM_PRESETS[db.settings.examKey || 'gcm'];
+    if (!preset) return;
+    let added = 0;
+    for (const s of preset.subjects) {
+      const exists = (db.laws || []).some(l => (l.area || '').toLowerCase() === s.name.toLowerCase() || (l.name || '').toLowerCase() === s.name.toLowerCase());
+      if (!exists) {
+        const id = 'law_' + Date.now() + '_' + added;
+        db.laws.push({ id, area: preset.name.split(' (')[0], name: s.name, fav: s.weight === 'high' });
+        await saveLawToCloud(id, true);
+        added++;
+      }
+    }
+    alert(added ? `${added} matéria(s) adicionada(s) ao seu Vade Mecum!` : 'Todas as matérias deste edital já existem no seu Vade Mecum.');
+    renderAreas(false);
+  }
+
+  // === 4. RAIO-X / MÉTRICAS ===
+  function showMetrics() {
+    pushNavHistory();
+    setActiveNav('navMetrics');
+    document.getElementById('metricsView').classList.add('active');
+    renderMetrics();
+  }
+
+  function renderMetrics() {
+    const el = document.getElementById('metricsContent');
+    if (!el) return;
+    const totalArts = (db.articles || []).length;
+    const readArts = (db.articles || []).filter(a => a.read).length;
+    const pct = totalArts ? Math.round((readArts / totalArts) * 100) : 0;
+    const st = db.settings.reviewStats || { hits: 0, misses: 0, streak: 0 };
+    const totalRev = (st.hits || 0) + (st.misses || 0);
+    const acc = totalRev ? Math.round((st.hits / totalRev) * 100) : 0;
+    const dueCount = getDueSrsItems().length;
+    const daysLeft = getDaysUntilExam();
+
+    el.innerHTML = `
+      <div class="dash-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Progresso na Lei Seca</span>
+          <span class="kpi-value">${pct}%</span>
+          <span class="kpi-sub">${readArts} de ${totalArts} artigos lidos</span>
+          <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Taxa de Acerto (SRS)</span>
+          <span class="kpi-value">${acc}%</span>
+          <span class="kpi-sub">${st.hits || 0} acertos / ${st.misses || 0} erros</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Revisar Hoje</span>
+          <span class="kpi-value">${dueCount}</span>
+          <span class="kpi-sub">Sequência: ${st.streak || 0} dia(s)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Contagem Regressiva</span>
+          <span class="kpi-value">${daysLeft !== null ? daysLeft + 'd' : '—'}</span>
+          <span class="kpi-sub">Prova: ${db.settings.examDate || 'Definir'}</span>
+        </div>
+      </div>
+
+      <div class="planner-card">
+        <h3 style="font-size:1rem;">📖 Progresso por Lei</h3>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          ${(db.laws || []).map(l => {
+            const arts = db.articles.filter(a => a.lawId === l.id);
+            const r = arts.filter(a => a.read).length;
+            const p = arts.length ? Math.round((r / arts.length) * 100) : 0;
+            return `
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600;">
+                  <span>${l.name}</span><span>${r}/${arts.length} (${p}%)</span>
+                </div>
+                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${p}%"></div></div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  // === 5. SIMULADO RÁPIDO (Flash Quiz) ===
+  let fqState = { items: [], idx: 0, score: 0, secs: 0, timer: null };
+
+  function startReverseFlashQuiz() {
+    const rev = [...(db.reverseNotes || [])];
+    if (!rev.length) return alert('Cadastre pelo menos 1 pegadinha no Estudo Reverso para iniciar o simulado.');
+    rev.sort(() => Math.random() - 0.5);
+    fqState = {
+      items: rev.map(r => ({ q: r.question, a: r.answer || 'Sem gabarito.', tag: `${r.banca || 'Geral'} • ${r.subject || ''}` })),
+      idx: 0, score: 0, secs: 0, timer: null
+    };
+    openFlashQuizModal('⚡ Simulado Reverso');
+  }
+
+  function startLawFlashQuiz() {
+    const arts = db.articles.filter(a => a.lawId === currentLawId && (a.html || '').includes('<mark'));
+    if (!arts.length) return alert('Grife pelo menos 1 trecho nesta lei para gerar um simulado rápido.');
+    const law = db.laws.find(l => l.id === currentLawId);
+    const items = arts.sort(() => Math.random() - 0.5).slice(0, 15).map(a => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = a.html || '';
+      const firstMark = tmp.querySelector('mark');
+      const ans = firstMark ? firstMark.textContent : '';
+      if (firstMark) firstMark.textContent = '[ __________ ]';
+      return { q: tmp.textContent.trim(), a: ans || '(Confira o texto completo)', tag: `${law ? law.name : ''} • ${a.number}` };
+    });
+    fqState = { items, idx: 0, score: 0, secs: 0, timer: null };
+    openFlashQuizModal(`⚡ Simulado • ${law ? law.name : 'Lei'}`);
+  }
+
+  function openFlashQuizModal(title) {
+    document.getElementById('fqTitle').textContent = title;
+    document.getElementById('flashQuizModal').classList.add('open');
+    if (fqState.timer) clearInterval(fqState.timer);
+    fqState.timer = setInterval(() => {
+      fqState.secs++;
+      const m = String(Math.floor(fqState.secs / 60)).padStart(2, '0');
+      const s = String(fqState.secs % 60).padStart(2, '0');
+      const el = document.getElementById('fqTimer');
+      if (el) el.textContent = `${m}:${s}`;
+    }, 1000);
+    renderFlashQuizStep();
+  }
+
+  function closeFlashQuiz() {
+    if (fqState.timer) clearInterval(fqState.timer);
+    document.getElementById('flashQuizModal')?.classList.remove('open');
+  }
+
+  function renderFlashQuizStep() {
+    const body = document.getElementById('fqBody');
+    const footer = document.getElementById('fqFooter');
+    if (fqState.idx >= fqState.items.length) {
+      if (fqState.timer) clearInterval(fqState.timer);
+      const pct = Math.round((fqState.score / fqState.items.length) * 100);
+      body.innerHTML = `<div style="text-align:center; padding:14px;"><h3>🏁 Simulado Concluído!</h3><p style="font-size:1.4rem; font-weight:800; color:#10b981; margin:8px 0;">${fqState.score}/${fqState.items.length} (${pct}%)</p><p style="color:var(--text-muted); font-size:0.86rem;">Tempo total: ${document.getElementById('fqTimer').textContent}</p></div>`;
+      footer.innerHTML = `<button class="btn-primary" onclick="closeFlashQuiz()">Finalizar</button>`;
+      return;
+    }
+    const cur = fqState.items[fqState.idx];
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted); font-weight:700;">
+        <span>Questão ${fqState.idx + 1} de ${fqState.items.length}</span><span>${cur.tag}</span>
+      </div>
+      <div class="flash-q-text">${cur.q}</div>
+      <div class="rev-answer-box" id="fqAnsBox"><strong>✅ Resposta:</strong>\n${cur.a}</div>
+    `;
+    footer.innerHTML = `
+      <button class="icon-btn" onclick="document.getElementById('fqAnsBox').classList.add('open')">👁️ Ver resposta</button>
+      <div style="display:flex; gap:6px;">
+        <button class="srs-btn again" onclick="fqNext(false)">Errei</button>
+        <button class="srs-btn good" onclick="fqNext(true)">Acertei</button>
+      </div>
+    `;
+  }
+
+  function fqNext(hit) {
+    if (hit) fqState.score++;
+    fqState.idx++;
+    renderFlashQuizStep();
+  }
+
+  // === 6. LEMBRETE DIÁRIO AO ABRIR O APP ===
+  function getDaysUntilExam() {
+    if (!db.settings.examDate) return null;
+    const now = new Date(); now.setHours(0,0,0,0);
+    const target = new Date(db.settings.examDate + 'T00:00:00');
+    const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+    return diff >= 0 ? diff : 0;
+  }
+
+  function buildDailyReminderHtml() {
+    const preset = EXAM_PRESETS[db.settings.examKey || 'gcm'] || EXAM_PRESETS.gcm;
+    const days = getDaysUntilExam();
+    const due = getDueSrsItems().length;
+    const unread = (db.articles || []).filter(a => !a.read).length;
+    const dailyArts = (days && days > 0) ? Math.max(1, Math.ceil(unread / days)) : unread;
+
+    return `
+      <div style="font-size:0.9rem; line-height:1.6;">
+        <p><strong>Concurso:</strong> ${preset.name} • <strong>Banca:</strong> ${db.settings.banca || preset.defaultBanca}</p>
+        <p><strong>Faltam:</strong> ${days !== null ? `<strong>${days} dia(s)</strong>` : 'defina a data em Edital & Bancas'}</p>
+        <p style="margin-top:6px;">✅ <strong>Meta sugerida para hoje:</strong></p>
+        <ul style="margin-left:18px; margin-top:4px;">
+          <li>Resolver <strong>${db.settings.dailyTarget || 45} questões</strong> da banca ${db.settings.banca || preset.defaultBanca}.</li>
+          <li>Revisar <strong>${due} item(ns)</strong> pendente(s) em <em>Revisar Hoje</em>.</li>
+          <li>Ler cerca de <strong>${dailyArts} artigo(s)</strong> de lei seca para zerar o conteúdo até a prova.</li>
+        </ul>
+      </div>
+    `;
+  }
+
+  function renderHomeDailyReminder() {
+    const el = document.getElementById('homeDailyReminder');
+    if (!el) return;
+    const preset = EXAM_PRESETS[db.settings.examKey || 'gcm'] || EXAM_PRESETS.gcm;
+    const days = getDaysUntilExam();
+    const due = getDueSrsItems().length;
+    el.innerHTML = `
+      <div class="daily-reminder-banner">
+        <div>
+          <strong>📅 Meta de Hoje (${preset.name.split(' (')[0]} • ${db.settings.banca}):</strong>
+          ${days !== null ? ` faltam <strong>${days} dias</strong> •` : ''}
+          <strong>${db.settings.dailyTarget || 45} questões</strong> + <strong>${due} revisões</strong> pendentes.
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="mini-btn" onclick="showPocket('srs')">Revisar (${due})</button>
+          <button class="mini-btn" onclick="showPlanner()">Editar Edital</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function openDailyReminderModal() {
+    document.getElementById('dailyReminderBody').innerHTML = buildDailyReminderHtml();
+    const chk = document.getElementById('muteDailyToday');
+    if (chk) chk.checked = localStorage.getItem('vm_mute_daily') === getTodayISO();
+    document.getElementById('dailyReminderModal').classList.add('open');
+  }
+
+  function setMuteDailyToday(checked) {
+    if (checked) localStorage.setItem('vm_mute_daily', getTodayISO());
+    else localStorage.removeItem('vm_mute_daily');
+  }
+
+  // Trigger daily reminder once per day when logged in / opened
+  setTimeout(() => {
+    renderHomeDailyReminder();
+    updateSrsBadges();
+    const muted = localStorage.getItem('vm_mute_daily') === getTodayISO();
+    if (!muted && document.getElementById('appRoot')?.style.display !== 'none') {
+      openDailyReminderModal();
+    }
+  }, 900);
+
   applySettings();
   applyPanelState();
   applySmartTypingAll();

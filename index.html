@@ -1495,6 +1495,11 @@
     <p style="font-size:0.82rem; color:var(--text-muted);">Cole o texto compilado abaixo. O app separa automaticamente por Título/Capítulo/Seção, corrige o alinhamento e grava em blocos menores (&lt; 1 MB) na nuvem.</p>
     <select id="bulkLawSelect"></select>
     <input type="text" id="bulkSection" placeholder="Seção inicial (opcional se o texto já tiver TÍTULO/CAPÍTULO)">
+    <div class="attach-dropzone" onclick="document.getElementById('bulkPdfInput').click()">
+      📄 Clique para <strong>importar de um arquivo PDF</strong> (ex: Lei 13.869/2019) — o texto será extraído e separado por tópicos/capítulos automaticamente
+    </div>
+    <input type="file" id="bulkPdfInput" accept="application/pdf" style="display:none" onchange="handleBulkPdfFile(event.target.files[0])">
+    <div id="bulkPdfStatus" style="font-size:0.78rem; color:var(--text-muted); display:none;"></div>
     <textarea id="bulkText" rows="10" placeholder="TÍTULO I&#10;DA APLICAÇÃO DA LEI PENAL&#10;Art. 1º ...&#10;Art. 2º ..."></textarea>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
@@ -1518,6 +1523,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
 <script>
   const firebaseConfig = {
@@ -5077,6 +5083,8 @@
   function openBulkModal() {
     document.getElementById('bulkLawSelect').innerHTML = db.laws.map(l => `<option value="${l.id}" ${l.id === currentLawId ? 'selected' : ''}>${l.name}</option>`).join('');
     document.getElementById('bulkText').value = '';
+    const pdfStatus = document.getElementById('bulkPdfStatus');
+    if (pdfStatus) { pdfStatus.style.display = 'none'; pdfStatus.textContent = ''; }
     document.getElementById('bulkModal').classList.add('open');
   }
   function askDeleteLaw(id) {
@@ -5138,6 +5146,69 @@
       await saveLawToCloud(lawId, true);
       closeModals(); openLaw(lawId);
     });
+  }
+
+  async function handleBulkPdfFile(file) {
+    if (!file) return;
+    const status = document.getElementById('bulkPdfStatus');
+    const ta = document.getElementById('bulkText');
+    if (status) {
+      status.style.display = 'block';
+      status.textContent = `⏳ Lendo PDF "${file.name}"...`;
+    }
+
+    try {
+      if (!window.pdfjsLib) {
+        throw new Error('Biblioteca PDF.js não carregou. Verifique a conexão com a internet.');
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        if (status) status.textContent = `⏳ Extraindo página ${p} de ${pdf.numPages}...`;
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+
+        // Agrupa itens por linha (eixo Y) para manter Títulos, Capítulos e Artigos intactos
+        const lines = [];
+        let lastY = null;
+        let currentLine = [];
+
+        for (const item of content.items) {
+          const str = item.str || '';
+          const y = Math.round(item.transform ? item.transform[5] : 0);
+          if (lastY !== null && Math.abs(y - lastY) > 4) {
+            const joined = currentLine.join(' ').replace(/\s+/g, ' ').trim();
+            if (joined) lines.push(joined);
+            currentLine = [];
+          }
+          if (str.trim()) currentLine.push(str.trim());
+          lastY = y;
+        }
+        if (currentLine.length) {
+          const joined = currentLine.join(' ').replace(/\s+/g, ' ').trim();
+          if (joined) lines.push(joined);
+        }
+
+        fullText += lines.join('\n') + '\n\n';
+      }
+
+      ta.value = normalizeLegalText(fullText.trim());
+      if (status) {
+        status.textContent = `✅ PDF lido (${pdf.numPages} página(s)). Confira o texto acima e clique em "Importar Artigos".`;
+      }
+    } catch (err) {
+      console.error('Erro ao ler PDF:', err);
+      if (status) status.textContent = `❌ Erro ao ler PDF: ${err.message || err}`;
+      alert('Não foi possível extrair texto deste PDF: ' + (err.message || err));
+    } finally {
+      const inp = document.getElementById('bulkPdfInput');
+      if (inp) inp.value = '';
+    }
   }
 
   async function processBulkImport() {

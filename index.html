@@ -884,6 +884,139 @@
       .reader-content { height: auto; overflow: visible; padding: 16px 16px 90px; }
     }
 
+    .exam-mode-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(140, 29, 36, 0.12), rgba(59, 130, 246, 0.1));
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+    }
+    .exam-mode-bar.show { display: flex; }
+
+    .srs-btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .srs-btn {
+      flex: 1;
+      min-width: 72px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .srs-btn:hover { transform: translateY(-1px); opacity: 0.92; }
+    .srs-btn.again { border-color: #ef4444; color: #ef4444; background: rgba(239,68,68,0.08); }
+    .srs-btn.hard { border-color: #f59e0b; color: #d97706; background: rgba(245,158,11,0.08); }
+    .srs-btn.good { border-color: #10b981; color: #059669; background: rgba(16,185,129,0.08); }
+    .srs-btn.easy { border-color: #3b82f6; color: #2563eb; background: rgba(59,130,246,0.08); }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b91c1c, #f59e0b);
+      transition: width 0.3s ease;
+    }
+
+    .planner-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .subj-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .subj-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+    }
+    .subj-chip.high { border-color: rgba(220,38,38,0.45); background: rgba(220,38,38,0.08); }
+    .subj-chip.med { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
+
+    .flash-quiz-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .flash-q-text {
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+    .daily-reminder-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(59,130,246,0.1));
+      border: 1px solid rgba(16,185,129,0.45);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+    }
+
     /* Barra inferior estilo App Nativo (visível apenas no celular) */
     .mobile-bottom-nav {
       display: none;
@@ -969,7 +1102,10 @@
         <button class="nav-item" id="navPocket" onclick="showPocket('all')"><span>📱 Caderno de Bolso</span><span class="nav-badge" id="pocketCount">0</span></button>
         <button class="nav-item" id="navReverse" onclick="showPocket('reverse')"><span>🎯 Estudo Reverso</span><span class="nav-badge" id="reverseSideCount">0</span></button>
         <button class="nav-item" id="navImportant" onclick="showPocket('important')"><span>⭐ Importantes</span><span class="nav-badge" id="importantSideCount">0</span></button>
+        <button class="nav-item" id="navSrs" onclick="showPocket('srs')"><span>📅 Revisar Hoje</span><span class="nav-badge" id="srsSideCount">0</span></button>
         <button class="nav-item" id="navFavs" onclick="showFavs()"><span>⭐ Favoritas</span><span class="nav-badge" id="favCount">0</span></button>
+        <button class="nav-item" id="navPlanner" onclick="showPlanner()"><span>🎯 Edital &amp; Bancas</span></button>
+        <button class="nav-item" id="navMetrics" onclick="showMetrics()"><span>📊 Raio-X / Métricas</span></button>
       </div>
     </div>
 
@@ -996,6 +1132,7 @@
           <button class="toggle-pill" id="homeBackBtn" onclick="goBack()" title="Voltar" disabled>←</button>
           <button class="toggle-pill" onclick="toggleSidebar()">☰ Menu</button>
         </div>
+        <div id="homeDailyReminder"></div>
         <div class="hero-banner">
           <div class="hero-steps">
             <div class="hero-step"><span class="step-num">1</span> Escolha a disciplina e abra a lei que vai estudar.</div>
@@ -1044,6 +1181,8 @@
               <button class="icon-btn" onclick="changeFont(-1)">A-</button>
               <button class="icon-btn" onclick="changeFont(1)">A+</button>
               <button class="icon-btn" title="Excluir esta lei" onclick="askDeleteLaw(currentLawId)">🗑️</button>
+              <button class="icon-btn" id="examModeBtn" onclick="toggleExamMode()" title="Ocultar grifos para treinar memorização ativa">👁️ Modo Prova</button>
+              <button class="icon-btn" onclick="startLawFlashQuiz()" title="Gerar simulado rápido com artigos desta lei">⚡ Simulado</button>
               <button class="btn-primary" onclick="openAddArticleModal()">+ Artigo</button>
             </div>
           </div>
@@ -1072,6 +1211,13 @@
               <option value="read">Lidos</option>
               <option value="unread">Não lidos</option>
             </select>
+          </div>
+          <div class="exam-mode-bar" id="examModeBar">
+            <span>👁️ <strong>Modo Prova ATIVO:</strong> clique nos trechos <code>[ ? ]</code> para revelar e testar sua memória.</span>
+            <div style="display:flex; gap:6px;">
+              <button class="mini-btn" onclick="revealAllCloze()">Revelar tudo</button>
+              <button class="mini-btn" onclick="toggleExamMode()">Sair</button>
+            </div>
           </div>
           <div class="focus-banner" id="focusBanner">
             <span id="focusBannerText">Exibindo apenas o item selecionado.</span>
@@ -1108,11 +1254,46 @@
           <button class="pocket-tab" id="pkTabRev" onclick="switchPocketTab('reverse')">🎯 Estudo Reverso <span class="nav-badge" id="pocketRevCount">0</span></button>
           <button class="pocket-tab" id="pkTabImp" onclick="switchPocketTab('important')">⭐ Importantes <span class="nav-badge" id="pocketImpCount">0</span></button>
           <button class="pocket-tab" id="pkTabAcao" onclick="switchPocketTab('acao')">⚖️ Ação Penal <span class="nav-badge" id="pocketAcaoCount">0</span></button>
+          <button class="pocket-tab" id="pkTabSrs" onclick="switchPocketTab('srs')">📅 Revisar Hoje <span class="nav-badge" id="pocketSrsCount">0</span></button>
         </div>
         <div class="filter-bar">
           <input type="text" class="input-search" id="searchPocket" placeholder="Filtrar bizus, leis, mnemônicos ou palavras-chave..." oninput="renderPocket()">
         </div>
         <div id="pocketList"></div>
+      </div>
+    </section>
+
+    <section class="view" id="plannerView">
+      <div class="pocket-container" style="max-width:980px;">
+        <div class="panel-toggles">
+          <button class="toggle-pill" onclick="showHome()">← Voltar</button>
+          <button class="toggle-pill" onclick="toggleSidebar()">☰ Menu</button>
+        </div>
+        <div class="section-heading">
+          <div>
+            <h2>🎯 Editais Pré-definidos &amp; Estratégia por Banca</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted);">Escolha seu concurso e banca para receber a matriz de matérias, prioridades e meta diária automática.</p>
+          </div>
+          <button class="btn-primary" onclick="openDailyReminderModal()">📅 Ver Meta de Hoje</button>
+        </div>
+        <div id="plannerContent"></div>
+      </div>
+    </section>
+
+    <section class="view" id="metricsView">
+      <div class="pocket-container" style="max-width:980px;">
+        <div class="panel-toggles">
+          <button class="toggle-pill" onclick="showHome()">← Voltar</button>
+          <button class="toggle-pill" onclick="toggleSidebar()">☰ Menu</button>
+        </div>
+        <div class="section-heading">
+          <div>
+            <h2>📊 Raio-X de Desempenho &amp; Retenção</h2>
+            <p style="font-size:0.86rem; color:var(--text-muted);">Acompanhe progresso do edital, revisões atrasadas, taxa de acerto e seus artigos favoritos.</p>
+          </div>
+          <button class="btn-primary" onclick="startReverseFlashQuiz()">⚡ Simulado Reverso</button>
+        </div>
+        <div id="metricsContent"></div>
       </div>
     </section>
   </div>
@@ -1251,6 +1432,56 @@
         <button type="button" class="icon-btn" id="lpInsertLinkOnlyBtn" disabled onclick="insertPickedLink(false)">🔗 Inserir link</button>
         <button type="button" class="btn-primary" id="lpInsertQuoteBtn" disabled onclick="insertPickedLink(true)">📌 Inserir link + trecho</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Lembrete Diário ao Abrir o App -->
+<div class="modal-backdrop" id="dailyReminderModal" style="z-index: 990;" onclick="if(event.target===this) closeModals()">
+  <div class="modal" style="max-width:520px; border-top:5px solid #10b981;">
+    <div class="ro-header">
+      <span class="ro-title">📅 Meta de Hoje — Plano de Aprovação</span>
+      <button class="collapse-btn" onclick="closeModals()" title="Fechar">✕</button>
+    </div>
+    <div id="dailyReminderBody" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <div class="ro-footer" style="justify-content:space-between; flex-wrap:wrap;">
+      <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:var(--text-muted); cursor:pointer;">
+        <input type="checkbox" id="muteDailyToday" style="width:auto;" onchange="setMuteDailyToday(this.checked)"> Não mostrar novamente hoje
+      </label>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" onclick="closeModals(); showPlanner();">⚙️ Ajustar Edital</button>
+        <button class="btn-primary" onclick="closeModals(); showPocket('srs');">Ir para Revisões</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Simulado Rápido (Flash Quiz) -->
+<div class="modal-backdrop" id="flashQuizModal" style="z-index: 985;" onclick="if(event.target===this) closeFlashQuiz()">
+  <div class="modal" style="max-width:640px; width:96vw; border-top:5px solid #3b82f6;">
+    <div class="ro-header">
+      <span class="ro-title" id="fqTitle">⚡ Simulado Rápido</span>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span id="fqTimer" style="font-size:0.84rem; font-weight:800; color:var(--accent);">00:00</span>
+        <button class="collapse-btn" onclick="closeFlashQuiz()" title="Fechar">✕</button>
+      </div>
+    </div>
+    <div id="fqBody" class="flash-quiz-box"></div>
+    <div class="ro-footer" id="fqFooter" style="justify-content:space-between;"></div>
+  </div>
+</div>
+
+<!-- Modal de Atualização Legislativa Detectada -->
+<div class="modal-backdrop" id="legUpdateModal" style="z-index: 995;" onclick="if(event.target===this) closeModals()">
+  <div class="modal" style="max-width:620px; border-top:5px solid #f59e0b;">
+    <div class="ro-header">
+      <span class="ro-title">⚠️ Atualização Legislativa Detectada</span>
+      <button class="collapse-btn" onclick="closeModals()" title="Fechar">✕</button>
+    </div>
+    <div id="legUpdateBody" style="display:flex; flex-direction:column; gap:10px; max-height:55vh; overflow-y:auto;"></div>
+    <div class="ro-footer" style="justify-content:flex-end; gap:8px;">
+      <button class="icon-btn" onclick="closeModals()">Cancelar</button>
+      <button class="btn-primary" id="legUpdateApplyBtn">Aplicar alterações selecionadas</button>
     </div>
   </div>
 </div>

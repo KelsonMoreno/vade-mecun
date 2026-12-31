@@ -1535,10 +1535,20 @@
 <div class="modal-backdrop" id="tagPickerModal" style="z-index: 985;" onclick="if(event.target===this) closeModals()">
   <div class="modal" style="max-width:680px; width:96vw; border-top:5px solid #7c3aed;">
     <div class="ro-header">
-      <span class="ro-title" id="tagPickerTitle">🏷️ Etiquetas Jurídicas / Temas</span>
+      <span class="ro-title" id="tagPickerTitle">🏷️ Etiquetas / Classificação</span>
       <button class="collapse-btn" onclick="closeModals()" title="Fechar">✕</button>
     </div>
-    <input type="text" id="tagPickerSearch" placeholder="Buscar tag (ex: Corrupção Passiva, Verbo Núcleo, Adm. Pública...)" oninput="renderTagPickerBody()">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="mini-btn" id="tpTabTags" style="background:#7c3aed; color:#fff; border-color:#7c3aed;" onclick="switchTagPickerTab('tags')">🏷️ Tema / Tag Jurídica</button>
+        <button type="button" class="mini-btn" id="tpTabClf" onclick="switchTagPickerTab('clf')">⚖️ Classificação Legal</button>
+      </div>
+      <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.76rem; color:var(--text-muted); cursor:pointer;">
+        <input type="checkbox" id="tpShowAllSubjects" style="width:auto;" onchange="renderTagPickerBody()">
+        <span>Mostrar todas as matérias</span>
+      </label>
+    </div>
+    <input type="text" id="tagPickerSearch" placeholder="Buscar tag (ex: Corrupção Passiva, Verbo Núcleo...)" oninput="renderTagPickerBody()">
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <input type="text" id="newCustomTagInput" style="flex:1; min-width:200px;" placeholder="Criar nova tag personalizada (ex: Peculato Digital)..." onkeydown="if(event.key==='Enter') addCustomLegalTag()">
       <button type="button" class="btn-primary" style="background:#7c3aed;" onclick="addCustomLegalTag()">+ Criar tag</button>
@@ -1600,6 +1610,16 @@
     </div>
     <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-top:4px;">2. Ou adicione uma nova lei nesta matéria:</label>
     <input type="text" id="newLawName" placeholder="Nome da nova Lei">
+    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-top:4px;">Grupo de Tags / Ramo Padrão (para filtrar as tags automaticamente):</label>
+    <select id="newLawTagGroup">
+      <option value="">Auto-detectar pelo nome da matéria/área</option>
+      <option value="Direito Penal">Direito Penal</option>
+      <option value="Direito Processual Penal">Processo Penal</option>
+      <option value="Direito Constitucional">Direito Constitucional</option>
+      <option value="Direito Administrativo">Direito Administrativo</option>
+      <option value="Direito de Trânsito (CTB)">Trânsito (CTB)</option>
+      <option value="Legislação Especial">Legislação Especial</option>
+    </select>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
       <button class="btn-primary" id="saveLawBtn" onclick="saveNewLaw()">Salvar nova lei</button>
@@ -1612,6 +1632,16 @@
     <h3>✏️ Editar Matéria / Lei</h3>
     <input type="text" id="editLawArea" list="subjectsDatalist" placeholder="Área / Matéria (ex: Direito Penal)">
     <input type="text" id="editLawName" placeholder="Nome da Lei">
+    <label style="font-size:0.78rem; color:var(--text-muted); font-weight:600; margin-top:2px;">Grupo de Tags / Ramo Padrão:</label>
+    <select id="editLawTagGroup">
+      <option value="">Auto-detectar pelo nome da matéria/área</option>
+      <option value="Direito Penal">Direito Penal</option>
+      <option value="Direito Processual Penal">Processo Penal</option>
+      <option value="Direito Constitucional">Direito Constitucional</option>
+      <option value="Direito Administrativo">Direito Administrativo</option>
+      <option value="Direito de Trânsito (CTB)">Trânsito (CTB)</option>
+      <option value="Legislação Especial">Legislação Especial</option>
+    </select>
     <div class="modal-footer">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
       <button class="btn-primary" id="saveEditLawBtn" onclick="saveEditedLaw()">Salvar alterações</button>
@@ -4477,6 +4507,7 @@
     editingLawId = lawId;
     document.getElementById('editLawArea').value = law.area || '';
     document.getElementById('editLawName').value = law.name || '';
+    const tgSel = document.getElementById('editLawTagGroup'); if (tgSel) tgSel.value = law.tagGroup || '';
     document.getElementById('editLawModal').classList.add('open');
     applySmartTypingAll();
   }
@@ -4492,6 +4523,8 @@
     await withBtnLoading(btn, 'Salvando...', async () => {
       law.area = area;
       law.name = name;
+      const tgVal = document.getElementById('editLawTagGroup')?.value || '';
+      law.tagGroup = tgVal;
       editingLawId = null;
       await saveLawToCloud(law.id, true);
       closeModals();
@@ -5457,7 +5490,8 @@
     const btn = document.getElementById('saveLawBtn');
     await withBtnLoading(btn, 'Salvando...', async () => {
       const id = 'law_' + Date.now();
-      db.laws.push({ id, area, name, fav: false });
+      const tagGroup = document.getElementById('newLawTagGroup')?.value || '';
+      db.laws.push({ id, area, name, fav: false, tagGroup });
       document.getElementById('newLawArea').value = ''; document.getElementById('newLawName').value = '';
       await saveLawToCloud(id, true);
       closeModals(); renderAreas(false);
@@ -6539,14 +6573,66 @@
     applySmartTypingAll();
   }
 
+  function getLawTagSubject(law) {
+    if (!law) return '';
+    if (law.tagGroup) return law.tagGroup;
+    const area = (law.area || '').toLowerCase() + ' ' + (law.name || '').toLowerCase();
+    if (area.includes('processual penal') || area.includes('cpp')) return 'Direito Processual Penal';
+    if (area.includes('penal') || area.includes('2.848')) return 'Direito Penal';
+    if (area.includes('constitucion') || area.includes('cf/88') || area.includes('cf88')) return 'Direito Constitucional';
+    if (area.includes('administrativ')) return 'Direito Administrativo';
+    if (area.includes('trânsito') || area.includes('transito') || area.includes('ctb')) return 'Direito de Trânsito (CTB)';
+    if (area.includes('abuso') || area.includes('droga') || area.includes('desarmamento') || area.includes('maria da penha') || area.includes('eca') || area.includes('guarda') || area.includes('13.869') || area.includes('13.022')) return 'Legislação Especial';
+    return '';
+  }
+
+  function switchTagPickerTab(tab) {
+    if (tab === 'clf') {
+      const artId = tagPickerState.artId;
+      closeModals();
+      const artEl = document.querySelector(`.article-text[data-id="${artId}"]`);
+      if (artEl) {
+        pendingClf = { artId, quote: '', range: null };
+        const prev = document.getElementById('clfQuotePreview');
+        if (prev) prev.style.display = 'none';
+        const curArt = db.articles.find(x => x.id === artId);
+        const curLaw = curArt ? db.laws.find(l => l.id === curArt.lawId) : null;
+        populateClfSubjectsSelect(getSubjectFromLaw(curLaw));
+        document.getElementById('clfPenaltyInput').value = '';
+        if (document.getElementById('clfRefArtInput')) document.getElementById('clfRefArtInput').value = '';
+        document.getElementById('clfSummaryInput').value = '';
+        document.getElementById('clfMarkText').checked = false;
+        document.getElementById('classifyModal').classList.add('open');
+        applySmartTypingAll();
+      }
+    }
+  }
+
   function renderTagPickerBody() {
     const q = normalizeLegalText(document.getElementById('tagPickerSearch')?.value || '').trim().toLowerCase();
+    const showAll = !!document.getElementById('tpShowAllSubjects')?.checked;
     const body = document.getElementById('tagPickerBody');
     const info = document.getElementById('tagPickerCountInfo');
     if (info) info.textContent = `${tagPickerState.selected.size} tag(s) selecionada(s)`;
     if (!body) return;
 
-    const groups = [...NATIVE_LEGAL_TAG_GROUPS];
+    const art = db.articles.find(x => x.id === tagPickerState.artId);
+    const law = art ? db.laws.find(l => l.id === art.lawId) : null;
+    const subj = getLawTagSubject(law);
+
+    const matchGroup = (g) => {
+      if (showAll || !subj || g.isBanca || g.isCustom) return true;
+      const gn = g.group.toLowerCase();
+      if (subj === 'Direito Penal') return gn.includes('direito penal');
+      if (subj === 'Direito Processual Penal') return gn.includes('processo penal');
+      if (subj === 'Direito Constitucional') return gn.includes('constitucional');
+      if (subj === 'Direito Administrativo') return gn.includes('administrativo');
+      if (subj === 'Direito de Trânsito (CTB)') return gn.includes('trânsito') || gn.includes('legislação especial');
+      if (subj === 'Legislação Especial') return gn.includes('legislação especial') || gn.includes('direito penal');
+      return true;
+    };
+
+    const groups = [...NATIVE_LEGAL_TAG_GROUPS].filter(matchGroup);
     if (Array.isArray(db.customLegalTags) && db.customLegalTags.length) {
       groups.unshift({ group: '✨ Suas Tags Personalizadas', tags: db.customLegalTags, isCustom: true });
     }

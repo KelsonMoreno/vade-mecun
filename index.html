@@ -2344,8 +2344,19 @@
     });
   }
 
+  function disablePasswordAutofill() {
+    document.querySelectorAll('input, textarea, select').forEach(el => {
+      if (el.closest('#loginScreen')) return;
+      if (el.type === 'password') return;
+      el.setAttribute('autocomplete', 'off');
+      el.setAttribute('data-lpignore', 'true');
+      el.setAttribute('data-form-type', 'other');
+    });
+  }
+
   function applySmartTypingAll() {
     document.querySelectorAll('textarea, input[type="text"]').forEach(attachSmartTyping);
+    disablePasswordAutofill();
   }
 
   function setSyncStatus(state, text) {
@@ -2607,6 +2618,8 @@
 
   auth.onAuthStateChanged(user => {
     if (user) {
+      const passEl = document.getElementById('loginPass');
+      if (passEl) passEl.value = '';
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('appRoot').style.display = 'flex';
       applyPanelState();

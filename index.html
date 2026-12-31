@@ -1017,6 +1017,47 @@
       font-size: 0.88rem;
     }
 
+    /* === ETIQUETAS JURÍDICAS (TAGS / TEMAS NATIVOS E PERSONALIZADOS) === */
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .legal-tag-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      border-radius: 999px; padding: 3px 10px;
+      font-size: 0.74rem; font-weight: 700;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.42);
+      color: #6d28d9;
+      cursor: pointer;
+    }
+    .legal-tag-badge:hover { background: rgba(139, 92, 246, 0.24); }
+    body.dark .legal-tag-badge { color: #c4b5fd; }
+    .legal-tag-badge.cat-banca {
+      background: rgba(14, 165, 233, 0.14);
+      border-color: rgba(14, 165, 233, 0.42);
+      color: #0369a1;
+    }
+    body.dark .legal-tag-badge.cat-banca { color: #7dd3fc; }
+    .tag-picker-group { margin-bottom: 12px; }
+    .tag-picker-group-title {
+      font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
+      color: var(--text-muted); letter-spacing: 0.04em; margin-bottom: 6px;
+    }
+    .tag-picker-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag-toggle-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle); color: var(--text);
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .tag-toggle-chip:hover { border-color: #8b5cf6; }
+    .tag-toggle-chip.selected {
+      background: #7c3aed; color: #fff; border-color: #7c3aed;
+    }
+    .tag-toggle-chip.selected.is-banca {
+      background: #0284c7; border-color: #0284c7;
+    }
+
     /* Barra inferior estilo App Nativo (visível apenas no celular) */
     .mobile-bottom-nav {
       display: none;
@@ -1211,6 +1252,9 @@
               <option value="read">Lidos</option>
               <option value="unread">Não lidos</option>
             </select>
+            <select id="filterTag" onchange="renderCurrentLaw()" title="Filtrar artigos por Etiqueta / Tema Jurídico">
+              <option value="all">🏷️ Todas as tags</option>
+            </select>
           </div>
           <div class="exam-mode-bar" id="examModeBar">
             <span>👁️ <strong>Modo Prova ATIVO:</strong> clique nos trechos <code>[ ? ]</code> para revelar e testar sua memória.</span>
@@ -1255,6 +1299,7 @@
           <button class="pocket-tab" id="pkTabImp" onclick="switchPocketTab('important')">⭐ Importantes <span class="nav-badge" id="pocketImpCount">0</span></button>
           <button class="pocket-tab" id="pkTabAcao" onclick="switchPocketTab('acao')">⚖️ Ação Penal <span class="nav-badge" id="pocketAcaoCount">0</span></button>
           <button class="pocket-tab" id="pkTabSrs" onclick="switchPocketTab('srs')">📅 Revisar Hoje <span class="nav-badge" id="pocketSrsCount">0</span></button>
+          <button class="pocket-tab" id="pkTabTags" onclick="switchPocketTab('tags')">🏷️ Temas / Tags <span class="nav-badge" id="pocketTagsCount">0</span></button>
         </div>
         <div class="filter-bar">
           <input type="text" class="input-search" id="searchPocket" placeholder="Filtrar bizus, leis, mnemônicos ou palavras-chave..." oninput="renderPocket()">
@@ -1482,6 +1527,29 @@
     <div class="ro-footer" style="justify-content:flex-end; gap:8px;">
       <button class="icon-btn" onclick="closeModals()">Cancelar</button>
       <button class="btn-primary" id="legUpdateApplyBtn">Aplicar alterações selecionadas</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Seletor de Etiquetas Jurídicas (Tags / Temas) -->
+<div class="modal-backdrop" id="tagPickerModal" style="z-index: 985;" onclick="if(event.target===this) closeModals()">
+  <div class="modal" style="max-width:680px; width:96vw; border-top:5px solid #7c3aed;">
+    <div class="ro-header">
+      <span class="ro-title" id="tagPickerTitle">🏷️ Etiquetas Jurídicas / Temas</span>
+      <button class="collapse-btn" onclick="closeModals()" title="Fechar">✕</button>
+    </div>
+    <input type="text" id="tagPickerSearch" placeholder="Buscar tag (ex: Corrupção Passiva, Verbo Núcleo, Adm. Pública...)" oninput="renderTagPickerBody()">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <input type="text" id="newCustomTagInput" style="flex:1; min-width:200px;" placeholder="Criar nova tag personalizada (ex: Peculato Digital)..." onkeydown="if(event.key==='Enter') addCustomLegalTag()">
+      <button type="button" class="btn-primary" style="background:#7c3aed;" onclick="addCustomLegalTag()">+ Criar tag</button>
+    </div>
+    <div id="tagPickerBody" style="max-height:50vh; overflow-y:auto; padding-right:4px;"></div>
+    <div class="ro-footer" style="justify-content:space-between; flex-wrap:wrap;">
+      <span id="tagPickerCountInfo" style="font-size:0.8rem; color:var(--text-muted);">0 selecionada(s)</span>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="icon-btn" onclick="closeModals()">Cancelar</button>
+        <button type="button" class="btn-primary" style="background:#7c3aed;" id="saveTagsBtn" onclick="saveArticleTags()">Salvar tags</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1820,6 +1888,7 @@
   db.reverseNotes ||= [];
   db.customTrapTypes ||= [];
   db.customClfCategories ||= {};
+  db.customLegalTags ||= [];
   db.settings ||= { theme: localStorage.getItem('vade_mecum_theme') || 'light', fontSize: 16 };
 
   function populateSubjectsDatalist() {
@@ -2394,6 +2463,7 @@
           reverseNotes: meta.reverseNotes || [],
           customTrapTypes: meta.customTrapTypes || [],
           customClfCategories: meta.customClfCategories || {},
+          customLegalTags: meta.customLegalTags || [],
           settings: meta.settings || { theme: 'light', fontSize: 16 }
         };
       } else {
@@ -2434,7 +2504,8 @@
     if (!auth.currentUser) return;
     setSyncStatus('warn', 'Salvando...');
     try {
-      await metaRef.set({ pocketNotes: db.pocketNotes || [], reverseNotes: db.reverseNotes || [], customTrapTypes: db.customTrapTypes || [], customClfCategories: db.customClfCategories || {}, settings: db.settings || { theme: 'light', fontSize: 16 }, updatedAt: Date.now() });
+      await metaRef.set({ pocketNotes: db.pocketNotes || [], reverseNotes: db.reverseNotes || [], customTrapTypes: db.customTrapTypes || [], customClfCategories: db.customClfCategories || {},
+        customLegalTags: db.customLegalTags || [], settings: db.settings || { theme: 'light', fontSize: 16 }, updatedAt: Date.now() });
       setSyncStatus('online', 'Salvo na nuvem');
     } catch (err) {
       console.error('Erro ao salvar meta:', err);
@@ -2538,6 +2609,7 @@
       (Array.isArray(a.mnemonics) && a.mnemonics.length > 0) ||
       (Array.isArray(a.classifications) && a.classifications.length > 0) ||
       (a.acaoPenal && a.acaoPenal.trim()) ||
+      (Array.isArray(a.tags) && a.tags.length > 0) ||
       (db.reverseNotes || []).some(r => r.artId === a.id) ||
       (a.html && a.html.includes('<mark')) ||
       (Array.isArray(a.links) && a.links.length > 0) ||
@@ -6270,6 +6342,386 @@
       openDailyReminderModal();
     }
   }, 900);
+
+
+  /* ============================================================================
+     ETIQUETAS JURÍDICAS (TAGS / TEMAS NATIVOS E PERSONALIZADOS)
+     ============================================================================ */
+  const NATIVE_LEGAL_TAG_GROUPS = [
+    {
+      group: '🎯 Termos Clássicos de Banca',
+      isBanca: true,
+      tags: [
+        'Verbo Núcleo',
+        'Sujeito Ativo',
+        'Sujeito Passivo',
+        'Elemento Subjetivo (Dolo/Culpa)',
+        'Dolo Específico',
+        'Consumação (Formal)',
+        'Consumação (Material)',
+        'Consumação (Mera Conduta)',
+        'Crime Próprio',
+        'Crime Comum',
+        'Crime de Mão Própria',
+        'Crime Habitual',
+        'Crime Permanente',
+        'Crime Unissubsistente',
+        'Crime Plurissubsistente',
+        'Exceção / Pegadinha',
+        'Prazo / Número',
+        'Súmula / Jurisprudência'
+      ]
+    },
+    {
+      group: '⚖️ Direito Penal — Grupos de Crimes',
+      tags: [
+        'Crimes contra a Vida',
+        'Lesão Corporal e Periclitação',
+        'Crimes contra a Honra',
+        'Crimes contra a Liberdade Individual',
+        'Crimes contra o Patrimônio',
+        'Crimes contra a Dignidade Sexual',
+        'Crimes contra a Incolumidade / Paz Pública',
+        'Crimes contra a Fé Pública',
+        'Crimes contra a Adm. Pública',
+        'Crimes contra a Adm. da Justiça',
+        'Crimes contra as Finanças Públicas',
+        'Crimes Hediondos / Equiparados',
+        'Crimes Funcionais',
+        'IMPO (Menor Potencial Ofensivo)'
+      ]
+    },
+    {
+      group: '📌 Direito Penal — Tipos e Institutos',
+      tags: [
+        'Peculato',
+        'Concussão / Excesso de Exação',
+        'Corrupção Passiva',
+        'Corrupção Passiva Privilegiada',
+        'Corrupção Ativa',
+        'Prevaricação',
+        'Condescendência Criminosa',
+        'Advocacia Administrativa',
+        'Usurpação / Abandono de Função',
+        'Resistência / Desobediência / Desacato',
+        'Tráfico de Influência',
+        'Denunciação Caluniosa',
+        'Comunicação Falsa / Autoacusação',
+        'Falso Testemunho / Falsa Perícia',
+        'Fraude Processual',
+        'Favorecimento Pessoal / Real',
+        'Arrependimento Eficaz / Desistência',
+        'Arrependimento Posterior',
+        'Crime Impossível / Tentativa',
+        'Excludentes de Ilicitude',
+        'Excludentes de Culpabilidade',
+        'Concurso de Crimes',
+        'Prescrição / Decadência'
+      ]
+    },
+    {
+      group: '🔎 Processo Penal',
+      tags: [
+        'Inquérito Policial (IP)',
+        'Ação Penal',
+        'Prisão em Flagrante',
+        'Prisão Preventiva / Temporária',
+        'Medidas Cautelares',
+        'Provas / Cadeia de Custódia',
+        'Busca e Apreensão',
+        'Competência / Conexão',
+        'JECRIM',
+        'Recursos / Habeas Corpus / Nulidades'
+      ]
+    },
+    {
+      group: '📘 Direito Constitucional',
+      tags: [
+        'Direitos e Garantias (Art. 5º)',
+        'Remédios Constitucionais',
+        'Direitos Sociais / Nacionalidade',
+        'Direitos Políticos',
+        'Organização do Estado / Competências',
+        'Administração Pública (Art. 37)',
+        'Segurança Pública (Art. 144)',
+        'Poder Legislativo / Executivo / Judiciário',
+        'Controle de Constitucionalidade',
+        'Estado de Defesa / Sítio'
+      ]
+    },
+    {
+      group: '🏛️ Direito Administrativo',
+      tags: [
+        'Princípios Administrativos (LIMPE)',
+        'Poderes Administrativos',
+        'Atos Administrativos',
+        'Agentes Públicos',
+        'Improbidade Administrativa',
+        'Licitações e Contratos (14.133/21)',
+        'Responsabilidade Civil do Estado',
+        'PAD / Sindicância'
+      ]
+    },
+    {
+      group: '🚓 Legislação Especial e Trânsito (CTB)',
+      tags: [
+        'Abuso de Autoridade (13.869/19)',
+        'Estatuto do Desarmamento (10.826/03)',
+        'Lei de Drogas (11.343/06)',
+        'Lei Maria da Penha (11.340/06)',
+        'ECA',
+        'Estatuto da Pessoa Idosa',
+        'Estatuto das Guardas (13.022/14)',
+        'Infrações de Trânsito',
+        'Medidas Administrativas (CTB)',
+        'Crimes de Trânsito (CTB)'
+      ]
+    }
+  ];
+
+  const BANCA_TAGS_SET = new Set(NATIVE_LEGAL_TAG_GROUPS[0].tags);
+  let tagPickerState = { artId: null, selected: new Set() };
+  let pocketTagFilter = 'all';
+
+  function getAllLegalTags() {
+    const out = [];
+    NATIVE_LEGAL_TAG_GROUPS.forEach(g => g.tags.forEach(t => out.push(t)));
+    (db.customLegalTags || []).forEach(t => { if (t && !out.includes(t)) out.push(t); });
+    return out;
+  }
+
+  function renderArticleTagsHtml(art) {
+    const tags = Array.isArray(art.tags) ? art.tags : [];
+    if (!tags.length) return '';
+    return `<div class="tag-list">${tags.map(t => {
+      const isBanca = BANCA_TAGS_SET.has(t);
+      const safeT = escAttr(t);
+      return `<span class="legal-tag-badge ${isBanca ? 'cat-banca' : ''}" onclick="event.stopPropagation(); filterReaderByTag('${safeT}')" title="Filtrar por esta tag">🏷️ ${t}</span>`;
+    }).join('')}</div>`;
+  }
+
+  function filterReaderByTag(tag) {
+    const sel = document.getElementById('filterTag');
+    if (sel) {
+      populateReaderTagFilter(currentLawId);
+      sel.value = tag;
+    }
+    renderCurrentLaw();
+  }
+
+  function populateReaderTagFilter(lawId) {
+    const sel = document.getElementById('filterTag');
+    if (!sel) return;
+    const prev = sel.value || 'all';
+    const counts = new Map();
+    db.articles.filter(a => a.lawId === lawId).forEach(a => {
+      (a.tags || []).forEach(t => counts.set(t, (counts.get(t) || 0) + 1));
+    });
+    const sorted = [...counts.keys()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    sel.innerHTML = `<option value="all">🏷️ Todas as tags</option>` +
+      sorted.map(t => `<option value="${escAttr(t)}" ${t === prev ? 'selected' : ''}>🏷️ ${t} (${counts.get(t)})</option>`).join('');
+    if (prev !== 'all' && !counts.has(prev)) sel.value = 'all';
+  }
+
+  function openTagPicker(artId) {
+    const a = db.articles.find(x => x.id === artId);
+    if (!a) return;
+    tagPickerState = {
+      artId,
+      selected: new Set(Array.isArray(a.tags) ? a.tags : [])
+    };
+    const law = db.laws.find(l => l.id === a.lawId);
+    document.getElementById('tagPickerTitle').textContent = `🏷️ Tags • ${law ? law.name + ' • ' : ''}${a.number}`;
+    document.getElementById('tagPickerSearch').value = '';
+    document.getElementById('newCustomTagInput').value = '';
+    renderTagPickerBody();
+    document.getElementById('tagPickerModal').classList.add('open');
+    applySmartTypingAll();
+  }
+
+  function renderTagPickerBody() {
+    const q = normalizeLegalText(document.getElementById('tagPickerSearch')?.value || '').trim().toLowerCase();
+    const body = document.getElementById('tagPickerBody');
+    const info = document.getElementById('tagPickerCountInfo');
+    if (info) info.textContent = `${tagPickerState.selected.size} tag(s) selecionada(s)`;
+    if (!body) return;
+
+    const groups = [...NATIVE_LEGAL_TAG_GROUPS];
+    if (Array.isArray(db.customLegalTags) && db.customLegalTags.length) {
+      groups.unshift({ group: '✨ Suas Tags Personalizadas', tags: db.customLegalTags, isCustom: true });
+    }
+
+    let html = '';
+    groups.forEach(g => {
+      const filtered = (g.tags || []).filter(t => !q || normalizeLegalText(t).toLowerCase().includes(q));
+      if (!filtered.length) return;
+      html += `
+        <div class="tag-picker-group">
+          <div class="tag-picker-group-title">${g.group}</div>
+          <div class="tag-picker-grid">
+            ${filtered.map(t => {
+              const sel = tagPickerState.selected.has(t);
+              const safeT = t.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+              return `<button type="button" class="tag-toggle-chip ${sel ? 'selected' : ''} ${g.isBanca ? 'is-banca' : ''}" onclick="toggleTagSelection('${safeT}')">${sel ? '✓ ' : ''}${t}</button>`;
+            }).join('')}
+          </div>
+        </div>`;
+    });
+
+    body.innerHTML = html || `<p style="color:var(--text-muted); font-size:0.86rem; padding:12px 0;">Nenhuma tag encontrada. Crie uma nova no campo acima!</p>`;
+  }
+
+  function toggleTagSelection(tag) {
+    if (tagPickerState.selected.has(tag)) tagPickerState.selected.delete(tag);
+    else tagPickerState.selected.add(tag);
+    renderTagPickerBody();
+  }
+
+  async function addCustomLegalTag() {
+    const inp = document.getElementById('newCustomTagInput');
+    const val = normalizeLegalText((inp?.value || '').trim());
+    if (!val) return;
+    db.customLegalTags = Array.isArray(db.customLegalTags) ? db.customLegalTags : [];
+    const all = getAllLegalTags();
+    if (!all.includes(val)) {
+      db.customLegalTags.unshift(val);
+      await saveMetaToCloud();
+    }
+    tagPickerState.selected.add(val);
+    if (inp) inp.value = '';
+    renderTagPickerBody();
+  }
+
+  async function saveArticleTags() {
+    const a = db.articles.find(x => x.id === tagPickerState.artId);
+    if (!a) return;
+    const btn = document.getElementById('saveTagsBtn');
+    await withBtnLoading(btn, 'Salvando...', async () => {
+      a.tags = [...tagPickerState.selected];
+      await saveLawToCloud(a.lawId, true);
+      closeModals();
+      refreshActiveView();
+    });
+  }
+
+  function setPocketTagFilter(tag) {
+    pocketTagFilter = tag;
+    renderPocket();
+  }
+
+  function updateTagsCountBadge() {
+    const el = document.getElementById('pocketTagsCount');
+    if (!el) return;
+    const tagged = (db.articles || []).filter(a => Array.isArray(a.tags) && a.tags.length > 0).length;
+    el.textContent = tagged;
+  }
+
+  // Hook into applyFilters so Reader filters by #filterTag
+  const _origApplyFiltersForTags = applyFilters;
+  applyFilters = function(list, jump, search, rf) {
+    const out = _origApplyFiltersForTags(list, jump, search, rf);
+    const tagSel = document.getElementById('filterTag')?.value || 'all';
+    if (tagSel && tagSel !== 'all') {
+      return out.filter(a => Array.isArray(a.tags) && a.tags.includes(tagSel));
+    }
+    return out;
+  };
+
+  // Hook into renderCurrentLaw to populate tag filter & inject tag badges + button
+  const _origRenderCurrentLawTags = renderCurrentLaw;
+  renderCurrentLaw = function() {
+    populateReaderTagFilter(currentLawId);
+    _origRenderCurrentLawTags();
+    document.querySelectorAll('#articlesList .article-block').forEach(block => {
+      const id = (block.id || '').replace('art-dom-', '');
+      const art = db.articles.find(x => x.id === id);
+      if (!art) return;
+      const metaBar = block.querySelector('.article-meta-bar');
+      if (metaBar && !metaBar.querySelector('.tag-open-btn')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mini-btn tag-open-btn';
+        const cnt = Array.isArray(art.tags) ? art.tags.length : 0;
+        btn.innerHTML = cnt ? `🏷️ Tags (${cnt})` : '🏷️ Tags';
+        btn.title = 'Adicionar ou escolher etiquetas jurídicas (ex: Corrupção Passiva, Verbo Núcleo)';
+        btn.onclick = () => openTagPicker(art.id);
+        metaBar.appendChild(btn);
+      }
+      const tagsHtml = renderArticleTagsHtml(art);
+      if (tagsHtml && metaBar) {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = tagsHtml;
+        block.insertBefore(wrap.firstElementChild, metaBar);
+      }
+    });
+  };
+
+  // Hook into renderPocket for the new "🏷️ Temas / Tags" tab
+  const _origRenderPocketTags = renderPocket;
+  renderPocket = function() {
+    updateTagsCountBadge();
+    if (pocketTab === 'tags') {
+      const q = normalizeLegalText(document.getElementById('searchPocket')?.value || '').toLowerCase();
+      const container = document.getElementById('pocketList');
+      const taggedArts = (db.articles || []).filter(a => Array.isArray(a.tags) && a.tags.length > 0);
+      if (!taggedArts.length) {
+        container.innerHTML = `<p style="color:var(--text-muted); padding:20px 0;">Nenhum artigo etiquetado ainda. Abra qualquer lei e clique em <strong>🏷️ Tags</strong> abaixo do artigo para classificar (ex.: Corrupção Passiva, Crimes contra a Adm. Pública, Verbo Núcleo).</p>`;
+        return;
+      }
+
+      const tagCounts = new Map();
+      taggedArts.forEach(a => a.tags.forEach(t => tagCounts.set(t, (tagCounts.get(t) || 0) + 1)));
+      const allTags = [...tagCounts.keys()].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      if (pocketTagFilter !== 'all' && !tagCounts.has(pocketTagFilter)) pocketTagFilter = 'all';
+
+      const pillsHtml = `
+        <div class="clf-filter-pills">
+          <button type="button" class="clf-filter-pill ${pocketTagFilter === 'all' ? 'active' : ''}" onclick="setPocketTagFilter('all')">Todas (${taggedArts.length})</button>
+          ${allTags.map(t => {
+            const safeT = t.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            return `<button type="button" class="clf-filter-pill ${pocketTagFilter === t ? 'active' : ''}" onclick="setPocketTagFilter('${safeT}')">🏷️ ${t} (${tagCounts.get(t)})</button>`;
+          }).join('')}
+        </div>`;
+
+      const filtered = taggedArts.filter(a => {
+        if (pocketTagFilter !== 'all' && !a.tags.includes(pocketTagFilter)) return false;
+        if (!q) return true;
+        const law = db.laws.find(l => l.id === a.lawId);
+        const plain = (a.html || '').replace(/<[^>]+>/g, ' ');
+        return normalizeLegalText(`${law ? law.name : ''} ${a.number} ${(a.tags || []).join(' ')} ${plain}`).toLowerCase().includes(q);
+      });
+
+      container.innerHTML = pillsHtml + (filtered.length
+        ? `<div style="display:flex; flex-direction:column; gap:10px;">` + filtered.map(a => {
+            const law = db.laws.find(l => l.id === a.lawId);
+            const plain = (a.html || '').replace(/<[^>]+>/g, '').trim();
+            return `
+              <div class="pocket-card">
+                <div class="pocket-tag">${law ? law.name : ''}${a.section ? ' • ' + a.section : ''}</div>
+                <div class="pocket-title">${a.number}</div>
+                ${renderArticleTagsHtml(a)}
+                <div class="pocket-note" style="margin-top:8px;">${plain.slice(0, 320)}${plain.length > 320 ? '...' : ''}</div>
+                <div class="pocket-footer">
+                  <button class="mini-btn" onclick="openTagPicker('${a.id}')">🏷️ Editar tags</button>
+                  <button class="mini-btn" onclick="openArticleOnly('${a.lawId}', '${a.id}')">Abrir artigo</button>
+                </div>
+              </div>`;
+          }).join('') + `</div>`
+        : `<p style="color:var(--text-muted); padding:16px 0;">Nenhum artigo encontrado para esse filtro.</p>`);
+      return;
+    }
+    _origRenderPocketTags();
+  };
+
+  // Hook switchPocketTab to highlight #pkTabTags
+  const _origSwitchPocketTabTags = switchPocketTab;
+  switchPocketTab = function(tab) {
+    _origSwitchPocketTabTags(tab);
+    document.getElementById('pkTabTags')?.classList.toggle('active', tab === 'tags');
+    if (tab === 'tags') setActiveNav('navPocket');
+    document.getElementById('pocketView')?.classList.add('active');
+    renderPocket();
+  };
 
   applySettings();
   applyPanelState();
